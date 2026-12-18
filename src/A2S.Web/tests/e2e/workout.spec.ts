@@ -1,5 +1,5 @@
 import { test, expect } from './fixtures/auth-fixture';
-import { createMockWorkout, createMockExercise } from './fixtures/test-data';
+import { createMockWorkout } from './fixtures/test-data';
 
 test.describe('Workout Dashboard', () => {
   test('should display active workout details', async ({ authenticatedPage: page }) => {
@@ -48,13 +48,5 @@ test.describe('Workout Dashboard', () => {
     await page.goto('/workout');
     // Week 7 is a deload week in A2S2
     await expect(page.getByText(/Week 7/i)).toBeVisible();
-  });
-});
-
-test.describe('Workout Session', () => {
-  test('should render workout session page for a specific day', async ({ authenticatedPage: page }) => {
-    await page.goto('/workout/session/1');
-    // Should show exercises for day 1
-    await expect(page.getByText(/Day 1|Bench Press/i)).toBeVisible();
   });
 });

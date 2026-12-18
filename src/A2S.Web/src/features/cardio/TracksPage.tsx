@@ -1,5 +1,5 @@
 /**
- * Cardio (`/cardio`, also `/cardio-tracks`): this week's prescriptions, the running gate and the zone 4–5
+ * Cardio (`/cardio`; `/cardio-tracks` redirects here): this week's prescriptions, the running gate and the zone 4–5
  * guardrails at the top (moved off Today), then every track. Each one progresses on its own, the way A2S2 does for lifts. Start one from a
  * template (walk builder, walk → run, stair finisher), log sessions with one effort tap, accept or
  * decline what it suggests, pause it, undo its last change, or edit its numbers in the info sheet.

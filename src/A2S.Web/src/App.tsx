@@ -7,10 +7,8 @@ import { LoginPage } from './features/auth/LoginPage';
 import { SignUpPage } from './features/auth/SignUpPage';
 import { SetupWizard } from './features/workout/SetupWizard';
 import { WorkoutDashboard } from './features/workout/WorkoutDashboard';
-import { WorkoutSession } from './features/workout/WorkoutSession';
 import { ProgramsPage } from './features/programs/ProgramsPage';
 import { ExerciseLibraryPage } from './features/exercises/ExerciseLibraryPage';
-import { HevyManagementPage } from './features/hevy/HevyManagementPage';
 import { HevyDataPage } from './features/hevy/HevyDataPage';
 import { HevyInboxPage } from './features/hevy/HevyInboxPage';
 import { SettingsPage } from './features/settings/SettingsPage';
@@ -86,22 +84,13 @@ function AppContent() {
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/workout/session/:day"
-          element={
-            <ProtectedRoute>
-              <ErrorBoundary>
-                <WorkoutSession />
-              </ErrorBoundary>
-            </ProtectedRoute>
-          }
-        />
+        <Route path="/workout/session/:day" element={<Navigate to="/today" replace />} />
         <Route path="/setup" element={<ProtectedRoute><SetupWizard /></ProtectedRoute>} />
         <Route path="/programs" element={<ProtectedRoute><ProgramsPage /></ProtectedRoute>} />
         <Route path="/plans/templates" element={<ProtectedRoute><PlanTemplatesPage /></ProtectedRoute>} />
         <Route path="/plans/templates/:key" element={<ProtectedRoute><PlanTemplatesPage /></ProtectedRoute>} />
         <Route path="/exercises" element={<ProtectedRoute><ExerciseLibraryPage /></ProtectedRoute>} />
-        <Route path="/hevy" element={<ProtectedRoute><HevyManagementPage /></ProtectedRoute>} />
+        <Route path="/hevy" element={<Navigate to="/settings" replace />} />
         <Route path="/hevy/data" element={<ProtectedRoute><HevyDataPage /></ProtectedRoute>} />
         <Route path="/hevy/inbox" element={<ProtectedRoute><HevyInboxPage /></ProtectedRoute>} />
         <Route path="/progression" element={<ProtectedRoute><ProgressionGuidePage /></ProtectedRoute>} />
@@ -110,7 +99,7 @@ function AppContent() {
         <Route path="/simulate" element={<ProtectedRoute><SimulationPage /></ProtectedRoute>} />
         <Route path="/meals" element={<ProtectedRoute><MealsPage /></ProtectedRoute>} />
         <Route path="/cardio" element={<ProtectedRoute><TracksPage /></ProtectedRoute>} />
-        <Route path="/cardio-tracks" element={<ProtectedRoute><TracksPage /></ProtectedRoute>} />
+        <Route path="/cardio-tracks" element={<Navigate to="/cardio" replace />} />
         <Route path="/routines" element={<ProtectedRoute><RoutinesPage /></ProtectedRoute>} />
         <Route path="/routines/:id" element={<ProtectedRoute><RoutinePreviewPage /></ProtectedRoute>} />
         <Route path="/routines/new" element={<ProtectedRoute><RoutineEditorPage /></ProtectedRoute>} />

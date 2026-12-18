@@ -348,7 +348,7 @@ pre-filled (tap to confirm, pencil to edit, the AMRAP set asks for reps), the at
   finish goes through the offline queue as a `gym.finish` op carrying the client session id (a v4 UUID
   made when the session starts), so replays are idempotent. Screen Wake Lock is held; the rest timer
   starts after each confirmed set from `PlannedExerciseDto.RestSeconds` (`RestDefaults`: main lifts 180 s,
-  others 90 s) and beeps at zero. The old `/workout/session/:day` page still works.
+  others 90 s) and beeps at zero. The old `/workout/session/:day` page is gone; that path redirects to `/today`.
 - **Server.** `FinishGymSession` completes the A2S2 day through the unchanged `CompleteDay` path (exercises
   left out keep their progression), records the plan completions and a `HevyWorkoutPost` (unique per user +
   client session id). `HevyWorkoutPoster` posts `POST /v1/workouts` with real start/end times: ticked drills

@@ -19,7 +19,6 @@ vi.mock('@/hooks/useWorkouts', () => ({
   useUndoCompletion: () => ({ mutateAsync: vi.fn() }),
   useRemoveExercise: () => ({ mutateAsync: vi.fn() }),
 }));
-vi.mock('@/services/hevySyncService', () => ({ pullWorkoutFromHevy: vi.fn() }));
 vi.mock('@/services/hevyApi', () => ({ hevyApi: { isConfigured: () => true, getAllExerciseTemplates: vi.fn() } }));
 vi.mock('react-hot-toast', () => ({ default: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), loading: vi.fn() }) }));
 
@@ -86,13 +85,12 @@ describe('WeekOverview and Hevy', () => {
     renderOverview();
 
     expect(screen.queryByTestId('hevy-push-pointer')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('pull-workout-day-2')).not.toBeInTheDocument();
   });
 
-  it('keeps Pull from Hevy on the current day', () => {
+  it('starts the current day in gym mode', () => {
     renderOverview();
 
-    expect(screen.getByTestId('pull-workout-day-2')).toHaveTextContent('Pull from Hevy');
+    expect(screen.getByTestId('start-workout-day-2')).toHaveAttribute('href', '/gym/2');
   });
 });
 
