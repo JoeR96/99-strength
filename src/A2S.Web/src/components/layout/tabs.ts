@@ -24,13 +24,13 @@ export const TABS: TabDefinition[] = [
   },
   { to: '/routines', label: 'Mobility', icon: StretchHorizontal, matches: ['/routines'] },
   { to: '/habits', label: 'Habits', icon: CheckCircle2, matches: ['/habits'], badge: 'pendingSync' },
-  { to: '/progress', label: 'Progress', icon: TrendingUp, matches: ['/progress', '/history', '/hevy/data', '/cardio', '/cardio-tracks'] },
+  { to: '/progress', label: 'Progress', icon: TrendingUp, matches: ['/progress', '/history', '/cardio'] },
   {
     to: '/settings',
     label: 'Settings',
     icon: Settings,
-    matches: ['/settings', '/progression', '/hevy', '/exercises', '/simulate'],
-    excludes: ['/hevy/inbox', '/hevy/data'],
+    matches: ['/settings', '/progression', '/hevy', '/simulate'],
+    excludes: ['/hevy/inbox'],
   },
 ];
 

@@ -16,9 +16,8 @@ describe('tabs', () => {
     expect(activeFor('/settings')).toEqual(['Settings']);
   });
 
-  it('the Hevy inbox belongs to Workout, Hevy data to Progress and Hevy routines to Settings', () => {
+  it('the Hevy inbox belongs to Workout and other Hevy paths to Settings', () => {
     expect(activeFor('/hevy/inbox')).toEqual(['Workout']);
-    expect(activeFor('/hevy/data')).toEqual(['Progress']);
     expect(activeFor('/hevy')).toEqual(['Settings']);
   });
 
