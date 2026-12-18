@@ -98,7 +98,7 @@ describe('SettingsPage', () => {
     it('is hidden in a production build, where the API has no simulate route', () => {
       vi.stubEnv('DEV', false);
       renderSettings();
-      expect(screen.getByRole('link', { name: /Exercise library/ })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /Programmes/ })).toBeInTheDocument();
       expect(screen.queryByRole('link', { name: /Simulator/ })).not.toBeInTheDocument();
     });
 

@@ -8,8 +8,6 @@ import { SignUpPage } from './features/auth/SignUpPage';
 import { SetupWizard } from './features/workout/SetupWizard';
 import { WorkoutDashboard } from './features/workout/WorkoutDashboard';
 import { ProgramsPage } from './features/programs/ProgramsPage';
-import { ExerciseLibraryPage } from './features/exercises/ExerciseLibraryPage';
-import { HevyDataPage } from './features/hevy/HevyDataPage';
 import { HevyInboxPage } from './features/hevy/HevyInboxPage';
 import { SettingsPage } from './features/settings/SettingsPage';
 import { HabitsPage } from './features/habits/HabitsPage';
@@ -17,13 +15,11 @@ import { CurrentWorkoutPage } from './features/current/CurrentWorkoutPage';
 import { ProgressPage } from './features/progress/ProgressPage';
 import { WorkoutHistoryPage } from './features/history/WorkoutHistoryPage';
 import { SimulationPage } from './features/workout/SimulationPage';
-import { MealsPage } from './features/meals/MealsPage';
 import { RoutinesPage } from './features/routines/RoutinesPage';
 import { RoutinePreviewPage } from './features/routines/RoutinePreviewPage';
 import { TracksPage } from './features/cardio/TracksPage';
 import { RoutineEditorPage } from './features/routines/RoutineEditorPage';
 import { RoutinePlayerPage } from './features/routines/RoutinePlayerPage';
-import { ShoppingListPage } from './features/meals/ShoppingListPage';
 import { GymModePage } from './features/gym/GymModePage';
 import { PlanTemplatesPage } from './features/plans/PlanTemplatesPage';
 import { ProgressionGuidePage } from './features/guide/ProgressionGuidePage';
@@ -89,15 +85,15 @@ function AppContent() {
         <Route path="/programs" element={<ProtectedRoute><ProgramsPage /></ProtectedRoute>} />
         <Route path="/plans/templates" element={<ProtectedRoute><PlanTemplatesPage /></ProtectedRoute>} />
         <Route path="/plans/templates/:key" element={<ProtectedRoute><PlanTemplatesPage /></ProtectedRoute>} />
-        <Route path="/exercises" element={<ProtectedRoute><ExerciseLibraryPage /></ProtectedRoute>} />
+        <Route path="/exercises" element={<Navigate to="/settings" replace />} />
         <Route path="/hevy" element={<Navigate to="/settings" replace />} />
-        <Route path="/hevy/data" element={<ProtectedRoute><HevyDataPage /></ProtectedRoute>} />
+        <Route path="/hevy/data" element={<Navigate to="/progress" replace />} />
         <Route path="/hevy/inbox" element={<ProtectedRoute><HevyInboxPage /></ProtectedRoute>} />
         <Route path="/progression" element={<ProtectedRoute><ProgressionGuidePage /></ProtectedRoute>} />
         <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
         <Route path="/history" element={<ProtectedRoute><WorkoutHistoryPage /></ProtectedRoute>} />
         <Route path="/simulate" element={<ProtectedRoute><SimulationPage /></ProtectedRoute>} />
-        <Route path="/meals" element={<ProtectedRoute><MealsPage /></ProtectedRoute>} />
+        <Route path="/meals" element={<Navigate to="/today" replace />} />
         <Route path="/cardio" element={<ProtectedRoute><TracksPage /></ProtectedRoute>} />
         <Route path="/cardio-tracks" element={<Navigate to="/cardio" replace />} />
         <Route path="/routines" element={<ProtectedRoute><RoutinesPage /></ProtectedRoute>} />
@@ -105,7 +101,7 @@ function AppContent() {
         <Route path="/routines/new" element={<ProtectedRoute><RoutineEditorPage /></ProtectedRoute>} />
         <Route path="/routines/:id/edit" element={<ProtectedRoute><RoutineEditorPage /></ProtectedRoute>} />
         <Route path="/routines/:id/play" element={<ProtectedRoute><RoutinePlayerPage /></ProtectedRoute>} />
-        <Route path="/shopping-list" element={<ProtectedRoute><ShoppingListPage /></ProtectedRoute>} />
+        <Route path="/shopping-list" element={<Navigate to="/today" replace />} />
 
         {/* Default route */}
         <Route

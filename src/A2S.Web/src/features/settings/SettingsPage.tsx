@@ -76,28 +76,6 @@ export function SettingsPage() {
         </div>
 
         <div className="grid gap-6">
-          {/* More: features that have no tab of their own */}
-          <div className="rounded-xl border border-border bg-card p-6">
-            <h2 className="text-xl font-semibold text-foreground mb-2">More</h2>
-            <p className="text-muted-foreground mb-4">
-              Pick this week's meals from the cut-friendly recipe set and shop from one summed list.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Link
-                to="/meals"
-                className="inline-flex min-h-11 items-center px-4 py-2 rounded-lg bg-secondary text-secondary-foreground font-medium hover:bg-secondary/80 transition-colors"
-              >
-                Meals
-              </Link>
-              <Link
-                to="/shopping-list"
-                className="inline-flex min-h-11 items-center px-4 py-2 rounded-lg border border-border text-foreground font-medium hover:bg-muted transition-colors"
-              >
-                Shopping list
-              </Link>
-            </div>
-          </div>
-
           <PushSettings />
 
           <HevySettings />
@@ -113,13 +91,11 @@ export function SettingsPage() {
           {/* Secondary pages that used to sit in the top menu */}
           <div className="rounded-xl border border-border bg-card p-6">
             <h2 className="text-xl font-semibold text-foreground mb-2">More</h2>
-            <p className="text-muted-foreground mb-4">Programmes, the exercise library and Hevy data.</p>
+            <p className="text-muted-foreground mb-4">Programmes and plan templates.</p>
             <ul className="grid gap-2 sm:grid-cols-2">
               {[
                 { to: '/programs', label: 'Programmes', hint: 'Create, activate or delete a programme' },
                 { to: '/plans/templates', label: 'Plan templates', hint: 'Preview and start a ready-made plan' },
-                { to: '/exercises', label: 'Exercise library', hint: 'Browse exercises and Hevy history' },
-                { to: '/hevy/data', label: 'Hevy data', hint: 'Charts from your Hevy workouts' },
                 // The API drops the simulate routes in Production ([NonProductionOnly]), so the
                 // link would open a page that can only fail there.
                 ...(import.meta.env.DEV

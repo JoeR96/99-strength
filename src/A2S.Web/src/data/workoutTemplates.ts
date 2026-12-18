@@ -21,7 +21,7 @@ export interface WorkoutTemplate {
  * - RepsPerSet progression for accessories
  *
  * IMPORTANT: templateName must match exactly with ExerciseLibrary names
- * externalTemplateId must match Hevy's exercise IDs from hevyExercises.ts
+ * externalTemplateId must match Hevy's exercise template IDs
  */
 const fourDayHypertrophyTemplate: WorkoutTemplate = {
   id: 'four-day-hypertrophy',
