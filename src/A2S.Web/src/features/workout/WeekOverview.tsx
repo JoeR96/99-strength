@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useHevy } from "@/contexts/HevyContext";
-import { pullWorkoutFromHevy } from "@/services/hevySyncService";
 import toast from "react-hot-toast";
 import { type WorkoutDto, type ExerciseDto, type ExerciseTemplate } from "@/types/workout";
 import { EditExercisesModal } from "./EditExercisesModal";
@@ -24,7 +23,6 @@ export function WeekOverview({ workout, onWorkoutUpdated }: WeekOverviewProps) {
   const { isConfigured, isValid } = useHevy();
   const [editingDay, setEditingDay] = useState<number | null>(null);
   const [exerciseToSubstitute, setExerciseToSubstitute] = useState<ExerciseDto | null>(null);
-  const navigate = useNavigate();
   const substituteExerciseMutation = useSubstituteExercise();
   const updateExercisesMutation = useUpdateExercises();
   const undoCompletionMutation = useUndoCompletion();
@@ -51,39 +49,6 @@ export function WeekOverview({ workout, onWorkoutUpdated }: WeekOverviewProps) {
   // Show the Hevy controls if a key is stored (even if validation is pending/null)
   const hevyEnabled = isConfigured && isValid !== false;
 
-  const handlePullWorkout = async (dayNumber: number) => {
-    try {
-      toast.loading('Pulling workout from Hevy...', { id: 'pull-workout' });
-      const result = await pullWorkoutFromHevy(workout, dayNumber);
-
-      if (result.success) {
-        const hasData = result.exercises?.length
-          || result.substitutions?.length
-          || result.weightDiscrepancies?.length
-          || result.missingExercises?.length;
-
-        if (hasData) {
-          toast.success(result.message, { id: 'pull-workout' });
-          // Navigate to workout session with all pulled data
-          navigate(`/workout/session/${dayNumber}`, {
-            state: {
-              pulledData: result.exercises || [],
-              pulledSubstitutions: result.substitutions || [],
-              weightDiscrepancies: result.weightDiscrepancies || [],
-              missingExercises: result.missingExercises || [],
-            }
-          });
-        } else {
-          toast.error(result.message || 'No workout data found', { id: 'pull-workout' });
-        }
-      } else {
-        toast.error(result.message, { id: 'pull-workout' });
-      }
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to pull workout from Hevy';
-      toast.error(message, { id: 'pull-workout' });
-    }
-  };
 
   // Exercise substitution handlers (for planning ahead)
   const handleOpenSubstitution = (exercise: ExerciseDto) => {
@@ -265,9 +230,7 @@ export function WeekOverview({ workout, onWorkoutUpdated }: WeekOverviewProps) {
             exercises={exercisesByDay[day] || []}
             isCompleted={completedDays.has(day)}
             isCurrent={day === currentDay && !completedDays.has(day)}
-            hevyEnabled={hevyEnabled}
             onEdit={() => setEditingDay(day)}
-            onPullWorkout={() => handlePullWorkout(day)}
             onSubstituteExercise={handleOpenSubstitution}
             blockSequence={workout.blockSequence ?? [1, 2, 3]}
           />

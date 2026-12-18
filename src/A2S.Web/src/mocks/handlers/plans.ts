@@ -1,6 +1,6 @@
 /**
  * Story/test handlers for `plansApi`. The repo stubs API modules directly
- * (see `DashboardPage.stories.tsx`) rather than intercepting HTTP, so each
+ * (see `CurrentWorkoutPage.stories.tsx`) rather than intercepting HTTP, so each
  * handler set is a `Partial<typeof plansApi>` applied with `installHandlers`.
  */
 

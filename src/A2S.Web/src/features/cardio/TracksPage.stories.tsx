@@ -7,7 +7,7 @@ const meta = {
   title: 'Features/Cardio/TracksPage',
   component: TracksPage,
   parameters: phoneParameters,
-  decorators: [withAppProviders('/cardio-tracks')],
+  decorators: [withAppProviders('/cardio')],
 } satisfies Meta<typeof TracksPage>;
 
 export default meta;

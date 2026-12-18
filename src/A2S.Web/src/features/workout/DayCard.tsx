@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { WeightUnit, type ExerciseDto, type LinearProgressionDto, type RepsPerSetProgressionDto, type MinimalSetsProgressionDto, type CardioStageProgressionDto } from "@/types/workout";
 import { CardioStageSummary } from "./CardioStageSummary";
@@ -10,9 +10,7 @@ export interface DayCardProps {
   exercises: ExerciseDto[];
   isCompleted: boolean;
   isCurrent: boolean;
-  hevyEnabled: boolean;
   onEdit: () => void;
-  onPullWorkout: () => void;
   onSubstituteExercise: (exercise: ExerciseDto) => void;
   blockSequence: number[];
 }
@@ -137,19 +135,10 @@ export function ExerciseDetailCard({ exercise, weekNumber, blockSequence, onSubs
   );
 }
 
-export function DayCard({ weekNumber, dayNumber, exercises, isCompleted, isCurrent, hevyEnabled, onEdit, onPullWorkout, onSubstituteExercise, blockSequence }: DayCardProps) {
-  const [isPulling, setIsPulling] = useState(false);
+export function DayCard({ weekNumber, dayNumber, exercises, isCompleted, isCurrent, onEdit, onSubstituteExercise, blockSequence }: DayCardProps) {
   const dayLabel = `W${weekNumber} D${dayNumber}`;
   const isUpcoming = !isCompleted && !isCurrent;
 
-  const handlePull = async () => {
-    setIsPulling(true);
-    try {
-      await onPullWorkout();
-    } finally {
-      setIsPulling(false);
-    }
-  };
 
   return (
     <div
@@ -226,35 +215,10 @@ export function DayCard({ weekNumber, dayNumber, exercises, isCompleted, isCurre
           <Button variant="outline" size="sm" className="w-full" disabled data-testid={`start-workout-day-${dayNumber}`}>
             Upcoming
           </Button>
-        ) : hevyEnabled && (
-          <div className="flex flex-col gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full"
-              onClick={handlePull}
-              disabled={isPulling}
-              title="Pull workout data from Hevy"
-              data-testid={`pull-workout-day-${dayNumber}`}
-            >
-              {isPulling ? (
-                <>
-                  <svg className="h-4 w-4 mr-1 animate-spin" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                  </svg>
-                  Pulling...
-                </>
-              ) : (
-                <>
-                  <svg className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" />
-                  </svg>
-                  Pull from Hevy
-                </>
-              )}
-            </Button>
-          </div>
+        ) : (
+          <Button asChild size="sm" className="w-full" data-testid={`start-workout-day-${dayNumber}`}>
+            <Link to={`/gym/${dayNumber}`}>Start workout</Link>
+          </Button>
         )}
       </div>
     </div>

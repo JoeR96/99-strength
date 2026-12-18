@@ -21,9 +21,7 @@ const baseProps = {
   dayNumber: 1,
   isCompleted: false,
   isCurrent: false,
-  hevyEnabled: false,
   onEdit: () => {},
-  onPullWorkout: () => {},
   onSubstituteExercise: () => {},
   blockSequence: [1, 2, 3],
 };
