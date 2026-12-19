@@ -5,7 +5,7 @@
  */
 
 import { Link } from 'react-router-dom';
-import { Activity, ChevronRight, History, LineChart, RefreshCw } from 'lucide-react';
+import { Activity, ChevronRight, History, RefreshCw } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Button } from '@/components/ui/button';
 import { addDays } from '@/lib/localDate';
@@ -73,7 +73,7 @@ export function ProgressPage() {
 
         <nav aria-label="More progress" className="grid gap-2">
           <Link
-            to="/cardio-tracks"
+            to="/cardio"
             className="flex min-h-14 items-center gap-3 rounded-lg border border-border bg-card px-4 transition-colors hover:bg-muted"
           >
             <Activity className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
@@ -91,17 +91,6 @@ export function ProgressPage() {
             <span className="flex-1">
               <span className="block font-medium text-foreground">Workout history</span>
               <span className="block text-xs text-muted-foreground">Every completed day and what changed</span>
-            </span>
-            <ChevronRight className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-          </Link>
-          <Link
-            to="/hevy/data"
-            className="flex min-h-14 items-center gap-3 rounded-lg border border-border bg-card px-4 transition-colors hover:bg-muted"
-          >
-            <LineChart className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-            <span className="flex-1">
-              <span className="block font-medium text-foreground">Hevy data</span>
-              <span className="block text-xs text-muted-foreground">Charts from your Hevy workouts</span>
             </span>
             <ChevronRight className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
           </Link>

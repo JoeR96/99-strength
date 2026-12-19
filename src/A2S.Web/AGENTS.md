@@ -38,8 +38,7 @@ src/
 │   ├── auth/         # Login, SignUp, Dashboard pages
 │   ├── cardio/       # Cardio page (/cardio), effort log sheet, Progress charts
 │   ├── current/      # Current workout page (the cycle), the main tab
-│   ├── exercises/    # Exercise library page
-│   ├── hevy/         # Hevy routines, data and the unmatched-workout inbox
+│   ├── hevy/         # Hevy unmatched-workout inbox
 │   ├── history/      # Workout history page
 │   ├── programs/     # Programs management page
 │   ├── settings/     # Settings page

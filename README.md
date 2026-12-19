@@ -62,8 +62,6 @@ for bad days, and the streak uses a "never miss twice" rule: one missed day keep
 **Progress** shows your weight trend against the checkpoints, plus hard sets per muscle group this
 week against your caps.
 
-**Meals and shopping list** let you pick the week's meals and get a combined shopping list to share or copy.
-
 ## Gym mode
 
 At the gym, open the app and tap **Start workout**. You get one list for the whole
