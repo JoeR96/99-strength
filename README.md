@@ -202,7 +202,7 @@ the home screen. Notifications only work from there, and only after you turn the
 A .NET 10 API (Clean Architecture, CQRS, PostgreSQL) and a React 19 PWA. Its seams:
 
 - **Domain**: the A2S2 workout and its progression strategies, the training plan, cardio protocols, mobility
-  routines, habits, body weight and meals. No framework dependencies.
+  routines, habits and body weight. No framework dependencies.
 - **Hevy anti-corruption layer**: every call to Hevy goes through the server, with retries and rate-limit handling.
 - **Push sender**: a background job that sends each nudge at most once per person per local day, and a second one that sends the live finisher's phase changes on time.
 - **Local time**: all dates are Europe/London local dates, so streaks and week rollover stay correct across clock changes.

@@ -222,7 +222,6 @@ public class ApiTokensControllerTests
             ["POST completion"] = await token.PostAsJsonAsync($"/api/v1/plans/{Guid.NewGuid()}/completions", new { date = "2030-01-07", kind = "Lift", liftDay = 1 }),
             ["GET week plan"] = await token.GetAsync($"/api/v1/workouts/{Guid.NewGuid()}/weeks/1/days/1/plan"),
             ["GET workouts"] = await token.GetAsync("/api/v1/workouts"),
-            ["GET meals"] = await token.GetAsync("/api/v1/meals"),
             ["GET push"] = await token.GetAsync("/api/v1/push/subscriptions"),
             ["GET health"] = await token.GetAsync("/health"),
             ["GET nowhere"] = await token.GetAsync("/api/v1/no-such-route")
