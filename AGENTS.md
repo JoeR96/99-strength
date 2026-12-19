@@ -308,7 +308,6 @@ Events are dispatched post-save via `MediatRDomainEventDispatcher`. Currently no
 | Plans: `CreateTrainingPlan`, `AddPhase`/`RemovePhase`, `AddCheckpoint`/`RemoveCheckpoint`, `LinkWorkout`, `CompleteSession`/`UndoSessionCompletion`, `UseAllowance`/`RemoveAllowanceUse`, `SetHighIntensityTarget` | The training plan around the A2S2 workout | `/api/v1/plans` |
 | Hevy: `PushSessionRoutine`, `PushWeekRoutines`, `PullHevyEvents`, `AssignHevyWorkout`, `IgnoreHevyWorkout` | Server-side push of sessions as routines; pull, match and complete workouts; unmatched inbox | `/api/v1/plans/{id}/sessions/push*`, `/api/v1/hevy/*` |
 | Push: `SubscribePush`, `UnsubscribePush` | Web Push subscriptions for the nudge service | `/api/v1/push` |
-| Meals: `CreateMeal`, `UpdateMeal`, `DeleteMeal`, `SetWeekMeals`, `GenerateShoppingList`, `ToggleShoppingItem` | Meals and the weekly shopping list | `/api/v1/meals`, `/api/v1/shopping-list` |
 | API tokens: `CreateApiToken`, `RevokeApiToken` | Personal tokens for the desktop habit widget | `/api/v1/users/me/api-tokens` |
 
 ### Queries
@@ -328,7 +327,7 @@ Events are dispatched post-save via `MediatRDomainEventDispatcher`. Currently no
 | `GetUpcomingDays` (`GET /plans/upcoming?from=&days=`, 1–31, default 14) | The next days' sessions, each lift with its planned sets from the current A2S2 week, its finisher and (additive) `cardio` planned item; Terran CC |
 
 Personal API tokens (`[AllowApiToken]`) may read `GET /plans/today?date=`, `GET /plans/upcoming` and `GET /sync/version` + `GET /sync/events`; no other plans or workouts route and no write. The list is pinned by `ApiTokenAllowListTests`.
-| Habits, body weight, Hevy inbox, meals, push and token queries | Read sides of the commands above |
+| Habits, body weight, Hevy inbox, push and token queries | Read sides of the commands above |
 | `GetToday` | A plan day's sessions, phase and week goals. Lift sessions carry the slot's warm-up and finisher and, when finished in gym mode, `gymSessionId` + `hevyPostStatus` (Pending/Posted/Failed/Skipped) — `GET /api/v1/plans/today` |
 | `ListCardioTracks` / `GetCardioTrack` | Tracks with prescriptions; one track with sessions, audit, benchmarks and chart points |
 | `ListCardioTrackTemplates` | The shipped templates |
