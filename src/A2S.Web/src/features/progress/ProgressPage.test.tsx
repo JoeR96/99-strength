@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import type { ReactNode } from 'react';
@@ -61,6 +61,22 @@ describe('ProgressPage', () => {
     expect(await screen.findByTestId('checkpoints')).toBeInTheDocument();
     expect(screen.getByTestId('checkpoint-2026-12-07')).toHaveTextContent('92 kg');
     expect(screen.getByRole('link', { name: /workout history/i })).toHaveAttribute('href', '/history');
+  });
+
+  it('opens on strength: the first main lift, its estimated 1RM and change, and a lift switcher', async () => {
+    renderPage();
+    expect(await screen.findByTestId('strength-latest')).toHaveTextContent('98 kg');
+    expect(screen.getByTestId('strength-change')).toHaveTextContent('+9.5 kg');
+    fireEvent.click(screen.getByRole('radio', { name: 'Squat' }));
+    expect(screen.getByTestId('strength-latest')).toHaveTextContent('132 kg');
+    fireEvent.click(screen.getByRole('radio', { name: '4 weeks' }));
+    expect(screen.getByTestId('strength-change')).toHaveTextContent('+6 kg');
+  });
+
+  it('asks for a finished workout when nothing is logged', async () => {
+    installWorkoutsHandlers(workoutsHandlers.noHistory());
+    renderPage();
+    expect(await screen.findByTestId('strength-empty')).toBeInTheDocument();
   });
 
   it('Behind is amber with the delta, Ahead is primary', async () => {

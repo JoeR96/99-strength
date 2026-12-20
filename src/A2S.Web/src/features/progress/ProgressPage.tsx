@@ -1,13 +1,14 @@
 /**
- * Progress: the weight trend against the plan's checkpoints, this week's hard
- * sets against their caps, and the checkpoints themselves. Workout history and
- * the Hevy charts stay one tap away.
+ * Progress: strength first (estimated 1RM per lift), then the weight trend against the plan's
+ * checkpoints, this week's hard sets against their caps, and the checkpoints themselves.
+ * Workout history and cardio tracks stay one tap away.
  */
 
-import { Link } from 'react-router-dom';
-import { Activity, ChevronRight, History, RefreshCw } from 'lucide-react';
+import { Activity, History, RefreshCw } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Button } from '@/components/ui/button';
+import { ListGroup, ListRow } from '@/components/ui/list-group';
+import { StrengthCard } from './StrengthCard';
 import { addDays } from '@/lib/localDate';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import { useActivePlan } from '@/hooks/usePlan';
@@ -41,6 +42,8 @@ export function ProgressPage() {
           {plan && <PlanNameWithRename planId={plan.id} name={plan.name} />}
         </header>
 
+        {workout && <StrengthCard workoutId={workout.id} />}
+
         {trendQuery.isLoading && <div className="h-72 animate-pulse rounded-lg bg-muted" aria-hidden="true" />}
         {trendQuery.isError && (
           <section className="rounded-lg border border-destructive/50 bg-card p-4" role="alert">
@@ -71,30 +74,10 @@ export function ProgressPage() {
 
         <CardioTrackProgress />
 
-        <nav aria-label="More progress" className="grid gap-2">
-          <Link
-            to="/cardio"
-            className="flex min-h-14 items-center gap-3 rounded-lg border border-border bg-card px-4 transition-colors hover:bg-muted"
-          >
-            <Activity className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-            <span className="flex-1">
-              <span className="block font-medium text-foreground">Cardio tracks</span>
-              <span className="block text-xs text-muted-foreground">Walks, runs and the stair finisher, stepping up on their own</span>
-            </span>
-            <ChevronRight className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-          </Link>
-          <Link
-            to="/history"
-            className="flex min-h-14 items-center gap-3 rounded-lg border border-border bg-card px-4 transition-colors hover:bg-muted"
-          >
-            <History className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-            <span className="flex-1">
-              <span className="block font-medium text-foreground">Workout history</span>
-              <span className="block text-xs text-muted-foreground">Every completed day and what changed</span>
-            </span>
-            <ChevronRight className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-          </Link>
-        </nav>
+        <ListGroup label="More">
+          <ListRow icon={<History />} label="Workout history" description="Every completed day and what changed" to="/history" />
+          <ListRow icon={<Activity />} label="Cardio tracks" description="Walks, runs and the stair finisher" to="/cardio" />
+        </ListGroup>
       </main>
     </div>
   );
