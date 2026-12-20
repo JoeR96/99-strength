@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { BookOpen, CheckCircle2, ChevronDown, FlaskConical, Inbox } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { ListGroup, ListRow } from '@/components/ui/list-group';
 import { Navbar } from '@/components/layout/Navbar';
 import { apiClient } from '@/api';
 import { HevySettings } from '@/components/hevy/HevySettings';
@@ -66,71 +68,51 @@ export function SettingsPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      <main className="container-page py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground">Settings</h1>
-          <p className="text-muted-foreground mt-2">Manage your application settings and data</p>
-          <Link to="/progression" className="text-sm text-primary underline underline-offset-2 mt-2 inline-block">
-            How progression works (weights, cardio, mobility)
-          </Link>
-        </div>
+      <main className="container-page max-w-3xl space-y-8 py-6">
+        <header>
+          <h1 className="text-hero">You</h1>
+          <p className="text-caption mt-1">Habits, connections and settings</p>
+        </header>
 
-        <div className="grid gap-6">
-          <PushSettings />
+        <ListGroup>
+          <ListRow icon={<CheckCircle2 />} label="Habits" description="Add, edit or reorder the habits you tick on Today" to="/habits" />
+          <ListRow icon={<BookOpen />} label="How progression works" description="Weights, cardio and mobility" to="/progression" />
+          <ListRow icon={<Inbox />} label="Hevy sync log" description="Workouts waiting to be matched" to="/hevy/inbox" />
+          {/* The API drops the simulate routes in Production ([NonProductionOnly]), so the link would open a page that can only fail there. */}
+          {import.meta.env.DEV && <ListRow icon={<FlaskConical />} label="Simulator" description="Developer: project progression" to="/simulate" />}
+        </ListGroup>
 
-          <HevySettings />
-
-          <HevySyncSettings />
-          <RoutinePushSetting />
-
+        <section className="space-y-4" aria-labelledby="you-training">
+          <h2 id="you-training" className="text-section px-1">Training</h2>
           <GymSessionSettings />
           <HeartRateSettings />
+          <PushSettings />
+        </section>
 
-          <ApiTokensSettings />
+        <section className="space-y-4" aria-labelledby="you-connections">
+          <h2 id="you-connections" className="text-section px-1">Connections</h2>
+          <HevySettings />
+          <HevySyncSettings />
+          <RoutinePushSetting />
+        </section>
 
-          {/* Secondary pages that used to sit in the top menu */}
-          <div className="rounded-xl border border-border bg-card p-6">
-            <h2 className="text-xl font-semibold text-foreground mb-2">More</h2>
-            <p className="text-muted-foreground mb-4">Habits and developer tools. Programmes and routines are in the Train tab.</p>
-            <ul className="grid gap-2 sm:grid-cols-2">
-              {[
-                { to: '/habits', label: 'Habits', hint: 'Add, edit or reorder the habits you tick on Today' },
-                // The API drops the simulate routes in Production ([NonProductionOnly]), so the
-                // link would open a page that can only fail there.
-                ...(import.meta.env.DEV
-                  ? [{ to: '/simulate', label: 'Simulator', hint: 'Developer: project progression' }]
-                  : []),
-              ].map((item) => (
-                <li key={item.to}>
-                  <Link
-                    to={item.to}
-                    className="flex min-h-14 flex-col justify-center rounded-lg border border-border px-4 py-3 transition-colors hover:bg-muted"
-                  >
-                    <span className="font-medium text-foreground">{item.label}</span>
-                    <span className="text-xs text-muted-foreground">{item.hint}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+        <details className="group space-y-4 rounded-xl border border-border bg-card" data-testid="you-advanced">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+            Advanced
+            <ChevronDown className="size-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          <div className="space-y-4 px-4 pb-4">
+            <ApiTokensSettings />
+
+            <div className="rounded-xl border border-border bg-background p-4">
+              <h3 className="font-semibold text-foreground">Export Program Data</h3>
+              <p className="mt-1 text-sm text-muted-foreground">A JSON backup of your current programme: exercises, progression settings and history.</p>
+              <Button variant="outline" className="mt-3 h-11" onClick={handleExportProgram} disabled={isExporting}>
+                {isExporting ? 'Exporting...' : 'Export Current Program'}
+              </Button>
+            </div>
           </div>
-
-          {/* Export Data Section */}
-          <div className="rounded-xl border border-border bg-card p-6">
-            <h2 className="text-xl font-semibold text-foreground mb-2">Export Program Data</h2>
-            <p className="text-muted-foreground mb-4">
-              Export your complete workout program including all exercises, progression settings,
-              and workout history. This creates a JSON backup file you can use to restore your data.
-            </p>
-
-            <button
-              onClick={handleExportProgram}
-              disabled={isExporting}
-              className="px-4 py-2 rounded-lg bg-secondary text-secondary-foreground font-medium hover:bg-secondary/80 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              {isExporting ? 'Exporting...' : 'Export Current Program'}
-            </button>
-          </div>
-        </div>
+        </details>
       </main>
     </div>
   );

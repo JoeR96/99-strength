@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Card } from "@/components/ui/card";
+import { ChevronLeft } from "lucide-react";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ExerciseSelectionV2 } from "./ExerciseSelectionV2/ExerciseSelectionV2";
@@ -493,120 +494,42 @@ export function SetupWizard() {
     }
   };
 
-  // Fixed-length rail: always render all four nodes so the indicator doesn't shift step
-  // count on the welcome step. "Template" is `pending` when not on the template path —
-  // navigation itself (getSteps) is unchanged, this only affects the indicator's display.
-  const getVisibleSteps = () => {
-    return [
-      { id: "welcome", label: "Start", icon: "M13 10V3L4 14h7v7l9-11h-7z" },
-      { id: "template", label: "Template", icon: "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01", pending: setupMode !== "template" },
-      { id: "exercises", label: "Exercises", icon: "M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" },
-      { id: "confirm", label: "Confirm", icon: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" },
-    ];
-  };
-
-  const steps = getVisibleSteps();
-  const currentStepIndex = steps.findIndex(s => s.id === currentStep);
+  // One question per screen with a progress bar (the Duolingo onboarding pattern). The bar counts the
+  // path actually taken: welcome → (template) → exercises → confirm.
+  const path = getSteps();
+  const position = Math.max(0, path.indexOf(currentStep));
 
   return (
-    <div className="min-h-screen bg-background py-8 px-4">
-      <div className="max-w-4xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <h1 className="text-hero">Setup Wizard</h1>
-          <p className="text-muted-foreground mt-1">Configure your training program</p>
+    <div className="min-h-dvh bg-background">
+      <header className="sticky top-0 z-30 surface-bar border-b border-border" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+        <div className="container-page flex h-14 max-w-4xl items-center gap-3">
+          <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0 rounded-full" onClick={currentStep === "welcome" ? () => navigate(-1) : handleBack} aria-label="Back">
+            <ChevronLeft aria-hidden="true" />
+          </Button>
+          <ProgressBar className="flex-1" label="Setup progress" value={position + 1} max={path.length} />
+          <span className="w-11 shrink-0 text-right text-sm tabular-nums text-muted-foreground">
+            {position + 1}/{path.length}
+          </span>
         </div>
+      </header>
 
-        {/* Progress indicator */}
-        <div className="mb-8">
-          <div role="group" aria-label="Setup progress" tabIndex={0} className="flex items-center justify-between gap-1 max-w-md mx-auto overflow-x-auto px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-            {steps.map((step, index) => {
-              const isReached = !step.pending && index <= currentStepIndex;
-              const nextStep = steps[index + 1];
-              const connectorReached = index < currentStepIndex && !step.pending && !nextStep?.pending;
-              return (
-                <div key={step.id} className="flex items-center">
-                  <div className="flex flex-col items-center">
-                    <div
-                      className={`flex h-9 w-9 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl border-2 transition-all duration-300 ${
-                        isReached
-                          ? "border-primary bg-primary/10 text-primary"
-                          : "border-border/50 bg-muted/20 text-muted-foreground"
-                      }`}
-                    >
-                      <svg className="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={step.icon} />
-                      </svg>
-                    </div>
-                    <span className={`mt-2 text-xs font-medium ${
-                      isReached ? "text-primary" : "text-muted-foreground"
-                    }`}>
-                      {step.label}
-                    </span>
-                  </div>
-                  {index < steps.length - 1 && (
-                    <div className={`h-0.5 w-16 sm:w-24 mx-2 transition-colors duration-300 ${
-                      connectorReached ? "bg-primary" : "bg-border/50"
-                    }`} />
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
+      <main className="container-page max-w-4xl space-y-6 py-6 pb-32">
+        <h1 className="sr-only">Set up your program</h1>
+        <div>{renderStep()}</div>
+      </main>
 
-        <Card className="p-8 border-border/50">
-          {/* Step content */}
-          <div className="min-h-[450px]">{renderStep()}</div>
-
-          {/* Navigation buttons */}
-          <div className="mt-10 flex justify-between items-center pt-6 border-t border-border/50">
-            <Button
-              variant="ghost"
-              onClick={handleBack}
-              disabled={currentStep === "welcome"}
-              className="gap-2"
-            >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
-              Back
+      <div className="fixed inset-x-0 bottom-0 z-30 surface-bar border-t border-border" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+        <div className="container-page max-w-4xl py-3">
+          {currentStep === "confirm" ? (
+            <Button className="h-14 w-full text-lg" onClick={handleCreateWorkout} disabled={!canProceed() || createWorkout.isPending}>
+              {createWorkout.isPending ? "Creating..." : "Create Program"}
             </Button>
-
-            {currentStep === "confirm" ? (
-              <Button
-                variant="default"
-                onClick={handleCreateWorkout}
-                disabled={!canProceed() || createWorkout.isPending}
-                className="gap-2"
-              >
-                {createWorkout.isPending ? (
-                  <>
-                    <svg className="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                    </svg>
-                    Creating...
-                  </>
-                ) : (
-                  <>
-                    Create Program
-                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                    </svg>
-                  </>
-                )}
-              </Button>
-            ) : (
-              <Button onClick={handleNext} disabled={!canProceed()} className="gap-2">
-                Next
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </Button>
-            )}
-          </div>
-        </Card>
+          ) : (
+            <Button className="h-14 w-full text-lg" onClick={handleNext} disabled={!canProceed()}>
+              Continue
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -3,7 +3,7 @@ import { test, expect } from './fixtures/auth-fixture';
 test.describe('Settings Page', () => {
   test('should render the settings page', async ({ authenticatedPage: page }) => {
     await page.goto('/settings');
-    await expect(page.getByText(/Settings/i).first()).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'You' })).toBeVisible();
   });
 
   test('should display theme selection options', async ({ authenticatedPage: page }) => {
