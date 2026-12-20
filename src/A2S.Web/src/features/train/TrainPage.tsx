@@ -19,7 +19,6 @@ function ProgramCard({ workout }: { workout: WorkoutDto }) {
   return (
     <Link
       to="/workout"
-      aria-label={`${workout.name}: open the plan`}
       className="block space-y-3 rounded-xl border border-border bg-card p-4 transition-colors hover:bg-foreground/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="flex items-start justify-between gap-3">

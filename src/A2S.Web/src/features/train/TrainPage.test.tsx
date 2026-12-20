@@ -33,7 +33,7 @@ describe('TrainPage', () => {
     installMobilityRoutinesHandlers(mobilityRoutinesHandlers.default());
     renderPage();
     expect(screen.getByRole('heading', { level: 1, name: 'Train' })).toBeInTheDocument();
-    const program = await screen.findByRole('link', { name: /open the plan/ });
+    const program = await screen.findByRole('link', { name: /Current program/ });
     expect(program).toHaveAttribute('href', '/workout');
     expect(screen.getByRole('progressbar', { name: 'Weeks done' })).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: /Mobility B/ })).toHaveAttribute('href', `/routines/${MOBILITY_B_ID}/play`);
