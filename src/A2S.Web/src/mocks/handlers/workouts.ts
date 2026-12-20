@@ -5,6 +5,7 @@ import type { WorkoutDto } from '@/types/workout';
 import { installHandlers, never, rejectWith } from './install';
 import { cycleFixture, type CycleOptions } from '../fixtures/cycle';
 import { startingNumbers } from '../fixtures/startingNumbers';
+import { workoutHistoryFixture } from '../fixtures/workoutHistory';
 import type { StartingNumbersSuggestions } from '@/api/workouts';
 
 type WorkoutsHandlers = Partial<typeof workoutsApi>;
@@ -30,8 +31,10 @@ export const activeWorkoutFixture: WorkoutDto = {
 };
 
 export const workoutsHandlers = {
-  default: (): WorkoutsHandlers => ({ getCurrentWorkout: async () => activeWorkoutFixture }),
-  none: (): WorkoutsHandlers => ({ getCurrentWorkout: async () => null, getCurrentCycle: rejectWith(404) }),
+  default: (): WorkoutsHandlers => ({ getCurrentWorkout: async () => activeWorkoutFixture, getWorkoutHistory: async () => workoutHistoryFixture }),
+  /** An active workout with nothing logged yet. */
+  noHistory: (): WorkoutsHandlers => ({ getCurrentWorkout: async () => activeWorkoutFixture, getWorkoutHistory: async () => ({ ...workoutHistoryFixture, exerciseHistories: [] }) }),
+  none: (): WorkoutsHandlers => ({ getCurrentWorkout: async () => null, getCurrentCycle: rejectWith(404), getWorkoutHistory: async () => null }),
   /** The Current workout page's cycle (week 1 session 1 unless told otherwise); week plans answer from the same data; `suggestions` answers the Hevy starting numbers. */
   cycle: (options: CycleOptions & { suggestions?: StartingNumbersSuggestions } = {}): WorkoutsHandlers => {
     const cycle = cycleFixture(options);
