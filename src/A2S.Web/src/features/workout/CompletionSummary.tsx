@@ -1,10 +1,22 @@
+/**
+ * The finish screen: three headline numbers, a plain list of what changes next time, the finisher's
+ * progression and the Hevy status. One Done button back to Today.
+ */
+
 import type { ReactNode } from "react";
-import { Card } from "@/components/ui/card";
+import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Navbar } from "@/components/layout/Navbar";
+import { StatTile } from "@/components/ui/stat-tile";
+import { cn } from "@/lib/utils";
 import type { CompleteDayResult, WorkoutDto, DayNumber, ExerciseEntry } from "./workoutSessionTypes";
 import type { FinisherOutcomeDto } from "@/types/gym";
-import { outcomeToStatus, outcomeLabel, statusBadgeClass } from "@/lib/outcomeStatus";
+import { outcomeToStatus, statusBadgeClass, type OutcomeStatus } from "@/lib/outcomeStatus";
+
+export interface CompletionStats {
+  minutes?: number;
+  setsDone?: number;
+}
 
 interface CompletionSummaryProps {
   result: CompleteDayResult;
@@ -13,14 +25,22 @@ interface CompletionSummaryProps {
   dayName: string;
   exerciseEntries: ExerciseEntry[];
   onContinue: () => void;
-  /**
-   * Where the session stands in Hevy (gym mode). The server posts finished sessions to Hevy;
-   * there is no browser-side "Send to Hevy" any more.
-   */
+  /** Where the session stands in Hevy (gym mode). The server posts finished sessions to Hevy. */
   hevyNotice?: ReactNode;
   /** The cardio finisher's progression, shown like the lifts' changes (gym mode). */
   finisherOutcome?: FinisherOutcomeDto | null;
+  /** Duration and sets from the session on this device, when known. */
+  stats?: CompletionStats;
 }
+
+const STATUS_WORD: Record<OutcomeStatus, string> = {
+  success: "Up",
+  failed: "Down",
+  deload: "Deload",
+  maintained: "Same",
+};
+
+const unitOf = (u: string) => (u === "Pounds" || u === "lbs" ? "lbs" : "kg");
 
 export function CompletionSummary({
   result,
@@ -30,193 +50,150 @@ export function CompletionSummary({
   onContinue,
   hevyNotice,
   finisherOutcome,
+  stats,
 }: CompletionSummaryProps) {
+  const changeFor = (exerciseId: string) => result.progressionChanges.find((c) => c.exerciseId === exerciseId);
+  const listed = new Set(result.nextSessionExercises?.map((n) => n.exerciseId) ?? []);
+  const otherChanges = result.progressionChanges.filter((c) => !listed.has(c.exerciseId));
+  const hasNext = result.programComplete ? exerciseEntries.length > 0 : result.nextSessionExercises?.length > 0;
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      <main className="max-w-2xl mx-auto px-4 py-6 animate-rise">
-        {/* Completion Header */}
-        <Card className="p-6 mb-4 text-center">
-          <div className="flex justify-center mb-4">
-            <div className="w-16 h-16 bg-success rounded-full flex items-center justify-center animate-tick">
-              <svg className="w-10 h-10 text-success-foreground" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-              </svg>
-            </div>
+      <main className="container-page max-w-xl animate-rise space-y-6 py-6">
+        <header className="space-y-2 text-center">
+          <div className="mx-auto flex size-14 animate-tick items-center justify-center rounded-full bg-success text-success-foreground">
+            <Check className="size-8" aria-hidden="true" />
           </div>
+          <p className="text-sm font-semibold text-success">{result.programComplete ? "Program complete" : "Workout complete"}</p>
           <h1 className="text-hero" data-testid="completion-title">
             {result.programComplete ? "Program Complete!" : "Workout Complete!"}
           </h1>
-          <p className="text-muted-foreground mt-2">
-            {dayName} - Week {result.weekNumber}
+          <p className="text-muted-foreground">
+            {dayName} · Week {result.weekNumber}
+            {result.isDeloadWeek && " · Deload week"}
+          </p>
+        </header>
+
+        <div className="grid grid-cols-3 gap-2">
+          <StatTile value={stats?.minutes !== undefined ? `${stats.minutes}m` : "–"} label="Duration" />
+          <StatTile value={result.exercisesCompleted} label="Exercises" />
+          <StatTile value={stats?.setsDone ?? "–"} label="Sets" />
+        </div>
+
+        {result.weekProgressed && !result.programComplete && (
+          <p className="rounded-xl bg-primary/10 p-4 text-center font-semibold text-primary" data-testid="week-progressed-notice">
+            Week Complete! Moving to Week {result.newCurrentWeek}
             {result.isDeloadWeek && " (Deload Week)"}
           </p>
-          <p className="text-sm text-muted-foreground">
-            {result.exercisesCompleted} exercises completed
-          </p>
-
-          {result.weekProgressed && !result.programComplete && (
-            <div className="mt-4 p-3 bg-primary/10 rounded-lg" data-testid="week-progressed-notice">
-              <p className="font-semibold text-primary">
-                Week Complete! Moving to Week {result.newCurrentWeek}
-                {result.isDeloadWeek && " (Deload Week)"}
-              </p>
-            </div>
-          )}
-
-          {result.programComplete && (
-            <div className="mt-4 p-3 bg-success text-success-foreground rounded-lg" data-testid="program-complete-notice">
-              <p className="font-bold text-lg">
-                Congratulations! You've completed the {workout.totalWeeks}-week program!
-              </p>
-            </div>
-          )}
-        </Card>
-
-        {/* Progression Changes */}
-        <Card className="p-6 mb-6">
-          <h2 className="text-xl font-bold mb-4" data-testid="progression-changes-title">Progression Results</h2>
-          <div className="space-y-3">
-            {result.progressionChanges.map((change, index) => (
-              <div key={index} className={`p-3 rounded-lg ${statusBadgeClass(outcomeToStatus(change.change))}`} data-testid={`progression-change-${index}`}>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <span className="font-semibold">{change.exerciseName}</span>
-                  </div>
-                  <span className="text-xs font-bold px-2 py-1 rounded" data-testid={`outcome-label-${index}`}>
-                    {outcomeLabel(outcomeToStatus(change.change))}
-                  </span>
-                </div>
-                <p className="text-sm mt-1" data-testid={`change-description-${index}`}>{change.change}</p>
-              </div>
-            ))}
-          </div>
-        </Card>
-
-        {/* Next Session Preview (plan computed server-side after progression) */}
-        {(result.programComplete || result.nextSessionExercises?.length > 0) && (
-          <Card className="p-6 mb-6">
-            <h2 className="text-xl font-bold mb-4" data-testid="next-session-title">
-              {result.programComplete
-                ? "Final Session Summary"
-                : `Next ${dayName} Session (Week ${result.weekNumber + 1})`}
-            </h2>
-            <div className="space-y-4">
-              {result.programComplete
-                ? exerciseEntries.map((entry, index) => (
-                    <div key={entry.exercise.id} className="border-l-4 border-primary pl-4 py-2" data-testid={`next-session-exercise-${index}`}>
-                      <div className="font-semibold">{entry.exercise.name}</div>
-                      <div className="text-sm text-muted-foreground">
-                        <span data-testid={`next-sets-${index}`}>{entry.targetSets} sets</span>
-                        {" x "}
-                        <span data-testid={`next-reps-${index}`}>{entry.targetReps} reps</span>
-                        {" @ "}
-                        <span data-testid={`next-weight-${index}`}>{entry.targetWeight.toFixed(1)} {entry.weightUnit}</span>
-                      </div>
-                    </div>
-                  ))
-                : result.nextSessionExercises.map((next, index) => {
-                    const change = result.progressionChanges.find((c) => c.exerciseId === next.exerciseId);
-                    return (
-                      <div key={next.exerciseId} className="border-l-4 border-primary pl-4 py-2" data-testid={`next-session-exercise-${index}`}>
-                        <div className="font-semibold">{next.exerciseName}</div>
-                        <div className="text-sm text-muted-foreground">
-                          <span data-testid={`next-sets-${index}`}>{next.setCount} sets</span>
-                          {" x "}
-                          <span data-testid={`next-reps-${index}`}>{next.targetReps} reps</span>
-                          {" @ "}
-                          <span data-testid={`next-weight-${index}`}>
-                            {next.weight.toFixed(1)} {next.weightUnit === "Pounds" ? "lbs" : "kg"}
-                          </span>
-                          {next.hasAmrap && <span className="ml-1">(last set AMRAP)</span>}
-                        </div>
-                        {change && (
-                          <div className={`text-xs mt-1 ${
-                            outcomeLabel(outcomeToStatus(change.change)) === "SUCCESS" ? "text-success"
-                              : outcomeLabel(outcomeToStatus(change.change)) === "FAILED" ? "text-destructive"
-                              : "text-warning"
-                          }`}>
-                            {change.change}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-            </div>
-          </Card>
         )}
 
-        {/* New working weights to confirm next session */}
+        {result.programComplete && (
+          <p className="rounded-xl bg-success p-4 text-center font-bold text-success-foreground" data-testid="program-complete-notice">
+            You've completed the {workout.totalWeeks}-week program!
+          </p>
+        )}
+
+        {hasNext && (
+          <section className="space-y-2" aria-labelledby="next-session-title">
+            <h2 id="next-session-title" className="text-section px-1" data-testid="next-session-title">
+              {result.programComplete ? "Final Session Summary" : `Next ${dayName} Session (Week ${result.weekNumber + 1})`}
+            </h2>
+            <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+              {result.programComplete
+                ? exerciseEntries.map((entry, index) => (
+                    <li key={entry.exercise.id} className="px-4 py-3" data-testid={`next-session-exercise-${index}`}>
+                      <p className="font-semibold">{entry.exercise.name}</p>
+                      <p className="text-sm text-muted-foreground">
+                        <span data-testid={`next-sets-${index}`}>{entry.targetSets} sets</span>
+                        {" × "}
+                        <span data-testid={`next-reps-${index}`}>{entry.targetReps} reps</span>
+                        {" at "}
+                        <span data-testid={`next-weight-${index}`}>{entry.targetWeight.toFixed(1)} {entry.weightUnit}</span>
+                      </p>
+                    </li>
+                  ))
+                : result.nextSessionExercises.map((next, index) => {
+                    const change = changeFor(next.exerciseId);
+                    const status = change ? outcomeToStatus(change.change) : null;
+                    return (
+                      <li key={next.exerciseId} className="px-4 py-3" data-testid={`next-session-exercise-${index}`}>
+                        <div className="flex items-start justify-between gap-3">
+                          <p className="min-w-0 font-semibold">{next.exerciseName}</p>
+                          {status && (
+                            <span className={cn("shrink-0 rounded-md px-2 py-0.5 text-xs font-bold", statusBadgeClass(status))} data-testid={`outcome-label-${index}`}>
+                              {STATUS_WORD[status]}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                          <span data-testid={`next-sets-${index}`}>{next.setCount} sets</span>
+                          {" × "}
+                          <span data-testid={`next-reps-${index}`}>{next.targetReps} reps</span>
+                          {" at "}
+                          <span data-testid={`next-weight-${index}`}>{next.weight.toFixed(1)} {unitOf(next.weightUnit)}</span>
+                          {next.hasAmrap && " · last set AMRAP"}
+                        </p>
+                        {change && <p className="text-xs text-muted-foreground" data-testid={`change-description-${index}`}>{change.change}</p>}
+                      </li>
+                    );
+                  })}
+            </ul>
+          </section>
+        )}
+
+        {otherChanges.length > 0 && (
+          <section className="space-y-2" aria-labelledby="progression-changes-title">
+            <h2 id="progression-changes-title" className="text-section px-1" data-testid="progression-changes-title">
+              What changed
+            </h2>
+            <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+              {otherChanges.map((change, index) => {
+                const status = outcomeToStatus(change.change);
+                return (
+                  <li key={change.exerciseId ?? index} className="flex items-start justify-between gap-3 px-4 py-3" data-testid={`progression-change-${index}`}>
+                    <div className="min-w-0">
+                      <p className="font-semibold">{change.exerciseName}</p>
+                      <p className="text-sm text-muted-foreground">{change.change}</p>
+                    </div>
+                    <span className={cn("shrink-0 rounded-md px-2 py-0.5 text-xs font-bold", statusBadgeClass(status))}>{STATUS_WORD[status]}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
         {result.exercisesPendingWeightConfirmation?.length > 0 && (
-          <Card className="p-6 mb-6 border-warning bg-warning/10" data-testid="new-weights-card">
-            <h2 className="text-xl font-bold mb-1 text-warning">New Weights Next Session</h2>
-            <p className="text-sm text-muted-foreground mb-4">
-              These exercises progressed. Cable/machine stacks vary between gyms, so use the closest
-              weight your gym has and log what you actually lift — the app will adopt it automatically.
-            </p>
-            <div className="space-y-2">
+          <section className="space-y-2 rounded-xl bg-warning/10 p-4" data-testid="new-weights-card">
+            <h2 className="font-semibold text-warning">New weights next session</h2>
+            <p className="text-sm text-muted-foreground">Use the closest weight your gym has and log what you lift. The app adopts it automatically.</p>
+            <ul className="space-y-1">
               {result.exercisesPendingWeightConfirmation.map((ex) => (
-                <div key={ex.exerciseId} className="flex items-center justify-between p-2 rounded bg-card border">
-                  <span className="font-medium">{ex.exerciseName}</span>
-                  <span className="text-sm font-semibold text-warning">
-                    try {ex.suggestedWeight} {ex.weightUnit === "Pounds" ? "lbs" : "kg"}
+                <li key={ex.exerciseId} className="flex items-center justify-between gap-3 text-sm">
+                  <span className="min-w-0 truncate font-medium">{ex.exerciseName}</span>
+                  <span className="shrink-0 font-semibold text-warning">
+                    try {ex.suggestedWeight} {unitOf(ex.weightUnit)}
                   </span>
-                </div>
+                </li>
               ))}
-            </div>
-          </Card>
+            </ul>
+          </section>
         )}
 
         {finisherOutcome && (
-          <Card className="p-6 mb-6" data-testid="finisher-outcome">
-            <h2 className="text-xl font-bold mb-2">Cardio finisher</h2>
-            <p className="font-medium text-foreground">{finisherOutcome.summary}</p>
-            {finisherOutcome.nextTime && (
-              <p className="mt-1 text-sm text-muted-foreground">{finisherOutcome.nextTime}</p>
-            )}
-          </Card>
+          <section className="rounded-xl border border-border bg-card p-4" data-testid="finisher-outcome">
+            <h2 className="text-section">Cardio finisher</h2>
+            <p className="mt-1 font-medium text-foreground">{finisherOutcome.summary}</p>
+            {finisherOutcome.nextTime && <p className="mt-1 text-sm text-muted-foreground">{finisherOutcome.nextTime}</p>}
+          </section>
         )}
 
         {hevyNotice}
 
-        {/* Next Week Preview Section */}
-        {!result.programComplete && result.weekProgressed && result.newCurrentWeek <= workout.totalWeeks && (
-          <Card className="p-6 mb-6">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold flex items-center gap-2">
-                <svg className="h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </svg>
-                Next Week: Week {result.newCurrentWeek}
-              </h2>
-              {result.isDeloadWeek && (
-                <span className="text-sm px-2 py-1 bg-warning/10 text-warning rounded">Deload Week</span>
-              )}
-            </div>
-            <p className="text-sm text-muted-foreground mb-4">You've completed the week! Here's what's coming up next.</p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {Array.from({ length: workout.daysPerWeek }, (_, i) => i + 1).map((day) => {
-                const dayExercises = workout.exercises.filter(e => e.assignedDay === day);
-                return (
-                  <div key={day} className="p-3 border rounded-lg bg-muted/20">
-                    <h4 className="font-semibold mb-2">W{result.newCurrentWeek} D{day}</h4>
-                    <div className="space-y-1">
-                      {dayExercises.map(ex => (
-                        <div key={ex.id} className="text-sm text-muted-foreground">{ex.name}</div>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </Card>
-        )}
-
-        {/* Action Buttons */}
-        <div className="flex justify-center gap-4">
-          <Button variant="outline" onClick={onContinue} data-testid="back-to-workout-button">Back to Workout</Button>
-          <Button onClick={onContinue} data-testid="continue-button">Continue</Button>
-        </div>
+        <Button className="h-14 w-full text-lg" onClick={onContinue} data-testid="continue-button">
+          Done
+        </Button>
       </main>
     </div>
   );

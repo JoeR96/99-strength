@@ -608,3 +608,11 @@ export function newClientSessionId(): string {
   const hex = bytes.map((b) => b.toString(16).padStart(2, '0')).join('');
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
+
+/** Minutes since the first tick and the sets ticked, for the finish screen. */
+export function completionStats(state: GymSessionState, finishedAt: Date): { minutes?: number; setsDone: number } {
+  const started = Date.parse(state.startedAt);
+  const minutes = Number.isFinite(started) ? Math.max(0, Math.round((finishedAt.getTime() - started) / 60000)) : undefined;
+  const setsDone = state.lifts.reduce((n, lift) => n + lift.sets.filter((s) => s.done).length, 0);
+  return { minutes, setsDone };
+}

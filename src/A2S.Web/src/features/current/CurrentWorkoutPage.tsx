@@ -36,6 +36,13 @@ import { LastSessionStrip } from './LastSessionStrip';
 import { TodayHabits } from './TodayHabits';
 import { splitCycle } from './cycle';
 
+/** "Sunday 20 December" for a local YYYY-MM-DD date. */
+function longDate(date: string): string {
+  const [y, m, d] = date.split('-').map(Number);
+  if (!y || !m || !d) return '';
+  return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
 export interface CurrentWorkoutPageProps {
   /** Overrides the offline queue length shown in the header (stories). */
   pendingSyncCount?: number;
@@ -93,8 +100,8 @@ export function CurrentWorkoutPage({ pendingSyncCount }: CurrentWorkoutPageProps
 
         <header className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="truncate text-sm text-muted-foreground">{cycle?.workoutName ?? 'Workout'}</p>
-            <h1 className="text-hero">Current workout</h1>
+            <p className="truncate text-sm text-muted-foreground" data-testid="today-date">{longDate(date)}</p>
+            <h1 className="text-hero">Today</h1>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <PendingSyncBadge count={pendingCount} />
@@ -123,14 +130,6 @@ export function CurrentWorkoutPage({ pendingSyncCount }: CurrentWorkoutPageProps
           />
         )}
 
-        {todayQuery.data && (
-          <LastSessionStrip
-            sessions={todayQuery.data.sessions}
-            hevyConfigured={hevyConfigured}
-            onRetry={(id) => retryHevy.mutate(id)}
-            retrying={retryHevy.isPending}
-          />
-        )}
 
         {cycleQuery.isLoading && <div className="h-64 animate-pulse rounded-lg bg-muted" aria-hidden="true" />}
 
@@ -173,6 +172,15 @@ export function CurrentWorkoutPage({ pendingSyncCount }: CurrentWorkoutPageProps
           <div className="space-y-4">
         {current && cycle && <CurrentSessionCard session={current} daysPerWeek={cycle.daysPerWeek} warmUp={warmUp} />}
 
+        {todayQuery.data && (
+          <LastSessionStrip
+            sessions={todayQuery.data.sessions}
+            hevyConfigured={hevyConfigured}
+            onRetry={(id) => retryHevy.mutate(id)}
+            retrying={retryHevy.isPending}
+          />
+        )}
+
         {paired && (
           <section className="flex items-center gap-3 rounded-xl border border-border bg-card p-4" data-testid="paired-routine">
             <div className="min-w-0 flex-1">
@@ -198,11 +206,6 @@ export function CurrentWorkoutPage({ pendingSyncCount }: CurrentWorkoutPageProps
           <div className="space-y-4">
         <TodayHabits date={date} />
 
-        {cycle && (
-          <Link to="/workout" className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline">
-            Full plan and history
-          </Link>
-        )}
           </div>
         </div>
       </main>

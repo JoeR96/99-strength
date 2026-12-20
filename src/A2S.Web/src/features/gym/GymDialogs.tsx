@@ -59,6 +59,13 @@ export function AmrapPrompt({ open, exerciseName, weightLabel, targetReps, onSub
               <Plus aria-hidden="true" />
             </Button>
           </div>
+          <p
+            className={`rounded-md p-3 text-center text-sm font-semibold ${reps > targetReps ? 'bg-success/15 text-success' : reps === targetReps ? 'bg-foreground/[0.06] text-foreground' : 'bg-warning/15 text-warning'}`}
+            aria-live="polite"
+            data-testid="amrap-verdict"
+          >
+            {reps > targetReps ? `${reps - targetReps} over target` : reps === targetReps ? 'On target' : `${targetReps - reps} under target`}
+          </p>
           <DialogFooter className="gap-2">
             <Button type="button" variant="outline" className="h-12" onClick={onCancel}>
               Cancel

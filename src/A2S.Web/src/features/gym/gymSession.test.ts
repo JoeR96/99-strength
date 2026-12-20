@@ -532,3 +532,21 @@ describe('startClockOnFirstTick', () => {
     expect(startClockOnFirstTick(mid, toggleSet(mid, 0, 1), NOW).startedAt).toBe(GYM_STARTED_AT);
   });
 });
+
+describe('completionStats', () => {
+  it('counts minutes since the start and the sets ticked', async () => {
+    const { completionStats } = await import('./gymSession');
+    const { freshGymSession } = await import('./gymFixtures');
+    let s = freshGymSession(false);
+    s = toggleSet(s, 0, 0);
+    s = toggleSet(s, 0, 1);
+    const stats = completionStats({ ...s, startedAt: '2026-11-16T17:55:00.000Z' }, new Date('2026-11-16T18:49:20.000Z'));
+    expect(stats).toEqual({ minutes: 54, setsDone: 2 });
+  });
+
+  it('leaves the duration out when the session never started', async () => {
+    const { completionStats } = await import('./gymSession');
+    const { freshGymSession } = await import('./gymFixtures');
+    expect(completionStats({ ...freshGymSession(false), startedAt: '' }, new Date()).minutes).toBeUndefined();
+  });
+});
