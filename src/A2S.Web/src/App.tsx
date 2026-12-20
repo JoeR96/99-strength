@@ -16,6 +16,7 @@ import { ProgressPage } from './features/progress/ProgressPage';
 import { WorkoutHistoryPage } from './features/history/WorkoutHistoryPage';
 import { SimulationPage } from './features/workout/SimulationPage';
 import { RoutinesPage } from './features/routines/RoutinesPage';
+import { TrainPage } from './features/train/TrainPage';
 import { RoutinePreviewPage } from './features/routines/RoutinePreviewPage';
 import { TracksPage } from './features/cardio/TracksPage';
 import { RoutineEditorPage } from './features/routines/RoutineEditorPage';
@@ -96,6 +97,7 @@ function AppContent() {
         <Route path="/meals" element={<Navigate to="/today" replace />} />
         <Route path="/cardio" element={<ProtectedRoute><TracksPage /></ProtectedRoute>} />
         <Route path="/cardio-tracks" element={<Navigate to="/cardio" replace />} />
+        <Route path="/train" element={<ProtectedRoute><TrainPage /></ProtectedRoute>} />
         <Route path="/routines" element={<ProtectedRoute><RoutinesPage /></ProtectedRoute>} />
         <Route path="/routines/:id" element={<ProtectedRoute><RoutinePreviewPage /></ProtectedRoute>} />
         <Route path="/routines/new" element={<ProtectedRoute><RoutineEditorPage /></ProtectedRoute>} />

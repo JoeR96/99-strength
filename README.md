@@ -8,7 +8,7 @@ Live at **https://99-strength.enjoeneer.dev**. Install it to your home screen (s
 
 ## What it does
 
-**Workout** (the first tab, the **Current workout** page) follows your training cycle, not the calendar. It
+**Today** (the first tab, the **Current workout** page) follows your training cycle, not the calendar. It
 always shows the next session to do: "Week 1 · Session 2 of 4", Lower A, each exercise with its sets and
 weights (or **Set TM** while a main lift has no training max), the cardio finisher as the last item with its
 prescription ("5 min continuous @ level 6, 2 more sessions to step up"), the warm-up, an estimated time and a
@@ -18,7 +18,7 @@ sessions and **Preview next week** (tap any session to see it set by set, read-o
 weigh-in (only while you have a weigh-in habit). A session you just finished shows **In Hevy ✓** or **Not in
 Hevy yet** with **Retry**. The full week view and history are one link away.
 
-**Mobility** (second tab) lists your routines by kind (warm-ups, corrective, stretch, yoga flow,
+**Train** (second tab) shows your current program and your routines; **Manage routines** lists them by kind (warm-ups, corrective, stretch, yoga flow,
 follow-along). Each shows its minutes and drill count; **Preview** shows every pose with its dose, cues
 and the easier and harder versions, and **Play** starts it.
 
