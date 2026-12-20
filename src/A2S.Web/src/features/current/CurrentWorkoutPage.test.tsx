@@ -54,7 +54,7 @@ describe('CurrentWorkoutPage', () => {
     renderPage();
 
     const hero = await screen.findByTestId('current-session');
-    expect(screen.getByRole('heading', { level: 1, name: 'Current workout' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Today' })).toBeInTheDocument();
     expect(within(hero).getByTestId('cycle-position')).toHaveTextContent('Week 1 · Session 1 of 4');
     expect(within(hero).getByRole('heading', { name: 'Upper A' })).toBeInTheDocument();
     expect(hero).toHaveTextContent('Bench Press (Barbell)');

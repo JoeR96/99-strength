@@ -54,8 +54,8 @@ export function CurrentSessionCard({ session, daysPerWeek, warmUp }: CurrentSess
   };
 
   return (
-    <section className="rounded-xl border border-border bg-card p-4 sm:p-6" aria-labelledby="current-session-heading" data-testid="current-session">
-      <p className="text-sm text-muted-foreground" data-testid="cycle-position">
+    <section className="rounded-xl border border-primary/30 bg-primary/[0.07] p-4 sm:p-6" aria-labelledby="current-session-heading" data-testid="current-session">
+      <p className="text-sm font-semibold text-primary" data-testid="cycle-position">
         Week {session.week} · Session {session.position} of {daysPerWeek}
         {session.isDeloadWeek && <span className="ml-2 rounded-full bg-accent/20 px-2 py-0.5 text-xs font-medium text-foreground">Deload</span>}
       </p>

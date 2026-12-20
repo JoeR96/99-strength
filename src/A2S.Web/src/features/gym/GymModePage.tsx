@@ -32,7 +32,7 @@ import type { WeekPlanDto } from '@/api/workouts';
 import type { MobilityRoutineDto } from '@/types/mobility';
 import type { WorkoutDto } from '@/features/workout/workoutSessionTypes';
 import type { DayNumber } from '@/features/workout/workoutSessionTypes';
-import { CompletionSummary } from '@/features/workout/CompletionSummary';
+import { CompletionSummary, type CompletionStats } from '@/features/workout/CompletionSummary';
 import { beep, primeAudio, useWakeLock } from '@/features/routines/playerEffects';
 import { GymChecklist } from './GymChecklist';
 import { GymPreview } from './GymPreview';
@@ -51,6 +51,7 @@ import {
   startClockOnFirstTick,
   tickDrill,
   toFinishRequest,
+  completionStats,
   toggleSet,
   updateFinisher,
   restAfterSet,
@@ -220,6 +221,7 @@ function GymSessionRunner({ workout, plan, day, title, label, warmUp, finisher, 
     return created;
   });
   const [outcome, setOutcome] = useState<OfflineOutcome<FinishGymSessionResult> | null>(null);
+  const [stats, setStats] = useState<CompletionStats | undefined>(undefined);
   const [finishedElsewhere, setFinishedElsewhere] = useState<string | null>(null);
   const [tmLift, setTmLift] = useState<number | null>(null);
   const finish = useFinishGymSession(label);
@@ -319,9 +321,11 @@ function GymSessionRunner({ workout, plan, day, title, label, warmUp, finisher, 
 
   const onFinish = () => {
     rest.skip();
-    finish.mutate(toFinishRequest(state, new Date().toISOString()), {
+    const finishedAt = new Date();
+    finish.mutate(toFinishRequest(state, finishedAt.toISOString()), {
       onSuccess: (result) => {
         clearGymSession(state.workoutId, state.week, state.day);
+        setStats(completionStats(state, finishedAt));
         setOutcome(result);
       },
       onError: (error) => {
@@ -364,6 +368,7 @@ function GymSessionRunner({ workout, plan, day, title, label, warmUp, finisher, 
         exerciseEntries={[]}
         onContinue={() => navigate('/today')}
         finisherOutcome={result.finisherOutcome ?? null}
+        stats={stats}
         hevyNotice={
           <GymHevyStatus
             status={result.hevyStatus}
@@ -444,3 +449,4 @@ function conflictMessage(error: unknown): string {
   const data = (error as { response?: { data?: { detail?: unknown } } })?.response?.data;
   return typeof data?.detail === 'string' && data.detail.trim() !== '' ? data.detail : FINISHED_ELSEWHERE;
 }
+
