@@ -1,4 +1,4 @@
-import { Dumbbell, StretchHorizontal, CheckCircle2, TrendingUp, Settings } from 'lucide-react';
+import { Dumbbell, House, TrendingUp, CircleUser } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 export interface TabDefinition {
@@ -7,29 +7,33 @@ export interface TabDefinition {
   icon: LucideIcon;
   /** Route prefixes that light this tab up. */
   matches: string[];
-  /** Route prefixes under `matches` that belong to another tab (the Hevy inbox is Today's, not Settings'). */
+  /** Route prefixes under `matches` that belong to another tab (the Hevy inbox is Today's, not You's). */
   excludes?: string[];
   /** A live count shown on the tab; `pendingSync` is the offline queue length. */
   badge?: 'pendingSync';
 }
 
+/** Four tabs: what to do now, the plan, how it's going, and everything about you. */
 export const TABS: TabDefinition[] = [
-  // Workout = the current session in the cycle plus the plan's week view (the old Plan tab).
   {
     to: '/today',
-    label: 'Workout',
-    icon: Dumbbell,
-    matches: ['/today', '/current', '/dashboard', '/hevy/inbox', '/gym', '/workout', '/setup', '/programs', '/plans'],
+    label: 'Today',
+    icon: House,
+    matches: ['/today', '/current', '/dashboard', '/hevy/inbox', '/gym'],
     badge: 'pendingSync',
   },
-  { to: '/routines', label: 'Mobility', icon: StretchHorizontal, matches: ['/routines'] },
-  { to: '/habits', label: 'Habits', icon: CheckCircle2, matches: ['/habits'], badge: 'pendingSync' },
+  {
+    to: '/train',
+    label: 'Train',
+    icon: Dumbbell,
+    matches: ['/train', '/workout', '/setup', '/programs', '/plans', '/routines'],
+  },
   { to: '/progress', label: 'Progress', icon: TrendingUp, matches: ['/progress', '/history', '/cardio'] },
   {
     to: '/settings',
-    label: 'Settings',
-    icon: Settings,
-    matches: ['/settings', '/progression', '/hevy', '/simulate'],
+    label: 'You',
+    icon: CircleUser,
+    matches: ['/settings', '/progression', '/hevy', '/simulate', '/habits'],
     excludes: ['/hevy/inbox'],
   },
 ];

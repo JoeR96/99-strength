@@ -6,7 +6,7 @@ import { usePendingSyncCount } from '@/offline/context';
 
 /**
  * Top bar. On phones it is just the logo and the account button — navigation lives in the
- * BottomTabBar. On large screens the five tabs render inline as links.
+ * BottomTabBar. On large screens the four tabs render inline as links.
  */
 export function Navbar() {
   const { user } = useUser();

@@ -91,11 +91,10 @@ export function SettingsPage() {
           {/* Secondary pages that used to sit in the top menu */}
           <div className="rounded-xl border border-border bg-card p-6">
             <h2 className="text-xl font-semibold text-foreground mb-2">More</h2>
-            <p className="text-muted-foreground mb-4">Programmes and plan templates.</p>
+            <p className="text-muted-foreground mb-4">Habits and developer tools. Programmes and routines are in the Train tab.</p>
             <ul className="grid gap-2 sm:grid-cols-2">
               {[
-                { to: '/programs', label: 'Programmes', hint: 'Create, activate or delete a programme' },
-                { to: '/plans/templates', label: 'Plan templates', hint: 'Preview and start a ready-made plan' },
+                { to: '/habits', label: 'Habits', hint: 'Add, edit or reorder the habits you tick on Today' },
                 // The API drops the simulate routes in Production ([NonProductionOnly]), so the
                 // link would open a page that can only fail there.
                 ...(import.meta.env.DEV

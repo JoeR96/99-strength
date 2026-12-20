@@ -1,5 +1,5 @@
 /**
- * Phone navigation: five fixed tabs, 56 px tall, safe-area aware.
+ * Phone navigation: four fixed tabs, 56 px tall, safe-area aware.
  * Hidden on large screens where the top Navbar carries the links.
  */
 
@@ -18,7 +18,7 @@ export function BottomTabBar() {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-border surface-bar lg:hidden"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
-      <ul className="grid grid-cols-5">
+      <ul className="grid grid-cols-4">
         {TABS.map((tab) => {
           const active = isTabActive(tab, pathname);
           const Icon = tab.icon;
