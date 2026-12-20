@@ -69,8 +69,8 @@ describe('SettingsPage', () => {
 
   it('renders the settings page', () => {
     renderSettings();
-    const headings = screen.getAllByText(/Settings/i);
-    expect(headings.length).toBeGreaterThan(0);
+    expect(screen.getByRole('heading', { level: 1, name: 'You' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /How progression works/ })).toHaveAttribute('href', '/progression');
   });
 
   it('no longer offers the destructive seed-data action', () => {
