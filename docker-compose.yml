@@ -31,5 +31,38 @@ services:
       retries: 5
     restart: unless-stopped
 
+  # Every night at 04:00 UTC, and at first start. Keeps 30 backups. Restore with scripts/restore.sh.
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: app
+      PGDATABASE: ninety_nine_strength
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - backups:/backups
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        trap exit TERM
+        backup() {
+          name=$$(date -u +%Y%m%d-%H%M%S)
+          pg_dump -Fc -f /backups/$$name.dump.part && pg_restore -f /dev/null /backups/$$name.dump.part &&
+          mv /backups/$$name.dump.part /backups/$$name.dump &&
+          ls -t /backups/*.dump | tail -n +31 | xargs -r rm &&
+          echo "Backed up $$name ($$(wc -c < /backups/$$name.dump) bytes, $$(ls /backups/*.dump | wc -l) kept)" || echo "BACKUP FAILED $$name"
+        }
+        ls /backups/*.dump >/dev/null 2>&1 || backup
+        while true; do
+          now=$$(date -u +%s); sleep $$(( 86400 - (now - 14400) % 86400 )) & wait $$!
+          backup
+        done
+    mem_limit: 128m
+
 volumes:
   pgdata:
+  backups:

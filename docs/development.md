@@ -299,6 +299,19 @@ Adding a route to the list means marking it `[AllowApiToken]` and updating the l
    plaintext Hevy keys and erases the plaintext. Both steps are idempotent and only log counts. Rolling
    back to v1 after that boot means re-entering the Hevy key, because v1 reads the plaintext column.
 
+## Backups
+
+The `backup` service in `docker-compose.yml` dumps the database every night at 04:00 UTC, and once when it first
+starts, into the `backups` Docker volume. It keeps the newest 30. Its log shows each run (`Backed up …` or
+`BACKUP FAILED …`). The volume is on the same server, so it doesn't protect against losing the server.
+
+```bash
+scripts/restore.sh                    # lists the backups
+scripts/restore.sh 20261230-040000    # restores one, replacing what is live (saves the current data first)
+```
+
+It needs a Docker context for the server (`scaleslayer`, or set `STRENGTH_CONTEXT`).
+
 ## Clerk in the installed iPhone app
 
 Sign-in must stay inside the standalone window, or the session cookie lands in Safari instead of the app.
