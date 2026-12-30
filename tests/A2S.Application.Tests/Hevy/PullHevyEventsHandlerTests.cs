@@ -237,13 +237,15 @@ public class PullHevyEventsHandlerTests
     }
 
     [Fact]
-    public async Task CardioByTemplate_CompletesWithTheProtocolsZoneMinutes_AndARestDayWorkoutGoesToTheInbox()
+    public async Task MarkedCardio_CompletesWithTheProtocolsZoneMinutes_AndTheirOwnWorkoutIsLeftInHevy()
     {
-        HevyReturns(Fixture("events-cardio-and-rest.json").ToArray());
+        HevyReturns(Fixture("events-cardio-and-rest.json")
+            .Select(e => e.Workout!.Title == "Bonus arms" ? e : e with { Workout = e.Workout! with { Title = $"{HevyLocalKeys.PlanMarker(_plan.Id)} · Norwegian 4×4" } })
+            .ToArray());
 
         var result = await _service.PullAsync(Joe, force: false);
 
-        result.Value.Should().Be(new PullSummary(2, 1, 1, 0));
+        result.Value.Should().Be(new PullSummary(2, 1, 0, 1));
         var cardio = _plan.Completions.Should().ContainSingle().Subject;
         cardio.Kind.Should().Be(SessionKind.Cardio);
         cardio.Date.Should().Be(new DateOnly(2026, 11, 18));
@@ -253,10 +255,22 @@ public class PullHevyEventsHandlerTests
         cardio.Cardio.Rpe.Should().Be(9);
         cardio.Cardio.HighIntensityMinutes.Should().Be(16, "the 4×4 default fills in when the watch did not say");
 
-        var inbox = _snapshots.All.Single(s => s.Status == SnapshotStatus.Unmatched);
-        inbox.Title.Should().Be("Bonus arms");
-        inbox.Reason.Should().Be("rest day");
-        inbox.LocalDate.Should().Be(new DateOnly(2026, 11, 22));
+        _snapshots.All.Should().ContainSingle("a workout that isn't the plan's is not stored").Which.Title.Should().NotBe("Bonus arms");
+    }
+
+    [Fact]
+    public async Task WorkoutsStoredBeforeTheMarkerExisted_LeaveTheInbox()
+    {
+        var old = HevyWorkoutSnapshot.Create(new HevyWorkoutId("old"), Joe, "Push", Now.AddDays(-1), Now.AddDays(-1).AddHours(1), null,
+            JsonSerializer.Serialize(new HevyWorkout { Id = "old", Title = "Push", StartTime = Now.AddDays(-1), EndTime = Now.AddDays(-1).AddHours(1) }), Mon16Nov, Now);
+        old.MarkUnmatched("rest day", Now);
+        await _snapshots.AddAsync(old);
+        HevyReturns();
+
+        await _service.PullAsync(Joe, force: false);
+
+        old.Status.Should().Be(SnapshotStatus.Ignored);
+        _plan.Completions.Should().BeEmpty();
     }
 
     [Fact]

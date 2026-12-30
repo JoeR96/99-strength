@@ -278,7 +278,7 @@ public sealed class HevyRoutinePusher
         var drillTemplates = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         var fromBrief = CutTo85Nov2026.IsNamed(plan.Name);
-        var title = RoutineBuilder.LiftTitle(plan.Name, workout.CurrentWeek, session.Label);
+        var title = RoutineBuilder.LiftTitle(HevyLocalKeys.PlanMarker(plan.Id), workout.CurrentWeek, session.Label);
         var draft = RoutineBuilder.Lift(
             title,
             folderId,
@@ -317,7 +317,7 @@ public sealed class HevyRoutinePusher
                 return Result.Failure<HevyRoutineDraft>("Cardio track not found.", ErrorCode.NotFound);
             }
 
-            return Result.Success(RoutineBuilder.Track(RoutineBuilder.SlotTitle(plan.Name, session.Label), folderId, track));
+            return Result.Success(RoutineBuilder.Track(RoutineBuilder.SlotTitle(HevyLocalKeys.PlanMarker(plan.Id), session.Label), folderId, track));
         }
 
         if (session.CardioProtocolId is not { } protocolId)
@@ -337,7 +337,7 @@ public sealed class HevyRoutinePusher
             return template.Error!.ToResult<HevyRoutineDraft>();
         }
 
-        return Result.Success(RoutineBuilder.Cardio(RoutineBuilder.SlotTitle(plan.Name, session.Label), folderId, protocol, template.Value!));
+        return Result.Success(RoutineBuilder.Cardio(RoutineBuilder.SlotTitle(HevyLocalKeys.PlanMarker(plan.Id), session.Label), folderId, protocol, template.Value!));
     }
 
     private async Task<Result<HevyRoutineDraft>> BuildMobilityAsync(string apiKey, TrainingPlan plan, ScheduledSession session, int? folderId, CancellationToken ct)
@@ -360,7 +360,7 @@ public sealed class HevyRoutinePusher
             return PlanAccess.Fail<HevyRoutineDraft>(drills);
         }
 
-        return Result.Success(RoutineBuilder.Mobility(RoutineBuilder.SlotTitle(plan.Name, session.Label), folderId, routine, drillTemplates));
+        return Result.Success(RoutineBuilder.Mobility(RoutineBuilder.SlotTitle(HevyLocalKeys.PlanMarker(plan.Id), session.Label), folderId, routine, drillTemplates));
     }
 
     private async Task<Result> DrillTemplatesAsync(string apiKey, UserId userId, MobilityRoutine routine, Dictionary<string, string> into, CancellationToken ct)

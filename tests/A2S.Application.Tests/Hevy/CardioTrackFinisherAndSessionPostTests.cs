@@ -176,7 +176,7 @@ public class CardioTrackFinisherAndSessionPostTests
 
         result.IsSuccess.Should().BeTrue(result.Error);
         var draft = _posted.Should().ContainSingle().Subject;
-        draft.Title.Should().Be(CutTo85Nov2026.Name + " · Walk");
+        draft.Title.Should().Be($"{HevyLocalKeys.PlanMarker(_plan.Id)} · Walk");
         draft.Exercises.Should().ContainSingle().Which.ExerciseTemplateId.Should().Be(HevyTemplateCatalogue.Treadmill);
         draft.Exercises[0].Sets.Single().DurationSeconds.Should().Be(1500);
         draft.Exercises[0].Sets.Single().DistanceMeters.Should().Be(2100);

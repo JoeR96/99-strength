@@ -109,7 +109,7 @@ public sealed class FinishGymSessionCommandHandler : IRequestHandler<FinishGymSe
             ?? plan?.Schedule.FirstOrDefault(s => s.Kind == SessionKind.Lift && s.LiftDay == request.Day);
         var warmUpRoutineId = session?.WarmUpRoutineId ?? await DefaultWarmUpAsync(userId, cancellationToken);
         var title = plan is not null && session is not null
-            ? RoutineBuilder.LiftTitle(plan.Name, week, session.Label)
+            ? RoutineBuilder.LiftTitle(HevyLocalKeys.PlanMarker(plan.Id), week, session.Label)
             : RoutineBuilder.LiftTitle(workout.Name, week, $"Day {(int)request.Day}");
 
         SessionCompletion? lift = null;

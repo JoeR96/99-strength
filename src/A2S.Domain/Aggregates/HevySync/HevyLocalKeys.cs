@@ -29,6 +29,27 @@ public static class HevyLocalKeys
             ? LiftRoutine(planId, date, session.LiftDay!.Value)
             : SlotRoutine(planId, session.Kind, session.Label);
 
+    /// <summary>
+    /// The prefix that starts the title of everything a plan sends to Hevy ("99-7KQ2"). A workout keeps the title of
+    /// the routine it was started from, so it says which plan a pulled workout belongs to even without its routine id.
+    /// Made from the plan's id: it survives a rename, and a new plan gets its own.
+    /// </summary>
+    public static string PlanMarker(TrainingPlanId planId)
+    {
+        const string alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no I, O, 0 or 1, which read alike
+        var bytes = planId.Value.ToByteArray();
+        return "99-" + string.Concat(bytes.Take(4).Select(b => alphabet[b % alphabet.Length]));
+    }
+
+    /// <summary>Whether a Hevy title starts with the plan's marker, as its own word.</summary>
+    public static bool HasPlanMarker(string? title, TrainingPlanId planId)
+    {
+        var marker = PlanMarker(planId);
+        var text = title?.TrimStart() ?? string.Empty;
+        return text.StartsWith(marker, StringComparison.OrdinalIgnoreCase)
+            && (text.Length == marker.Length || !char.IsLetterOrDigit(text[marker.Length]));
+    }
+
     public static string DrillTemplate(string drillName) => $"drill:{Slug(drillName)}";
 
     public static string CardioTemplate(CardioProtocolKind kind) => $"cardio:{kind}";
