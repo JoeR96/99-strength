@@ -43,7 +43,7 @@ public class GymSessionTests
     private static readonly DateTimeOffset Started = new(2026, 11, 16, 17, 55, 0, TimeSpan.Zero);
     private static readonly DateTimeOffset Ended = new(2026, 11, 16, 18, 58, 0, TimeSpan.Zero);
     private static readonly Guid ClientSession = Guid.Parse("9a9a9a9a-0000-0000-0000-000000000001");
-    private const string Title = CutTo85Nov2026.Name + " · W1 Upper A";
+    private string Title => $"{HevyLocalKeys.PlanMarker(_plan.Id)} · W1 Upper A";
 
     private readonly FakeTimeProvider _time = new(Now);
     private readonly LocalClock _clock;

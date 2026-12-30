@@ -111,10 +111,17 @@ public sealed class HevyPullService
             return PlanAccess.Fail<PullSummary>(events);
         }
 
-        var (pulled, skipped, newest) = await StoreAsync(userId, events.Value, now, ct);
+        var routineLinks = await _links.ListAsync(userId, HevyLinkKind.Routine, ct);
+        var gymPosts = await _posts.ListForUserAsync(userId, plan.StartDate.AddDays(-1), _clock.Today().AddDays(1), ct);
+
+        // Only this plan's workouts come in: from one of its routines, with its marker, or posted by gym mode.
+        bool IsOurs(HevyWorkout workout) =>
+            WorkoutMatcher.BelongsTo(workout.RoutineId, workout.Title, plan, routineLinks) || GymPostOf(workout, gymPosts) is not null;
+
+        var (pulled, skipped, newest) = await StoreAsync(userId, events.Value, IsOurs, now, ct);
         await _unitOfWork.SaveChangesAsync(ct);
 
-        var (matched, unmatched, alreadyDone) = await MatchAwaitingAsync(userId, plan, now, ct);
+        var (matched, unmatched, alreadyDone) = await MatchAwaitingAsync(userId, plan, routineLinks, gymPosts, now, ct);
         skipped += alreadyDone;
 
         cursor.Advance(newest, now);
@@ -148,7 +155,7 @@ public sealed class HevyPullService
     }
 
     /// <summary>Upserts snapshots for updated events, flags deletions. Oldest first so a replayed older event never overwrites a newer one.</summary>
-    private async Task<(int Pulled, int Skipped, DateTimeOffset? Newest)> StoreAsync(UserId userId, List<HevyWorkoutEvent> events, DateTimeOffset now, CancellationToken ct)
+    private async Task<(int Pulled, int Skipped, DateTimeOffset? Newest)> StoreAsync(UserId userId, List<HevyWorkoutEvent> events, Func<HevyWorkout, bool> isOurs, DateTimeOffset now, CancellationToken ct)
     {
         var skipped = 0;
         DateTimeOffset? newest = null;
@@ -169,7 +176,11 @@ public sealed class HevyPullService
                 var localDate = _clock.ToLocalDate(workout.StartTime);
                 var raw = JsonSerializer.Serialize(workout);
 
-                if (snapshot is null)
+                if (snapshot is null && !isOurs(workout))
+                {
+                    skipped++;
+                }
+                else if (snapshot is null)
                 {
                     snapshot = HevyWorkoutSnapshot.Create(id, userId, workout.Title, workout.StartTime, workout.EndTime, workout.RoutineId, raw, localDate, now);
                     await _snapshots.AddAsync(snapshot, ct);
@@ -208,6 +219,10 @@ public sealed class HevyPullService
         return (events.Count, skipped, newest);
     }
 
+    private static HevyWorkoutPost? GymPostOf(HevyWorkout workout, IReadOnlyList<HevyWorkoutPost> gymPosts) =>
+        gymPosts.FirstOrDefault(p => string.Equals(p.HevyWorkoutId, workout.Id, StringComparison.Ordinal))
+        ?? gymPosts.FirstOrDefault(p => p.HevyWorkoutId is null && p.Describes(workout.Title, workout.StartTime));
+
     private async Task<HevyWorkoutSnapshot?> FindAsync(HevyWorkoutId id, Dictionary<string, HevyWorkoutSnapshot> seen, CancellationToken ct)
     {
         if (seen.TryGetValue(id.Value, out var inBatch))
@@ -224,7 +239,8 @@ public sealed class HevyPullService
         return stored;
     }
 
-    private async Task<(int Matched, int Unmatched, int AlreadyDone)> MatchAwaitingAsync(UserId userId, TrainingPlan plan, DateTimeOffset now, CancellationToken ct)
+    private async Task<(int Matched, int Unmatched, int AlreadyDone)> MatchAwaitingAsync(
+        UserId userId, TrainingPlan plan, IReadOnlyList<HevyLink> routineLinks, IReadOnlyList<HevyWorkoutPost> gymPosts, DateTimeOffset now, CancellationToken ct)
     {
         var awaiting = await _snapshots.ListAwaitingMatchAsync(userId, ct);
         if (awaiting.Count == 0)
@@ -232,10 +248,8 @@ public sealed class HevyPullService
             return (0, 0, 0);
         }
 
-        var routineLinks = await _links.ListAsync(userId, HevyLinkKind.Routine, ct);
         var templateLinks = await _catalogue.TemplateIdsAsync(userId, ct);
         var program = plan.LinkedWorkoutId is { } workoutId ? await _workouts.GetByIdAsync(workoutId, ct) : null;
-        var gymPosts = await _posts.ListForUserAsync(userId, plan.StartDate.AddDays(-1), _clock.Today().AddDays(1), ct);
 
         var matched = 0;
         var unmatched = 0;
@@ -273,8 +287,7 @@ public sealed class HevyPullService
 
             // Gym mode logged this session in the app and posted it (or is still posting it): the pull must
             // not complete it again, even if it sees the workout before the post recorded Hevy's id.
-            var gymPost = gymPosts.FirstOrDefault(p => string.Equals(p.HevyWorkoutId, snapshot.Id.Value, StringComparison.Ordinal))
-                ?? gymPosts.FirstOrDefault(p => p.HevyWorkoutId is null && p.Describes(workout.Title, workout.StartTime));
+            var gymPost = GymPostOf(workout, gymPosts);
             if (gymPost is not null)
             {
                 await _poster.AdoptAsync(gymPost, snapshot.Id.Value, ct);
@@ -292,7 +305,7 @@ public sealed class HevyPullService
                 continue;
             }
 
-            var match = WorkoutMatcher.Match(workout, plan, routineLinks, program, templateLinks, _clock);
+            var match = WorkoutMatcher.Match(workout, plan, routineLinks, _clock);
             if (match is MatchResult.Matched hit)
             {
                 var completion = await _completer.CompleteAsync(plan, program, hit.Session, hit.Date, workout, templateLinks, extra: false, ct);
@@ -311,6 +324,12 @@ public sealed class HevyPullService
             {
                 snapshot.MarkUnmatched(miss.Reason, now);
                 unmatched++;
+            }
+            else
+            {
+                // Stored before only the plan's own workouts were taken in: leave the inbox, keep the row.
+                snapshot.Ignore(now);
+                alreadyDone++;
             }
 
             _snapshots.Update(snapshot);

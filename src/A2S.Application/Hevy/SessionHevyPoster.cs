@@ -91,7 +91,7 @@ public sealed class SessionHevyPoster
         }
 
         return await StageAsync(plan.UserId, completion.Id.Value, plan.Id, completion.Id, completion.Date,
-            RoutineBuilder.SlotTitle(plan.Name, label), completion.RecordedAtUtc, duration, payload, ct);
+            RoutineBuilder.SlotTitle(HevyLocalKeys.PlanMarker(plan.Id), label), completion.RecordedAtUtc, duration, payload, ct);
     }
 
     /// <summary>Stages the post for a track session logged outside the plan (Tracks page or Today).</summary>

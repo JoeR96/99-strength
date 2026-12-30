@@ -21,9 +21,10 @@ namespace A2S.Application.Hevy;
 /// </summary>
 public static class RoutineBuilder
 {
-    public static string LiftTitle(string planName, int week, string label) => $"{planName} · W{week} {label}";
+    /// <param name="prefix">The plan's marker, so the pull knows its own workouts; the program's name when there is no plan.</param>
+    public static string LiftTitle(string prefix, int week, string label) => $"{prefix} · W{week} {label}";
 
-    public static string SlotTitle(string planName, string label) => $"{planName} · {label}";
+    public static string SlotTitle(string prefix, string label) => $"{prefix} · {label}";
 
     public static HevyRoutineDraft Lift(
         string title,

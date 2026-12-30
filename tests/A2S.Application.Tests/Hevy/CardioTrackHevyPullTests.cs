@@ -169,7 +169,7 @@ public class CardioTrackHevyPullTests
     [Fact]
     public async Task WalkingOnlyWorkout_CompletesTheTrackSlot_EvaluatesTheWalkOnce_AndTicksWalks()
     {
-        HevyReturns(Fixture("events-walk.json"));
+        HevyReturns(Fixture("events-walk.json").Select(e => e with { Workout = e.Workout! with { Title = $"{HevyLocalKeys.PlanMarker(_plan.Id)} · Walk" } }).ToArray());
 
         await _service.PullAsync(Joe, force: false);
         await _service.PullAsync(Joe, force: true);
