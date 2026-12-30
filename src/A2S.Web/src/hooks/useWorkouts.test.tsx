@@ -226,8 +226,8 @@ describe('useWorkouts Hooks', () => {
         expect(result.current.isSuccess).toBe(true);
       });
 
-      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: workoutKeys.current() });
-      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: workoutKeys.list() });
+      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: workoutKeys.all });
+      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['plans'] });
     });
   });
 
@@ -267,8 +267,8 @@ describe('useWorkouts Hooks', () => {
         expect(result.current.isSuccess).toBe(true);
       });
 
-      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: workoutKeys.current() });
-      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: workoutKeys.list() });
+      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: workoutKeys.all });
+      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['plans'] });
     });
   });
 
@@ -308,8 +308,8 @@ describe('useWorkouts Hooks', () => {
         expect(result.current.isSuccess).toBe(true);
       });
 
-      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: workoutKeys.current() });
-      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: workoutKeys.list() });
+      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: workoutKeys.all });
+      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['plans'] });
     });
   });
 

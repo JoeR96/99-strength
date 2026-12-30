@@ -117,7 +117,7 @@ Created from `CardioTrackTemplates` (walk-builder, walk-to-run, stair-finisher) 
 
 | Enum | Values |
 |------|--------|
-| `ProgramVariant` | FourDay, FiveDay, SixDay |
+| `ProgramVariant` | TwoDay, ThreeDay, FourDay, FiveDay, SixDay (the value is the lifting days a week) |
 | `ProgramTier` | Primary (T1), Auxiliary (T2) |
 | `DayNumber` | Day1–Day6 |
 | `WorkoutStatus` | NotStarted, Active, Paused, Completed |
@@ -305,6 +305,7 @@ Events are dispatched post-save via `MediatRDomainEventDispatcher`. Currently no
 | Habits: `CreateHabit`, `UpdateHabit`, `ArchiveHabit`, `UpsertHabitLog`, `IncrementHabit`, `ImportHabits` | Counters have a `Step` (default 1; a ±1 tap moves ±Step, floor 0; icon key `meat` for protein). Habit definitions and per-local-date logs (last write wins per habit/day) | `/api/v1/habits` |
 | `RecordBodyWeight` | Morning weigh-in; mirrored to Hevy | `/api/v1/body-weight` |
 | Cardio: `CreateCardioProtocol`, `AdvanceCouchToFiveK`, `SetRepeatWeek` | Cardio protocols and C25K week moves | `/api/v1/cardio-protocols` |
+| `EndPlan`, `WipeTrainingData`, `RestoreTrainingData` | You → Start fresh. End keeps history; a wipe moves the user's rows into a `TrainingBackups` row that restore puts back. `TrainingDataVault.Tables`/`Kept` must name every user-owned table | `/api/v1/training-data` |
 | Plans: `CreateTrainingPlan`, `AddPhase`/`RemovePhase`, `AddCheckpoint`/`RemoveCheckpoint`, `LinkWorkout`, `CompleteSession`/`UndoSessionCompletion`, `UseAllowance`/`RemoveAllowanceUse`, `SetHighIntensityTarget` | The training plan around the A2S2 workout | `/api/v1/plans` |
 | Hevy: `PushSessionRoutine`, `PushWeekRoutines`, `PullHevyEvents`, `AssignHevyWorkout`, `IgnoreHevyWorkout` | Server-side push of sessions as routines; pull, match and complete workouts; unmatched inbox | `/api/v1/plans/{id}/sessions/push*`, `/api/v1/hevy/*` |
 | Push: `SubscribePush`, `UnsubscribePush` | Web Push subscriptions for the nudge service | `/api/v1/push` |

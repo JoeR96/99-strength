@@ -1,5 +1,6 @@
 using A2S.Application.Commands.SetActiveWorkout;
 using A2S.Application.Common;
+using A2S.Application.Services;
 using A2S.Domain.Aggregates.Workout;
 using A2S.Domain.Common;
 using A2S.Domain.Enums;
@@ -15,6 +16,7 @@ public class SetActiveWorkoutCommandHandlerTests
 {
     private readonly IWorkoutRepository _workoutRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ITrainingPlanRepository _plans = Substitute.For<ITrainingPlanRepository>();
     private readonly ICurrentUserService _currentUserService;
     private readonly SetActiveWorkoutCommandHandler _handler;
 
@@ -25,7 +27,7 @@ public class SetActiveWorkoutCommandHandlerTests
         _workoutRepository = Substitute.For<IWorkoutRepository>();
         _unitOfWork = Substitute.For<IUnitOfWork>();
         _currentUserService = Substitute.For<ICurrentUserService>();
-        _handler = new SetActiveWorkoutCommandHandler(_workoutRepository, _unitOfWork, _currentUserService);
+        _handler = new SetActiveWorkoutCommandHandler(_workoutRepository, _unitOfWork, _currentUserService, new ProgramPlanKeeper(_plans, Substitute.For<ILocalClock>()));
     }
 
     [Fact]

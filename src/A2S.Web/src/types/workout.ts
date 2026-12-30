@@ -47,6 +47,8 @@ export const DayNumber = {
 export type DayNumber = typeof DayNumber[keyof typeof DayNumber];
 
 export const ProgramVariant = {
+  TwoDay: 2,
+  ThreeDay: 3,
   FourDay: 4,
   FiveDay: 5,
   SixDay: 6,

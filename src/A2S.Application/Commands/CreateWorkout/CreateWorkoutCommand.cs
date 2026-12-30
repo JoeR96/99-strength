@@ -11,7 +11,7 @@ namespace A2S.Application.Commands.CreateWorkout;
 /// Command to create a new workout program. With <c>ReplaceActive</c> the running program is set aside
 /// (kept with its history, not active); without it a running program refuses the new one.
 /// </summary>
-[ChangesSyncArea(SyncArea.Workout)]
+[ChangesSyncArea(SyncArea.Workout | SyncArea.Plan)]
 public sealed record CreateWorkoutCommand(
     string Name,
     ProgramVariant Variant,

@@ -105,6 +105,9 @@ public static class DependencyInjection
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
+        // Start fresh: training data exported, wiped into a backup and put back as a whole.
+        services.AddScoped<ITrainingDataVault, TrainingDataVault>();
+
         // Keeping clients in sync: per-user change stamps and the in-process fan-out to connected clients (SSE).
         services.AddScoped<A2S.Application.Sync.IUserChangeLog, UserChangeLogStore>();
         services.AddSingleton<InProcessSyncNotifier>();

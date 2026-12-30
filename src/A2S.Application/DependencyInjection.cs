@@ -35,6 +35,7 @@ public static class DependencyInjection
 
         services.AddSingleton<VolumeBudgetService>();
         services.AddScoped<DayBudgetCalculator>();
+        services.AddScoped<ProgramPlanKeeper>();
 
         // Hevy push/pull (Phase 6).
         services.AddScoped<Hevy.HevyTemplateCatalogue>();

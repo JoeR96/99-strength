@@ -1,4 +1,5 @@
 using A2S.Application.Common;
+using A2S.Application.Services;
 using A2S.Domain.Aggregates.Workout;
 using A2S.Domain.Common;
 using A2S.Domain.Repositories;
@@ -15,15 +16,18 @@ public sealed class SetActiveWorkoutCommandHandler : IRequestHandler<SetActiveWo
     private readonly IWorkoutRepository _workoutRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserService _currentUserService;
+    private readonly ProgramPlanKeeper _planKeeper;
 
     public SetActiveWorkoutCommandHandler(
         IWorkoutRepository workoutRepository,
         IUnitOfWork unitOfWork,
-        ICurrentUserService currentUserService)
+        ICurrentUserService currentUserService,
+        ProgramPlanKeeper planKeeper)
     {
         _workoutRepository = workoutRepository ?? throw new ArgumentNullException(nameof(workoutRepository));
         _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
         _currentUserService = currentUserService ?? throw new ArgumentNullException(nameof(currentUserService));
+        _planKeeper = planKeeper ?? throw new ArgumentNullException(nameof(planKeeper));
     }
 
     public async Task<Result<bool>> Handle(SetActiveWorkoutCommand request, CancellationToken cancellationToken)
@@ -59,6 +63,7 @@ public sealed class SetActiveWorkoutCommandHandler : IRequestHandler<SetActiveWo
 
             workoutToActivate.SetAsActive();
             _workoutRepository.Update(workoutToActivate);
+            await _planKeeper.FollowAsync(workoutToActivate, cancellationToken);
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 

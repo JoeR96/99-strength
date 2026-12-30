@@ -7,12 +7,13 @@ import { ListGroup, ListRow } from '@/components/ui/list-group';
 import { useHabitsToday } from '@/hooks/useHabits';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import { ApiTokensRow } from './ApiTokensSettings';
-import { exportProgram } from './exportProgram';
+import { exportData } from './exportData';
 import { GymSessionRow } from './GymSessionRow';
 import { HeartRateRows } from './HeartRateRows';
 import { HevyAccountRow } from './HevyAccountRow';
 import { HevySyncRows } from './HevySyncRows';
 import { PushRows, type PushRowsProps } from './PushRows';
+import { StartFreshRow } from './StartFreshRow';
 
 export interface SettingsPageProps {
   /** Stories and tests stand in for the browser's push support. */
@@ -24,7 +25,7 @@ export function SettingsPage({ push }: SettingsPageProps) {
   const runExport = async () => {
     if (exporting) return;
     setExporting(true);
-    await exportProgram();
+    await exportData();
     setExporting(false);
   };
 
@@ -57,6 +58,7 @@ export function SettingsPage({ push }: SettingsPageProps) {
             onClick={() => void runExport()}
             trailing={<Download aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />}
           />
+          <StartFreshRow />
           {/* The API drops the simulate routes in Production ([NonProductionOnly]), so the link would open a page that can only fail there. */}
           {import.meta.env.DEV && <ListRow icon={<FlaskConical />} label="Simulator" description="Developer: project progression" to="/simulate" />}
         </ListGroup>

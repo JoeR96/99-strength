@@ -6,6 +6,12 @@ namespace A2S.Domain.Enums;
 /// </summary>
 public enum ProgramVariant
 {
+    /// <summary>2 lifting days a week, beside cardio and home sessions.</summary>
+    TwoDay = 2,
+
+    /// <summary>3 lifting days a week.</summary>
+    ThreeDay = 3,
+
     /// <summary>
     /// 4-day per week program variant.
     /// </summary>
