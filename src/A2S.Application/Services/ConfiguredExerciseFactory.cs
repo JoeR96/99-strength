@@ -1,3 +1,4 @@
+using A2S.Application.Hevy;
 using A2S.Application.Commands.CreateWorkout;
 using A2S.Domain.Aggregates.Workout;
 using A2S.Domain.Enums;
@@ -23,13 +24,16 @@ public static class ConfiguredExerciseFactory
 
         var exercises = new List<Exercise>(requests.Count);
 
-        foreach (var request in requests)
+        foreach (var asked in requests)
         {
-            var template = library.GetByName(request.TemplateName)
+            var template = library.GetByName(asked.TemplateName)
                 ?? throw new InvalidOperationException(
-                    $"Exercise template '{request.TemplateName}' was not found in the exercise library. " +
+                    $"Exercise template '{asked.TemplateName}' was not found in the exercise library. " +
                     "Add it to the library (exercise-library.json) before using it in a workout.");
 
+            var request = string.IsNullOrWhiteSpace(asked.ExternalTemplateId)
+                ? asked with { ExternalTemplateId = HevyTemplateCatalogue.ExternalIdFor(template.Name, template) }
+                : asked;
             exercises.Add(request.ProgressionType switch
             {
                 "Linear" => Linear(template, request),

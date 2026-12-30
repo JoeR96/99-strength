@@ -1,9 +1,6 @@
-/** Story/test handlers for `suggestedPlansApi` (the first-run "Start this plan" card). */
+/** Fixtures for the ready-made plans: the Lumbridge Lard Shed preview and a successful start. */
 
-import { suggestedPlansApi, type StartSuggestedPlanResult, type SuggestedPlanPreview } from '@/api/suggestedPlans';
-import { installHandlers, never, rejectWith } from './install';
-
-type SuggestedPlansHandlers = Partial<typeof suggestedPlansApi>;
+import type { StartSuggestedPlanResult, SuggestedPlanPreview } from '@/api/suggestedPlans';
 
 export const cutTo85Preview: SuggestedPlanPreview = {
   key: 'cut-to-85',
@@ -45,16 +42,3 @@ export const startedResult: StartSuggestedPlanResult = {
   alreadyStarted: false,
   warnings: [],
 };
-
-export const suggestedPlansHandlers = {
-  default: (): SuggestedPlansHandlers => ({
-    list: async () => [cutTo85Preview],
-    startCutTo85: async () => startedResult,
-  }),
-  loading: (): SuggestedPlansHandlers => ({ list: never, startCutTo85: never }),
-  error: (): SuggestedPlansHandlers => ({ list: rejectWith(500), startCutTo85: rejectWith(500) }),
-};
-
-export function installSuggestedPlansHandlers(handlers: SuggestedPlansHandlers = suggestedPlansHandlers.default()): void {
-  installHandlers(suggestedPlansApi, handlers);
-}

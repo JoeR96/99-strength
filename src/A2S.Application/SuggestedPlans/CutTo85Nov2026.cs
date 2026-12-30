@@ -61,10 +61,10 @@ public static class CutTo85Nov2026
 
     public static readonly IReadOnlyList<SuggestedPlanInputSpec> Inputs =
     [
-        new("benchTm", "Bench press training max", "kg", null, MinimumTrainingMaxKg, MaximumTrainingMaxKg),
-        new("squatTm", "Squat training max", "kg", null, MinimumTrainingMaxKg, MaximumTrainingMaxKg),
-        new("ohpTm", "Overhead press training max", "kg", null, MinimumTrainingMaxKg, MaximumTrainingMaxKg),
-        new("deadliftTm", "Deadlift training max", "kg", null, MinimumTrainingMaxKg, MaximumTrainingMaxKg),
+        new("benchTm", "Bench press training max", "kg", null, MinimumTrainingMaxKg, MaximumTrainingMaxKg, Optional: true),
+        new("squatTm", "Squat training max", "kg", null, MinimumTrainingMaxKg, MaximumTrainingMaxKg, Optional: true),
+        new("ohpTm", "Overhead press training max", "kg", null, MinimumTrainingMaxKg, MaximumTrainingMaxKg, Optional: true),
+        new("deadliftTm", "Deadlift training max", "kg", null, MinimumTrainingMaxKg, MaximumTrainingMaxKg, Optional: true),
         new("startWeightKg", "Start weight", "kg", DefaultStartWeightKg, TrainingPlan.MinimumStartWeightKg, TrainingPlan.MaximumStartWeightKg)
     ];
 
@@ -220,7 +220,7 @@ public static class CutTo85Nov2026
         }).ToList();
     }
 
-    private static CreateExerciseRequest MainLift(string name, string templateId, DayNumber day, decimal trainingMax) => new()
+    private static CreateExerciseRequest MainLift(string name, string templateId, DayNumber day, decimal? trainingMax) => new()
     {
         TemplateName = name,
         ExternalTemplateId = templateId,
@@ -230,6 +230,7 @@ public static class CutTo85Nov2026
         OrderInDay = 1,
         TrainingMaxValue = trainingMax,
         TrainingMaxUnit = WeightUnit.Kilograms,
+        TrainingMaxPending = trainingMax is null,
         UseAmrap = true
     };
 
@@ -370,7 +371,7 @@ public static class CutTo85Nov2026
     }
 }
 
-/// <summary>Lumbridge Lard Shed (key "cut-to-85") through the generic template path. Its four training maxes are required.</summary>
+/// <summary>Lumbridge Lard Shed (key "cut-to-85") through the generic template path. Training maxes left empty start pending.</summary>
 public sealed class CutTo85Template : IPlanTemplate
 {
     public string Key => CutTo85Nov2026.Key;
@@ -384,9 +385,7 @@ public sealed class CutTo85Template : IPlanTemplate
     public SuggestedPlanSpec Build(PlanTemplateInputs inputs)
     {
         ArgumentNullException.ThrowIfNull(inputs);
-        decimal Required(string key) => inputs.Get(key) ?? throw new ArgumentException($"{key} is required", nameof(inputs));
-
         return CutTo85Nov2026.Build(new SuggestedPlanInputs(
-            Required("benchTm"), Required("squatTm"), Required("ohpTm"), Required("deadliftTm"), inputs.StartWeightKg, inputs.StartDate));
+            inputs.Get("benchTm"), inputs.Get("squatTm"), inputs.Get("ohpTm"), inputs.Get("deadliftTm"), inputs.StartWeightKg, inputs.StartDate));
     }
 }

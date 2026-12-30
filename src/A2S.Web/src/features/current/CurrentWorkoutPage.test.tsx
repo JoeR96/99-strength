@@ -8,7 +8,6 @@ import { installPlansHandlers, plansHandlers } from '@/mocks/handlers/plans';
 import { installHabitsHandlers, habitsHandlers } from '@/mocks/handlers/habits';
 import { installBodyWeightHandlers, bodyWeightHandlers } from '@/mocks/handlers/bodyWeight';
 import { installWorkoutsHandlers, workoutsHandlers } from '@/mocks/handlers/workouts';
-import { installSuggestedPlansHandlers, suggestedPlansHandlers } from '@/mocks/handlers/suggestedPlans';
 import { cardioTracksHandlers, installCardioTracksHandlers } from '@/mocks/handlers/cardioTracks';
 import { cardioTracksApi } from '@/api/cardioTracks';
 import { installMobilityRoutinesHandlers } from '@/mocks/handlers/mobilityRoutines';
@@ -155,10 +154,9 @@ describe('CurrentWorkoutPage', () => {
 
   it('with no active workout shows the plan picker', async () => {
     installWorkoutsHandlers(workoutsHandlers.none());
-    installSuggestedPlansHandlers(suggestedPlansHandlers.default());
     renderPage();
 
-    expect(await screen.findByRole('link', { name: 'Browse plan templates' })).toHaveAttribute('href', '/plans/templates');
+    expect(await screen.findByRole('link', { name: 'Choose a plan' })).toHaveAttribute('href', '/plans/templates');
     expect(screen.queryByTestId('current-session')).not.toBeInTheDocument();
   });
 });

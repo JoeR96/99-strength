@@ -133,14 +133,17 @@ public static class WorkoutMatcher
     }
 
     /// <summary>The Hevy template id a planned exercise appears under: its library id, or its custom template's link.</summary>
-    public static string? HevyTemplateIdFor(Exercise exercise, IReadOnlyDictionary<string, string> templateLinks)
+    public static string? HevyTemplateIdFor(Exercise exercise, IReadOnlyDictionary<string, string> templateLinks) =>
+        HevyTemplateIdFor(exercise.ExternalTemplateId, templateLinks);
+
+    public static string? HevyTemplateIdFor(string externalTemplateId, IReadOnlyDictionary<string, string> templateLinks)
     {
-        if (!HevyTemplateCatalogue.IsCustom(exercise.ExternalTemplateId))
+        if (!HevyTemplateCatalogue.IsCustom(externalTemplateId))
         {
-            return exercise.ExternalTemplateId;
+            return externalTemplateId;
         }
 
-        var key = HevyTemplateCatalogue.ExerciseTemplateKey(exercise.ExternalTemplateId);
+        var key = HevyTemplateCatalogue.ExerciseTemplateKey(externalTemplateId);
         return templateLinks.FirstOrDefault(pair => string.Equals(pair.Value, key, StringComparison.Ordinal)).Key;
     }
 

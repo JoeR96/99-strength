@@ -1,6 +1,6 @@
 /** Pure helpers for applying a plan template: Monday snapping and the request from the form. */
 
-import type { ApplyPlanTemplateRequest } from '@/api/planTemplates';
+import { kindName, type ApplyPlanTemplateRequest, type PlanTemplatePreview } from '@/api/planTemplates';
 import type { SuggestedPlanInput } from '@/api/suggestedPlans';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -83,3 +83,20 @@ export function buildApplyRequest(
     errors,
   };
 }
+
+/** Lifting days in a week of the plan. */
+export function daysPerWeek(template: Pick<PlanTemplatePreview, 'sessions' | 'schedule'>): number {
+  return template.schedule.filter((s) => kindName(s.kind) === 'Lift').length || template.sessions.length;
+}
+
+/** The next `count` Mondays from a Monday. */
+export function mondaysFrom(monday: string, count: number): string[] {
+  return Array.from({ length: count }, (_, week) => {
+    const d = parse(monday)!;
+    d.setDate(d.getDate() + week * 7);
+    return toIsoDate(d);
+  });
+}
+
+/** "Bench press TM" → "Bench press": the lift behind a training-max input. */
+export const liftName = (input: SuggestedPlanInput) => input.label.replace(/\s+TM$/, '');

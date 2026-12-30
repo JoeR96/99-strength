@@ -6,7 +6,6 @@ import { installHabitsHandlers, habitsHandlers } from '@/mocks/handlers/habits';
 import { installBodyWeightHandlers, bodyWeightHandlers } from '@/mocks/handlers/bodyWeight';
 import { installWorkoutsHandlers, workoutsHandlers } from '@/mocks/handlers/workouts';
 import { installMobilityRoutinesHandlers, mobilityRoutinesHandlers } from '@/mocks/handlers/mobilityRoutines';
-import { installSuggestedPlansHandlers, suggestedPlansHandlers } from '@/mocks/handlers/suggestedPlans';
 import { cardioTracksHandlers, installCardioTracksHandlers } from '@/mocks/handlers/cardioTracks';
 import { hevySyncHandlers, installHevySyncHandlers } from '@/mocks/handlers/hevySync';
 import { OfflineStoryHarness } from '@/mocks/offlineStoryHarness';
@@ -74,13 +73,12 @@ export const NotInHevyYet: Story = {
   ],
 };
 
-/** No active workout: the suggested plan card and the templates link. */
+/** No active workout: one card that leads to the plan picker. */
 export const NoPlan: Story = {
   decorators: [
     mocks({}, () => {
       installWorkoutsHandlers(workoutsHandlers.none());
       installPlansHandlers(plansHandlers.noPlan());
-      installSuggestedPlansHandlers(suggestedPlansHandlers.default());
     }),
   ],
 };

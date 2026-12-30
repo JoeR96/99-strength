@@ -83,30 +83,6 @@ export interface ExerciseLibrary {
   totalCount?: number;
 }
 
-// User's configured exercise (template + configuration)
-export interface SelectedExercise {
-  id: string; // Unique ID for this selection (for React keys and DnD)
-  hevyExerciseTemplateId: string; // Hevy exercise template ID for syncing
-  template: ExerciseTemplate;
-  category: ExerciseCategory; // Keep for backend compatibility
-  progressionType: A2SProgressionType;
-  assignedDay: DayNumber;
-  orderInDay: number;
-  // Hypertrophy progression config
-  trainingMax?: TrainingMax;
-  isPrimary?: boolean; // true = Primary lift, false = Auxiliary lift (both use AMRAP)
-  baseSetsPerExercise?: number;
-  // RepsPerSet progression config
-  repRange?: RepRange;
-  currentSets?: number;
-  targetSets?: number;
-  startingWeight?: number;
-  weightUnit?: WeightUnit;
-  isUnilateral?: boolean;
-  // MinimalSets progression config
-  targetTotalReps?: number;
-}
-
 // DEPRECATED: For backwards compatibility with existing stories
 // TODO: Remove after updating all stories
 export interface ExerciseDefinition {

@@ -164,6 +164,8 @@ export interface CreateExerciseRequest {
   // For Linear progression
   trainingMaxValue?: number;
   trainingMaxUnit?: WeightUnit;
+  /** Start without a training max; it is asked for before the lift's first session. */
+  trainingMaxPending?: boolean;
   // For RepsPerSet progression
   startingWeight?: number;
   weightUnit?: WeightUnit;
@@ -183,6 +185,8 @@ export interface CreateWorkoutRequest {
   totalWeeks: number;
   blockSequence?: number[];
   exercises?: CreateExerciseRequest[];
+  /** Set the running program aside (kept with its history). Without it a running program refuses the new one. */
+  replaceActive?: boolean;
 }
 
 export interface ExerciseWithTrainingMax {

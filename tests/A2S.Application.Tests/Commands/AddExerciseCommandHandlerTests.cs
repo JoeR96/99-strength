@@ -69,6 +69,21 @@ public class AddExerciseCommandHandlerTests
     }
 
     [Fact]
+    public async Task Handle_WithoutAnExternalTemplateId_TakesItFromTheLibrary()
+    {
+        _currentUserService.UserId.Returns(TestUserId.Value.ToString());
+        var workout = UpperA(TestUserId);
+        _workoutRepository.GetByIdAsync(Arg.Any<WorkoutId>(), Arg.Any<CancellationToken>()).Returns(workout);
+        var command = new AddExerciseCommand(TestWorkoutGuid, Curl() with { ExternalTemplateId = string.Empty });
+
+        new AddExerciseCommandValidator().Validate(command).IsValid.Should().BeTrue();
+        var result = await _handler.Handle(command, CancellationToken.None);
+
+        result.IsSuccess.Should().BeTrue(result.IsFailure ? result.Error : null);
+        workout.Exercises.Single(e => e.Name == "Bicep Curl (Dumbbell)").ExternalTemplateId.Should().StartWith("custom:");
+    }
+
+    [Fact]
     public async Task Handle_UnknownTemplate_FailsWithoutSaving()
     {
         _currentUserService.UserId.Returns(TestUserId.Value.ToString());

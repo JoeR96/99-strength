@@ -26,7 +26,6 @@ import { useHabitsToday } from '@/hooks/useHabits';
 import { PendingSyncBadge } from '@/features/today/PendingSyncBadge';
 import { StreakChip } from '@/features/today/StreakChip';
 import { HevySyncNotice } from '@/features/today/HevySyncNotice';
-import { StartSuggestedPlanCard } from '@/features/today/StartSuggestedPlanCard';
 import { TodayPhaseHeadsUp } from '@/features/today/PhaseHeadsUpCard';
 import { CurrentSessionCard } from './CurrentSessionCard';
 import { LastSessionStrip } from './LastSessionStrip';
@@ -177,18 +176,13 @@ export function CurrentWorkoutPage({ pendingSyncCount }: CurrentWorkoutPageProps
         )}
 
         {cycle === null && (
-          <>
-            <StartSuggestedPlanCard
-              onStarted={(result) => {
-                toast.success(result.alreadyStarted ? 'Your plan is already running' : 'Plan started');
-                void cycleQuery.refetch();
-                void todayQuery.refetch();
-              }}
-            />
-            <Link to="/plans/templates" className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline">
-              Browse plan templates
-            </Link>
-          </>
+          <section className="rounded-xl border border-border bg-card p-5" data-testid="no-plan">
+            <h2 className="text-xl font-semibold">Pick a plan to start training</h2>
+            <p className="mt-1.5 text-muted-foreground">Choose a ready-made plan or build your own. It takes about two minutes.</p>
+            <Button asChild size="lg" className="mt-5 w-full">
+              <Link to="/plans/templates">Choose a plan</Link>
+            </Button>
+          </section>
         )}
 
         {cycle?.isCompleted && (
