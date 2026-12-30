@@ -4,7 +4,7 @@
  */
 
 import { formatWeight } from '@/lib/exerciseNames';
-import type { ExerciseHistoryDto, WorkoutHistoryResponse } from '@/types/workoutDtos';
+import type { CompletedSetHistoryDto, ExerciseHistoryDto, WeeklyPerformanceDto, WorkoutHistoryResponse } from '@/types/workoutDtos';
 
 export interface StrengthPoint {
   week: number;
@@ -77,19 +77,44 @@ export interface LiftSession {
   sets: string;
 }
 
-/** A lift's logged sessions, newest first. Sets on different weights are written one by one. */
+/** "75 kg · 5, 5, 5, 5, 9"; sets on different weights are written one by one. */
+export function setsText(sets: CompletedSetHistoryDto[]): string {
+  if (sets.length === 0) return '';
+  const { weight, weightUnit } = sets[0];
+  if (sets.some((s) => s.weight !== weight)) return sets.map((s) => `${formatWeight(s.weight, s.weightUnit)} × ${s.actualReps}`).join(', ');
+  return `${weight > 0 ? `${formatWeight(weight, weightUnit)} · ` : ''}${sets.map((s) => s.actualReps).join(', ')}`;
+}
+
+export interface BestSet {
+  reps: number;
+  weight: string;
+  date: string;
+}
+
+/** The heaviest set at each rep count worth beating: a lighter set for fewer reps is left out. At most five. */
+export function bestSets(e: ExerciseHistoryDto): BestSet[] {
+  const best = new Map<number, { weight: number; unit: string; date: string }>();
+  for (const w of [...e.weeklyHistory].sort((a, b) => a.weekNumber - b.weekNumber))
+    for (const s of w.sets)
+      if (s.weight > 0 && s.actualReps > 0 && s.weight > (best.get(s.actualReps)?.weight ?? 0))
+        best.set(s.actualReps, { weight: s.weight, unit: s.weightUnit, date: sessionDate(w) });
+  const all = [...best].map(([reps, b]) => ({ reps, ...b })).sort((a, b) => a.reps - b.reps);
+  return all
+    .filter((x) => !all.some((y) => y.reps > x.reps && y.weight >= x.weight))
+    .slice(0, 5)
+    .map((x) => ({ reps: x.reps, weight: formatWeight(x.weight, x.unit), date: x.date }));
+}
+
+const sessionDate = (w: WeeklyPerformanceDto) =>
+  w.completedAt ? new Date(w.completedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : `Week ${w.weekNumber}`;
+
+/** A lift's logged sessions, newest first. */
 export function liftSessions(e: ExerciseHistoryDto | undefined): LiftSession[] {
   return (e?.weeklyHistory ?? [])
     .filter((w) => w.sets.length > 0)
     .sort((a, b) => b.weekNumber - a.weekNumber)
     .map((w) => {
-      const weights = [...new Set(w.sets.map((s) => s.weight))];
-      const reps = (s: { actualReps: number }) => String(s.actualReps);
-      const text =
-        weights.length === 1
-          ? `${weights[0] > 0 ? `${formatWeight(weights[0], w.sets[0].weightUnit)} · ` : ''}${w.sets.map(reps).join(', ')}`
-          : w.sets.map((s) => `${formatWeight(s.weight, s.weightUnit)} × ${s.actualReps}`).join(', ');
-      const day = w.completedAt ? new Date(w.completedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : `Week ${w.weekNumber}`;
-      return { key: `${w.weekNumber}-${w.completedAt ?? ''}`, date: w.isDeloadWeek ? `${day} · Deload` : day, sets: text };
+      const day = sessionDate(w);
+      return { key: `${w.weekNumber}-${w.completedAt ?? ''}`, date: w.isDeloadWeek ? `${day} · Deload` : day, sets: setsText(w.sets) };
     });
 }

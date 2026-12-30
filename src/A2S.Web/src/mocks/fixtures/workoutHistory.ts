@@ -1,15 +1,15 @@
 /** Logged weeks for the Progress tab's strength chart: bench and squat climbing over six weeks, week 4 a deload. */
 
-import type { ExerciseHistoryDto, WorkoutHistoryResponse } from '@/types/workoutDtos';
+import type { ExerciseHistoryDto, WorkoutActivityHistoryDto, WorkoutHistoryResponse } from '@/types/workoutDtos';
 
 const set = (weight: number, reps: number, wasAmrap = false) => ({ setNumber: 1, weight, weightUnit: 'Kilograms', actualReps: reps, wasAmrap });
 
-function lift(exerciseId: string, name: string, category: string, weeks: [number, number][]): ExerciseHistoryDto {
+function lift(exerciseId: string, name: string, category: string, assignedDay: number, weeks: [number, number][]): ExerciseHistoryDto {
   return {
     exerciseId,
     name,
     progressionType: 'Linear',
-    assignedDay: 1,
+    assignedDay,
     category,
     equipment: 'Barbell',
     currentWeight: weeks[weeks.length - 1][0],
@@ -29,6 +29,32 @@ function lift(exerciseId: string, name: string, category: string, weeks: [number
   };
 }
 
+const lifts = [
+  lift('ex-bench', 'Bench Press', 'MainLift', 1, [[70, 8], [72.5, 7], [75, 7], [60, 5], [75, 9], [77.5, 8]]),
+  lift('ex-squat', 'Squat', 'MainLift', 2, [[100, 7], [102.5, 7], [105, 6], [85, 5], [107.5, 7], [110, 6]]),
+];
+
+/** Bench on Mondays, squat on Tuesdays, from 9 November; week 6's squat came with a cardio finisher. */
+const activities: WorkoutActivityHistoryDto[] = lifts.flatMap((l) =>
+  l.weeklyHistory.map((w) => {
+    const completedAt = new Date(Date.UTC(2026, 10, 9 + (w.weekNumber - 1) * 7 + l.assignedDay - 1, 18)).toISOString();
+    w.completedAt = completedAt;
+    w.weightAtWeek = w.sets[0].weight;
+    return {
+      day: `Day${l.assignedDay}`,
+      dayNumber: l.assignedDay,
+      weekNumber: w.weekNumber,
+      blockNumber: 1,
+      completedAt,
+      isDeloadWeek: w.isDeloadWeek,
+      performances: [
+        { exerciseId: l.exerciseId, completedAt, completedSets: w.sets },
+        ...(l.assignedDay === 2 && w.weekNumber === 6 ? [{ exerciseId: 'ex-stairs', completedAt, completedSets: [], cardioSummary: '7 min @ level 6 · Easy' }] : []),
+      ],
+    };
+  })
+);
+
 export const workoutHistoryFixture: WorkoutHistoryResponse = {
   workoutId: 'w-1',
   workoutName: 'Cut to 85 — A2S2',
@@ -39,9 +65,6 @@ export const workoutHistoryFixture: WorkoutHistoryResponse = {
   daysPerWeek: 4,
   startedAt: '2026-11-09T00:00:00Z',
   totalWorkoutsCompleted: 24,
-  completedActivities: [],
-  exerciseHistories: [
-    lift('ex-bench', 'Bench Press', 'MainLift', [[70, 8], [72.5, 7], [75, 7], [60, 5], [75, 9], [77.5, 8]]),
-    lift('ex-squat', 'Squat', 'MainLift', [[100, 7], [102.5, 7], [105, 6], [85, 5], [107.5, 7], [110, 6]]),
-  ],
+  completedActivities: activities,
+  exerciseHistories: [...lifts, { ...lifts[1], exerciseId: 'ex-stairs', name: 'Stair Machine (Floors)', category: 'Cardio', weeklyHistory: [] }],
 };

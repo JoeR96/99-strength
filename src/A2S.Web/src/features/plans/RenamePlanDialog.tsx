@@ -4,7 +4,6 @@
  */
 
 import { useEffect, useId, useState } from 'react';
-import { Pencil } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -105,26 +104,5 @@ export function RenamePlanDialog({ open, planId, currentName, onClose }: RenameP
         </form>
       </DialogContent>
     </Dialog>
-  );
-}
-
-/** The plan's name with a pencil button that opens {@link RenamePlanDialog}. */
-export function PlanNameWithRename({ planId, name, className }: { planId: string; name: string; className?: string }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className={className ? `flex items-center gap-1 ${className}` : 'flex items-center gap-1'}>
-      <p className="min-w-0 truncate text-sm text-muted-foreground">{name}</p>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        className="h-11 w-11 shrink-0"
-        aria-label="Rename plan"
-        onClick={() => setOpen(true)}
-      >
-        <Pencil aria-hidden="true" />
-      </Button>
-      <RenamePlanDialog open={open} planId={planId} currentName={name} onClose={() => setOpen(false)} />
-    </div>
   );
 }

@@ -6,7 +6,6 @@
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { chartAxisProps, chartColors, chartTooltipContentStyle } from '@/lib/chartTheme';
 import { formatShortDate } from '@/lib/localDate';
-import { useCardioTrack, useCardioTracks } from '@/hooks/useCardioTracks';
 import { outcomeLabel, type CardioTrackDetailDto } from '@/types/cardioTracks';
 
 export function CardioTrackChart({ detail }: { detail: CardioTrackDetailDto }) {
@@ -98,29 +97,6 @@ export function CardioTrackChart({ detail }: { detail: CardioTrackDetailDto }) {
           {benchmarks.filter((b) => b.isPersonalBest).at(-1)?.value ?? benchmarks[benchmarks.length - 1].value} {track.benchmark.unit}
         </p>
       )}
-    </section>
-  );
-}
-
-function TrackProgressLoader({ id }: { id: string }) {
-  const query = useCardioTrack(id);
-  if (query.isLoading) return <div className="h-48 animate-pulse rounded-lg bg-muted" aria-hidden="true" />;
-  if (!query.data) return null;
-  return <CardioTrackChart detail={query.data} />;
-}
-
-/** One chart per track; nothing at all without tracks (or while the list is unavailable). */
-export function CardioTrackProgress() {
-  const tracks = useCardioTracks();
-  if (!tracks.data || tracks.data.length === 0) return null;
-  return (
-    <section aria-labelledby="cardio-progress-heading" className="space-y-3">
-      <h2 id="cardio-progress-heading" className="text-lg font-semibold text-foreground">
-        Cardio tracks
-      </h2>
-      {tracks.data.map((track) => (
-        <TrackProgressLoader key={track.id} id={track.id} />
-      ))}
     </section>
   );
 }

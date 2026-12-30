@@ -12,12 +12,12 @@ import { SettingsPage } from './features/settings/SettingsPage';
 import { HabitsPage } from './features/habits/HabitsPage';
 import { CurrentWorkoutPage } from './features/current/CurrentWorkoutPage';
 import { ProgressPage } from './features/progress/ProgressPage';
-import { WorkoutHistoryPage } from './features/history/WorkoutHistoryPage';
+import { HistoryPage } from './features/history/HistoryPage';
+import { LiftPage } from './features/progress/LiftPage';
 import { SimulationPage } from './features/workout/SimulationPage';
 import { RoutinesPage } from './features/routines/RoutinesPage';
 import { TrainPage } from './features/train/TrainPage';
 import { RoutinePreviewPage } from './features/routines/RoutinePreviewPage';
-import { TracksPage } from './features/cardio/TracksPage';
 import { RoutineEditorPage } from './features/routines/RoutineEditorPage';
 import { RoutinePlayerPage } from './features/routines/RoutinePlayerPage';
 import { GymModePage } from './features/gym/GymModePage';
@@ -91,11 +91,12 @@ function AppContent() {
         <Route path="/hevy/inbox" element={<Navigate to="/today?match=1" replace />} />
         <Route path="/progression" element={<ProtectedRoute><ProgressionGuidePage /></ProtectedRoute>} />
         <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
-        <Route path="/history" element={<ProtectedRoute><WorkoutHistoryPage /></ProtectedRoute>} />
+        <Route path="/history" element={<ProtectedRoute><HistoryPage /></ProtectedRoute>} />
         <Route path="/simulate" element={<ProtectedRoute><SimulationPage /></ProtectedRoute>} />
         <Route path="/meals" element={<Navigate to="/today" replace />} />
-        <Route path="/cardio" element={<ProtectedRoute><TracksPage /></ProtectedRoute>} />
-        <Route path="/cardio-tracks" element={<Navigate to="/cardio" replace />} />
+        <Route path="/progress/lift/:id" element={<ProtectedRoute><LiftPage /></ProtectedRoute>} />
+        <Route path="/cardio" element={<Navigate to="/progress?view=cardio" replace />} />
+        <Route path="/cardio-tracks" element={<Navigate to="/progress?view=cardio" replace />} />
         <Route path="/train" element={<ProtectedRoute><TrainPage /></ProtectedRoute>} />
         <Route path="/train/session/:day" element={<ProtectedRoute><SessionPage /></ProtectedRoute>} />
         <Route path="/train/exercise/:id" element={<ProtectedRoute><ExercisePage /></ProtectedRoute>} />

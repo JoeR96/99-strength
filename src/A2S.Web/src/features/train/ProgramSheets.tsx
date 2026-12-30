@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { ArrowLeftRight, Check, Ellipsis, LayoutGrid, Plus, Trash2, Undo2 } from 'lucide-react';
+import { ArrowLeftRight, Check, Ellipsis, LayoutGrid, Pencil, Plus, Trash2, Undo2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ListGroup, ListRow } from '@/components/ui/list-group';
 import { Sheet } from '@/components/ui/sheet';
@@ -11,6 +11,8 @@ import { useAllWorkouts, useDeleteWorkout, useSetActiveWorkout, useUndoCompletio
 import { useConfirmDialog } from '@/hooks/useConfirmDialog';
 import { cn } from '@/lib/utils';
 import type { WorkoutDto, WorkoutSummaryDto } from '@/types/workoutDtos';
+import { useActivePlan } from '@/hooks/usePlan';
+import { RenamePlanDialog } from '@/features/plans/RenamePlanDialog';
 import { BlockSequenceEditor } from '@/features/workout/BlockSequenceEditor';
 
 const date = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -23,6 +25,8 @@ function progress(w: WorkoutSummaryDto): string {
 
 export function ProgramMenu({ workout, onSwitch, onClose }: { workout: WorkoutDto; onSwitch: () => void; onClose: () => void }) {
   const [blocks, setBlocks] = useState(false);
+  const [renaming, setRenaming] = useState(false);
+  const plan = useActivePlan().data;
   const undo = useUndoCompletion();
   const { confirm, ConfirmDialog } = useConfirmDialog();
   const canUndo = workout.completedDaysInCurrentWeek.length > 0 || workout.currentWeek > 1;
@@ -44,6 +48,7 @@ export function ProgramMenu({ workout, onSwitch, onClose }: { workout: WorkoutDt
     });
   };
 
+  if (renaming && plan) return <RenamePlanDialog open planId={plan.id} currentName={plan.name} onClose={onClose} />;
   if (blocks) return <BlockSequenceEditor workout={workout} onClose={onClose} />;
   return (
     <>
@@ -51,6 +56,7 @@ export function ProgramMenu({ workout, onSwitch, onClose }: { workout: WorkoutDt
         <ListGroup>
           <ListRow icon={<LayoutGrid />} label="Training blocks" description={`${workout.blockSequence.length} blocks of 7 weeks`} onClick={() => setBlocks(true)} />
           {canUndo && <ListRow icon={<Undo2 />} label={undo.isPending ? 'Undoing…' : 'Undo last workout'} onClick={() => void undoLast()} />}
+          {plan && <ListRow icon={<Pencil />} label="Rename plan" description={plan.name} onClick={() => setRenaming(true)} />}
           <ListRow icon={<ArrowLeftRight />} label="Switch program" onClick={onSwitch} />
         </ListGroup>
       </Sheet>

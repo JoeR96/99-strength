@@ -1,5 +1,5 @@
 /**
- * Weight trend: daily weigh-ins as dots, the smoothed EWMA line, the straight
+ * Weight trend: daily weigh-ins as dots, the smoothed trend, the straight
  * target line between checkpoints with a marker on each checkpoint, and the
  * pace label (On pace / Behind / Ahead with the delta to the line).
  */
@@ -44,22 +44,22 @@ export function WeightTrendChart({ trend, checkpoints = [], startDate, startKg, 
   const formatTick = (t: number) => formatShortDate(fromEpochDays(t));
   const pace = paceLabel(trend?.pace);
   const latest = trend?.points[trend.points.length - 1];
-  const hasMa7 = rows.some((r) => r.movingAverage7 !== null);
+  const next = [...checkpoints].sort((a, b) => a.date.localeCompare(b.date)).find((c) => c.date > (today ?? lastDate ?? ''));
 
   return (
-    <section aria-labelledby="weight-trend-heading" className="rounded-lg border border-border bg-card p-4" data-testid="weight-trend">
+    <section aria-labelledby="weight-trend-heading" className="rounded-xl border border-border bg-card p-4" data-testid="weight-trend">
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
           <h2 id="weight-trend-heading" className="text-section">
             Weight trend
           </h2>
-          <p className="text-2xl font-semibold tabular-nums text-foreground">
+          <p className="font-display text-4xl font-bold tabular-nums">
             {latest ? latest.ewma.toFixed(1) : '—'}
-            <span className="text-base font-normal text-muted-foreground"> kg trend</span>
+            <span className="text-2xl"> kg</span>
           </p>
-          {latest && (
-            <p className="text-xs text-muted-foreground">
-              Last weigh-in {latest.kg.toFixed(1)} kg on {formatShortDate(latest.date)}
+          {next && (
+            <p className="text-sm text-muted-foreground">
+              Next checkpoint: {next.targetKg} kg on {formatShortDate(next.date)}
             </p>
           )}
         </div>
@@ -88,31 +88,23 @@ export function WeightTrendChart({ trend, checkpoints = [], startDate, startKg, 
                 formatter={(value, name) => [typeof value === 'number' ? `${value.toFixed(1)} kg` : '—', String(name)]}
               />
               <Line type="monotone" dataKey="target" name="Target" stroke={chartColors.mutedForeground} strokeWidth={1.5} strokeDasharray="4 4" dot={false} connectNulls isAnimationActive={false} />
-              <Line type="monotone" dataKey="kg" name="Weigh-in" stroke="transparent" dot={{ r: 2.5, fill: chartColors.accent, stroke: 'none' }} activeDot={{ r: 4 }} isAnimationActive={false} connectNulls={false} />
-              {hasMa7 && (
-                <Line type="monotone" dataKey="movingAverage7" name="7-day average" stroke={chartColors.success} strokeWidth={1} dot={false} connectNulls isAnimationActive={false} />
-              )}
+              <Line type="monotone" dataKey="kg" name="Weigh-in" stroke="transparent" dot={{ r: 2.5, fill: chartColors.mutedForeground, stroke: 'none' }} activeDot={{ r: 4 }} isAnimationActive={false} connectNulls={false} />
               <Line type="monotone" dataKey="ewma" name="Trend" stroke={chartColors.primary} strokeWidth={2.5} dot={false} connectNulls isAnimationActive={false} />
               {visibleCheckpoints.map((c) => (
-                <ReferenceDot key={c.date} x={toEpochDaysOf(c.date)} y={c.targetKg} r={5} fill={chartColors.card} stroke={chartColors.mutedForeground} strokeWidth={2} />
+                <ReferenceDot key={c.date} x={toEpochDaysOf(c.date)} y={c.targetKg} r={5} fill={chartColors.card} stroke={chartColors.mutedForeground} strokeWidth={2} label={{ value: c.targetKg, position: 'bottom', fontSize: 12, fill: chartColors.mutedForeground }} />
               ))}
             </ComposedChart>
           </ResponsiveContainer>
         </div>
       )}
 
-      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
+      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <li className="flex items-center gap-1">
           <span className="h-0.5 w-4" style={{ background: chartColors.primary }} aria-hidden="true" /> trend
         </li>
         <li className="flex items-center gap-1">
-          <span className="h-2 w-2 rounded-full" style={{ background: chartColors.accent }} aria-hidden="true" /> weigh-in
+          <span className="h-2 w-2 rounded-full" style={{ background: chartColors.mutedForeground }} aria-hidden="true" /> weigh-in
         </li>
-        {hasMa7 && (
-          <li className="flex items-center gap-1">
-            <span className="h-0.5 w-4" style={{ background: chartColors.success }} aria-hidden="true" /> 7-day average
-          </li>
-        )}
         <li className="flex items-center gap-1">
           <span className="h-0 w-4 border-t border-dashed" style={{ borderColor: chartColors.mutedForeground }} aria-hidden="true" /> target
         </li>

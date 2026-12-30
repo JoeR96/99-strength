@@ -3,10 +3,9 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import type { ReactNode } from 'react';
-import { TracksPage } from './TracksPage';
+import { CardioView } from './CardioView';
 import { TrackLogSheet } from './TrackLogSheet';
 import { CardioTrackChart } from './CardioTrackProgress';
-import { CardioThisWeek } from './CardioThisWeek';
 import { stepUpText } from './trackText';
 import { cardioTracksApi } from '@/api/cardioTracks';
 import { cardioTracksHandlers, installCardioTracksHandlers } from '@/mocks/handlers/cardioTracks';
@@ -38,21 +37,31 @@ beforeEach(() => {
   installCardioTracksHandlers(cardioTracksHandlers.default());
 });
 
-describe('TracksPage', () => {
+describe('CardioView', () => {
   it('shows each track with its prescription and sessions to the next step', async () => {
-    renderWithProviders(<TracksPage />);
+    renderWithProviders(<CardioView />);
 
     const walk = await screen.findByRole('article', { name: 'Walk builder' });
     expect(within(walk).getByTestId('prescription')).toHaveTextContent('25 min continuous');
     expect(within(walk).getByText('1 more session to step up')).toBeInTheDocument();
     const stairs = screen.getByRole('article', { name: 'Stair finisher' });
     expect(within(stairs).getByText('Zone 4–5')).toBeInTheDocument();
-    expect(within(stairs).getByRole('button', { name: 'Undo last change to Stair finisher' })).toBeDisabled();
+    fireEvent.click(within(stairs).getByRole('button', { name: 'More for Stair finisher' }));
+    expect(screen.queryByRole('button', { name: 'Undo last change' })).not.toBeInTheDocument();
+  });
+
+  it('shows the zone 4–5 warning, and the track history history behind its menu', async () => {
+    renderWithProviders(<CardioView />);
+
+    expect(await screen.findByText(/above your 30 min max/)).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: 'More for Stair finisher' }));
+    fireEvent.click(screen.getByRole('button', { name: /^History/ }));
+    expect(await screen.findByTestId('cardio-track-progress')).toBeInTheDocument();
   });
 
   it('accepts a suggestion', async () => {
     const decide = vi.spyOn(cardioTracksApi, 'decide');
-    renderWithProviders(<TracksPage />);
+    renderWithProviders(<CardioView />);
 
     const run = await screen.findByRole('article', { name: 'Walk → run' });
     expect(within(run).getByText('Not every session this week counted. Repeat the week?')).toBeInTheDocument();
@@ -65,11 +74,14 @@ describe('TracksPage', () => {
     const undo = vi.spyOn(cardioTracksApi, 'undo');
     const pause = vi.spyOn(cardioTracksApi, 'pause');
     const create = vi.spyOn(cardioTracksApi, 'create');
-    renderWithProviders(<TracksPage />);
+    renderWithProviders(<CardioView />);
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Undo last change to Walk builder' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Pause Walk builder' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Start Stair finisher' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'More for Walk builder' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Undo last change' }));
+    fireEvent.click(screen.getByRole('button', { name: 'More for Walk builder' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start a track' }));
+    fireEvent.click(await within(screen.getByTestId('start-track')).findByRole('button', { name: /^Stair finisher/ }));
 
     await waitFor(() => expect(undo).toHaveBeenCalledWith(WALK_TRACK_ID));
     expect(pause).toHaveBeenCalledWith(WALK_TRACK_ID);
@@ -78,9 +90,9 @@ describe('TracksPage', () => {
 
   it('logs a session with one effort tap', async () => {
     const logSession = vi.spyOn(cardioTracksApi, 'logSession');
-    renderWithProviders(<TracksPage />);
+    renderWithProviders(<CardioView />);
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Log session: Walk builder' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Log Walk builder' }));
     fireEvent.click(await screen.findByRole('button', { name: /^Easy/ }));
 
     await waitFor(() => expect(logSession).toHaveBeenCalled());
@@ -94,9 +106,10 @@ describe('TracksPage', () => {
 
   it('edits a stage in the info sheet, which shows the safety line', async () => {
     const update = vi.spyOn(cardioTracksApi, 'update');
-    renderWithProviders(<TracksPage />);
+    renderWithProviders(<CardioView />);
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Info about Walk builder' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'More for Walk builder' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Numbers/ }));
     expect(await screen.findByText(/stop for chest pain/)).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Up to', { selector: '#stage-0-max' }), { target: { value: '40' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
@@ -107,7 +120,7 @@ describe('TracksPage', () => {
 
   it('shows an error with a retry', async () => {
     installCardioTracksHandlers(cardioTracksHandlers.error());
-    renderWithProviders(<TracksPage />);
+    renderWithProviders(<CardioView />);
 
     expect(await screen.findByText("Couldn't load your tracks.")).toBeInTheDocument();
   });
@@ -190,11 +203,11 @@ describe('offline and drafts', () => {
     const manager = createSyncManager({ queue, isOnline: () => false });
     renderWithProviders(
       <OfflineContext.Provider value={manager}>
-        <TracksPage />
+        <CardioView />
       </OfflineContext.Provider>
     );
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Log session: Walk builder' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Log Walk builder' }));
     fireEvent.click(await screen.findByRole('button', { name: /^Easy/ }));
 
     const walk = await screen.findByRole('article', { name: 'Walk builder' });
@@ -210,14 +223,16 @@ describe('offline and drafts', () => {
 
   it('keeps an unsaved info-sheet edit and offers to restore it when the sheet opens again', async () => {
     const update = vi.spyOn(cardioTracksApi, 'update');
-    renderWithProviders(<TracksPage />);
+    renderWithProviders(<CardioView />);
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Info about Walk builder' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'More for Walk builder' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Numbers/ }));
     fireEvent.change(await screen.findByLabelText('Up to', { selector: '#stage-0-max' }), { target: { value: '41' } });
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
-    fireEvent.click(screen.getByRole('button', { name: 'Info about Walk builder' }));
+    fireEvent.click(screen.getByRole('button', { name: 'More for Walk builder' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Numbers/ }));
     expect(await screen.findByRole('heading', { name: 'Restore unsaved changes?' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Restore' }));
     expect(screen.getByLabelText('Up to', { selector: '#stage-0-max' })).toHaveValue('41');
@@ -226,22 +241,6 @@ describe('offline and drafts', () => {
     await waitFor(() => expect(update).toHaveBeenCalled());
     expect(update.mock.calls.map((c) => c[1].stages[0].doubleProgression?.volumeMax)).toEqual([41]);
     await waitFor(() => expect([...store.keys()].filter((k) => k.startsWith('a2s-draft:'))).toEqual([]));
-  });
-});
-
-describe('CardioThisWeek', () => {
-  it('shows the zone 4–5 warning and leaves the active tracks to the list below', async () => {
-    renderWithProviders(<CardioThisWeek />);
-
-    expect(await screen.findByText(/above your 30 min max/)).toBeInTheDocument();
-    expect(screen.queryByRole('article', { name: 'Stair finisher' })).not.toBeInTheDocument();
-  });
-
-  it('renders nothing without tracks', async () => {
-    installCardioTracksHandlers(cardioTracksHandlers.empty());
-    const { container } = renderWithProviders(<CardioThisWeek />);
-
-    await waitFor(() => expect(container).toBeEmptyDOMElement());
   });
 });
 

@@ -18,7 +18,7 @@ describe('tabs', () => {
     expect(activeFor('/plans/templates')).toEqual(['Train']);
     expect(activeFor('/routines')).toEqual(['Train']);
     expect(activeFor('/routines/abc/play')).toEqual(['Train']);
-    expect(activeFor('/cardio')).toEqual(['Progress']);
+    expect(activeFor('/progress/lift/abc')).toEqual(['Progress']);
     expect(activeFor('/history')).toEqual(['Progress']);
     expect(activeFor('/progress')).toEqual(['Progress']);
     expect(activeFor('/settings')).toEqual(['You']);
