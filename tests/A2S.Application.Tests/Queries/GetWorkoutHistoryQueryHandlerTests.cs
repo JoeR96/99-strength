@@ -160,6 +160,30 @@ public class GetWorkoutHistoryQueryHandlerTests
         result.Value.ExerciseHistories.Single(h => h.Name == "Bench").SettingsChanges.Should().BeEmpty();
     }
 
+    /// <summary>A plan can start with weights unset; the snapshot then holds null and must not lose the history.</summary>
+    [Fact]
+    public async Task History_LoadsWhenAnExerciseHadNoWeightYet()
+    {
+        SetupAuthenticatedUser(TestUserId);
+        var workout = new WorkoutBuilder().WithUserId(TestUserId).WithVariant(ProgramVariant.FourDay)
+            .WithExercise(e => e.WithName("Row").WithDay(DayNumber.Day1).WithOrder(1).AsRepsPerSet(startingWeight: null))
+            .Build();
+        workout.Start();
+        var row = workout.Exercises.Single();
+        workout.CompleteDay(DayNumber.Day1,
+        [
+            new ExercisePerformance(row.Id, [new PlannedSet(1, Weight.Create(50m, WeightUnit.Kilograms), 10)], [new CompletedSet(1, Weight.Create(50m, WeightUnit.Kilograms), 10)], FixedDate)
+        ]);
+        _workoutRepository.GetActiveWorkoutAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>()).Returns(workout);
+
+        var result = await _handler.Handle(new GetWorkoutHistoryQuery(), CancellationToken.None);
+
+        result.IsSuccess.Should().BeTrue(result.IsFailure ? result.Error : null);
+        var week = result.Value!.ExerciseHistories.Single().WeeklyHistory.Should().ContainSingle().Subject;
+        week.WeightAtWeek.Should().BeNull();
+        week.Sets.Should().ContainSingle().Which.Weight.Should().Be(50m);
+    }
+
     private void SetupAuthenticatedUser(UserId userId)
     {
         _currentUserService.UserId.Returns(userId.Value.ToString());

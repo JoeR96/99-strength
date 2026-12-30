@@ -264,16 +264,16 @@ public sealed class GetWorkoutHistoryQueryHandler : IRequestHandler<GetWorkoutHi
 
                     if (snapshot.ProgressionType == "Linear")
                     {
-                        if (root.TryGetProperty("TrainingMaxValue", out var tmVal))
+                        if (root.TryGetProperty("TrainingMaxValue", out var tmVal) && tmVal.ValueKind == JsonValueKind.Number)
                             tmAtWeek = tmVal.GetDecimal();
-                        if (root.TryGetProperty("TrainingMaxUnit", out var tmUnit))
+                        if (root.TryGetProperty("TrainingMaxUnit", out var tmUnit) && tmUnit.ValueKind == JsonValueKind.Number)
                             tmUnitAtWeek = tmUnit.GetInt32() == 1 ? "Kilograms" : "Pounds";
                     }
                     else if (snapshot.ProgressionType is "RepsPerSet" or "MinimalSets")
                     {
-                        if (root.TryGetProperty("CurrentWeight", out var wVal))
+                        if (root.TryGetProperty("CurrentWeight", out var wVal) && wVal.ValueKind == JsonValueKind.Number)
                             weightAtWeek = wVal.GetDecimal();
-                        if (root.TryGetProperty("CurrentSetCount", out var scVal))
+                        if (root.TryGetProperty("CurrentSetCount", out var scVal) && scVal.ValueKind == JsonValueKind.Number)
                             setCountAtWeek = scVal.GetInt32();
                     }
                 }
