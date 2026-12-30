@@ -174,9 +174,18 @@ public class PlanV3TemplateTests
     }
 
     [Fact]
-    public void Required_inputs_of_cut_to_85_are_enforced_through_the_generic_binder()
+    public void Cut_to_85_can_start_without_training_maxes()
     {
         var result = PlanTemplateInputBinder.Bind(new CutTo85Template(), new Dictionary<string, decimal?>(), null, null, new DateOnly(2026, 11, 22));
+
+        result.IsSuccess.Should().BeTrue();
+        new CutTo85Template().Build(result.Value).Exercises.Should().Contain(e => e.TrainingMaxPending);
+    }
+
+    [Fact]
+    public void Cut_to_85_still_rejects_an_impossible_training_max()
+    {
+        var result = PlanTemplateInputBinder.Bind(new CutTo85Template(), new Dictionary<string, decimal?> { ["benchTm"] = 5000m }, null, null, new DateOnly(2026, 11, 22));
 
         result.IsFailure.Should().BeTrue();
     }

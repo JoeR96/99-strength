@@ -8,7 +8,8 @@ using A2S.Domain.Enums;
 namespace A2S.Application.Commands.CreateWorkout;
 
 /// <summary>
-/// Command to create a new workout program.
+/// Command to create a new workout program. With <c>ReplaceActive</c> the running program is set aside
+/// (kept with its history, not active); without it a running program refuses the new one.
 /// </summary>
 [ChangesSyncArea(SyncArea.Workout)]
 public sealed record CreateWorkoutCommand(
@@ -16,7 +17,8 @@ public sealed record CreateWorkoutCommand(
     ProgramVariant Variant,
     int TotalWeeks = 21,
     IReadOnlyList<CreateExerciseRequest>? Exercises = null,
-    List<int>? BlockSequence = null
+    List<int>? BlockSequence = null,
+    bool ReplaceActive = false
 ) : ICommand<Result<Guid>>;
 
 /// <summary>
@@ -25,7 +27,8 @@ public sealed record CreateWorkoutCommand(
 public sealed record CreateExerciseRequest
 {
     public required string TemplateName { get; init; }
-    public required string ExternalTemplateId { get; init; }
+    /// <summary>Hevy's template id; empty lets the exercise library decide.</summary>
+    public string ExternalTemplateId { get; init; } = string.Empty;
     public required ExerciseCategory Category { get; init; }
     public required string ProgressionType { get; init; } // "Linear", "RepsPerSet", "MinimalSets" or "CardioStage"
     public required DayNumber AssignedDay { get; init; }

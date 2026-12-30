@@ -1,4 +1,5 @@
 import apiClient from './apiClient';
+import type { StartingNumberSuggestion, StartingNumbersSuggestions } from './workouts';
 import type { ScheduleWarning, SessionKind, StartSuggestedPlanResult, SuggestedPlanPreview } from './suggestedPlans';
 
 /**
@@ -71,6 +72,12 @@ export interface ApplyPlanTemplateRequest {
   confirmReplace: boolean;
 }
 
+/** Training maxes suggested from Hevy for a template's inputs (`GET /plans/templates/{key}/starting-numbers`). */
+export interface TemplateStartingNumbers {
+  hevyStatus: StartingNumbersSuggestions['hevyStatus'];
+  items: { inputKey: string; exerciseName: string; suggestion: StartingNumberSuggestion | null }[];
+}
+
 export type ApplyPlanTemplateResult = StartSuggestedPlanResult;
 export type { ScheduleWarning };
 
@@ -110,6 +117,11 @@ export const planTemplatesApi = {
 
   get: async (key: string, startDate?: string): Promise<PlanTemplatePreview> => {
     const response = await apiClient.get<PlanTemplatePreview>(`/plans/templates/${encodeURIComponent(key)}`, query(startDate));
+    return response.data;
+  },
+
+  startingNumbers: async (key: string): Promise<TemplateStartingNumbers> => {
+    const response = await apiClient.get<TemplateStartingNumbers>(`/plans/templates/${encodeURIComponent(key)}/starting-numbers`);
     return response.data;
   },
 

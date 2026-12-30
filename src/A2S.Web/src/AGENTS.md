@@ -83,12 +83,12 @@ Recharts renders SVG and cannot consume Tailwind classes, so colours must be con
 
 ## Known debt (don't replicate; fix opportunistically)
 
-The Arcade Minimal audit (`docs/archive/superpowers/audits/2026-07-18-frontend-audit-findings.md`, closed 2026-07-19) resolved every P1 and all but one P2 (`SetupWizard.tsx` over-500-line split, deferred — see below). Genuinely outstanding items a future styling change should know about:
+The Arcade Minimal audit (`docs/archive/superpowers/audits/2026-07-18-frontend-audit-findings.md`, closed 2026-07-19) resolved every P1 and P2. Genuinely outstanding items a future styling change should know about:
 
 - **`LoginPage.tsx` dead decorative classes** — `bg-gradient-navy`, `text-gradient-gold`, and a scanline `linear-gradient` grid persist (page is still routed). Off-contract retro leftovers; remove if you touch this file.
 - **Older pages predate the surface ladder** — the plan week view (`features/workout/WeekOverview*`, day cards), the setup wizard, the exercise library and the modals under `features/workout/` still use outlined rows and label/value tables. They inherit the new tokens and primitives; restyle their rows when you touch them.
 - **`lib/blockColors.ts` holds literal hex** for training-block identity — **sanctioned** by the token contract; leave it.
-- **Over-500-line files not split**: `features/workout/SetupWizard.tsx` (535 after the redesign swapped its icon rail for a progress bar; the step-render blocks are the natural seam for a split), `features/workout/SimulationPage.tsx` (694, internal dev tool) and the static data table `data/workoutTemplates.ts` (1093, out of scope for the component line limit).
+- **Over-500-line files not split**: `features/workout/SimulationPage.tsx` (694, internal dev tool) and the static data table `data/workoutTemplates.ts` (1093, out of scope for the component line limit).
 - **`deriveExerciseEditStates`** (extracted from `EditExercisesModal`) has no dedicated unit tests yet.
 - **Lint baseline: 60 pre-existing errors** (`tests/e2e/*` unused vars, `rules-of-hooks`, `Navbar.tsx` setState-in-effect) — toolchain cleanup scheduled separately; don't add to it.
 - **`modal-weight-confirm`** was never reachable (needs a completed session) — not visually signed off.

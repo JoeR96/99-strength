@@ -8,12 +8,12 @@ using A2S.Domain.Services;
 
 namespace A2S.Application.SuggestedPlans;
 
-/// <summary>The only things a person types to start a suggested plan: four training maxes and a start weight.</summary>
+/// <summary>The only things a person types to start a suggested plan: four training maxes (null = set before that lift's first session) and a start weight.</summary>
 public sealed record SuggestedPlanInputs(
-    decimal BenchTm,
-    decimal SquatTm,
-    decimal OhpTm,
-    decimal DeadliftTm,
+    decimal? BenchTm,
+    decimal? SquatTm,
+    decimal? OhpTm,
+    decimal? DeadliftTm,
     decimal StartWeightKg,
     DateOnly Today);
 

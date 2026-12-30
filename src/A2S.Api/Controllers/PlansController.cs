@@ -10,6 +10,7 @@ using A2S.Application.DTOs;
 using A2S.Application.Hevy;
 using A2S.Application.Queries.Plans;
 using A2S.Application.Queries.SuggestedPlans;
+using A2S.Application.Queries.Suggestions;
 using A2S.Domain.Aggregates.Plan;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -106,6 +107,16 @@ public class PlansController : ControllerBase
     {
         var result = await _mediator.Send(new GetPlanTemplatesQuery(startDate, key), cancellationToken);
         return result.IsFailure ? result.ToProblemResult() : Ok(result.Value[0]);
+    }
+
+    /// <summary>Suggested training maxes for a template's inputs from the person's Hevy history, before the plan is started.</summary>
+    [HttpGet("templates/{key}/starting-numbers")]
+    [ProducesResponseType(typeof(TemplateStartingNumbersDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetTemplateStartingNumbers([FromRoute] string key, CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(new GetTemplateStartingNumbersQuery(key), cancellationToken);
+        return result.IsFailure ? result.ToProblemResult() : Ok(result.Value);
     }
 
     /// <summary>

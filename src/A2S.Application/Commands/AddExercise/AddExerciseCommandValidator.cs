@@ -13,7 +13,6 @@ public sealed class AddExerciseCommandValidator : AbstractValidator<AddExerciseC
         When(x => x.Exercise is not null, () =>
         {
             RuleFor(x => x.Exercise.TemplateName).NotEmpty();
-            RuleFor(x => x.Exercise.ExternalTemplateId).NotEmpty();
             RuleFor(x => x.Exercise.AssignedDay).IsInEnum();
             RuleFor(x => x.Exercise.OrderInDay).GreaterThanOrEqualTo(1);
             RuleFor(x => x.Exercise.ProgressionType).Must(t => ProgressionTypes.Contains(t))

@@ -43,7 +43,7 @@ public sealed class CreateWorkoutCommandHandler : IRequestHandler<CreateWorkoutC
             }
 
             var existingWorkout = await _workoutRepository.GetActiveWorkoutAsync(userId.Value, cancellationToken);
-            if (existingWorkout != null)
+            if (existingWorkout != null && !request.ReplaceActive)
             {
                 return Result.Failure<Guid>("An active workout already exists. Complete or pause it before creating a new one.");
             }
@@ -64,6 +64,12 @@ public sealed class CreateWorkoutCommandHandler : IRequestHandler<CreateWorkoutC
             }
 
             workout.Start();
+
+            if (existingWorkout != null)
+            {
+                existingWorkout.Deactivate();
+                _workoutRepository.Update(existingWorkout);
+            }
 
             await _workoutRepository.AddAsync(workout, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);

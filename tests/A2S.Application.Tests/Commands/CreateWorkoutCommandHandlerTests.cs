@@ -60,6 +60,22 @@ public class CreateWorkoutCommandHandlerTests
     }
 
     [Fact]
+    public async Task Handle_WhenAskedToReplaceTheActiveWorkout_PausesItAndStartsTheNewOne()
+    {
+        SetupAuthenticatedUser(TestUserId);
+        SetupDefaultExerciseLibrary();
+        var existingWorkout = CreateWorkout(TestUserId);
+        existingWorkout.SetAsActive();
+        _workoutRepository.GetActiveWorkoutAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>())
+            .Returns(existingWorkout);
+
+        var result = await _handler.Handle(new CreateWorkoutCommand("Mine", ProgramVariant.FourDay, ReplaceActive: true), CancellationToken.None);
+
+        result.IsSuccess.Should().BeTrue();
+        existingWorkout.Status.Should().Be(WorkoutStatus.Paused);
+    }
+
+    [Fact]
     public async Task Handle_WhenValidWithDefaultExercises_CreatesAndReturnsId()
     {
         SetupAuthenticatedUser(TestUserId);

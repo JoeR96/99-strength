@@ -39,7 +39,20 @@ public sealed record StartingNumberSuggestionDto(
     DateOnly WindowEnd,
     bool Stale,
     int StalePenaltyPercent,
-    string Reason);
+    string Reason)
+{
+    public static StartingNumberSuggestionDto From(StartingNumberSuggestion s) => new(
+        s.ValueKg,
+        s.Evidence.EstimatedOneRepMaxKg,
+        s.Evidence.Set.Date,
+        s.Evidence.Set.WeightKg,
+        s.Evidence.Set.Reps,
+        s.Evidence.WindowStart,
+        s.Evidence.WindowEnd,
+        s.Stale,
+        s.StalePenaltyPercent,
+        s.Reason);
+}
 
 public sealed class GetStartingNumbersSuggestionsQueryHandler
     : IRequestHandler<GetStartingNumbersSuggestionsQuery, Result<StartingNumbersSuggestionsDto>>
@@ -95,7 +108,7 @@ public sealed class GetStartingNumbersSuggestionsQueryHandler
 
         var items = pending.Select(exercise =>
         {
-            var (matchedBy, sets) = SetsFor(exercise, history.Workouts, templateLinks);
+            var (matchedBy, sets) = HevySets.For(exercise.Name, exercise.ExternalTemplateId, history.Workouts, templateLinks, _clock);
             var suggestion = exercise.Progression is RepsPerSetStrategy rps
                 ? TrainingMaxSuggester.ForStartingWeight(sets, today, rps.Equipment, rps.RepRange)
                 : TrainingMaxSuggester.ForTrainingMax(sets, today);
@@ -104,71 +117,9 @@ public sealed class GetStartingNumbersSuggestionsQueryHandler
                 exercise.Name,
                 exercise.Progression is RepsPerSetStrategy ? nameof(StartingNumberKind.StartingWeight) : nameof(StartingNumberKind.TrainingMax),
                 sets.Count == 0 ? null : matchedBy,
-                suggestion is null ? null : ToDto(suggestion));
+                suggestion is null ? null : StartingNumberSuggestionDto.From(suggestion));
         }).ToList();
 
-        var status = history.Status switch
-        {
-            HevyHistoryStatus.NoKey => "noKey",
-            HevyHistoryStatus.Unavailable => "unavailable",
-            _ => "ok"
-        };
-        return Result.Success(new StartingNumbersSuggestionsDto(status, history.Message, items));
+        return Result.Success(new StartingNumbersSuggestionsDto(HevySets.StatusText(history.Status), history.Message, items));
     }
-
-    /// <summary>The exercise's Hevy sets: by template id first, then exact title, then the catalogue name.</summary>
-    private (string? MatchedBy, List<DatedSet> Sets) SetsFor(
-        Exercise exercise, IReadOnlyList<HevyWorkout> workouts, IReadOnlyDictionary<string, string> templateLinks)
-    {
-        var templateId = WorkoutMatcher.HevyTemplateIdFor(exercise, templateLinks);
-        if (!string.IsNullOrWhiteSpace(templateId))
-        {
-            var byId = Collect(workouts, e => string.Equals(e.ExerciseTemplateId, templateId, StringComparison.Ordinal));
-            if (byId.Count > 0)
-            {
-                return ("templateId", byId);
-            }
-        }
-
-        var byTitle = Collect(workouts, e => string.Equals(e.Title?.Trim(), exercise.Name.Trim(), StringComparison.OrdinalIgnoreCase));
-        if (byTitle.Count > 0)
-        {
-            return ("title", byTitle);
-        }
-
-        if (HevyTemplateCatalogue.IsCustom(exercise.ExternalTemplateId))
-        {
-            var catalogueName = exercise.ExternalTemplateId[(exercise.ExternalTemplateId.IndexOf(':') + 1)..].Trim();
-            var byCatalogue = Collect(workouts, e => string.Equals(e.Title?.Trim(), catalogueName, StringComparison.OrdinalIgnoreCase));
-            if (byCatalogue.Count > 0)
-            {
-                return ("catalogueName", byCatalogue);
-            }
-        }
-
-        return (null, []);
-    }
-
-    private List<DatedSet> Collect(IReadOnlyList<HevyWorkout> workouts, Func<HevyWorkoutExercise, bool> matches) =>
-        workouts
-            .SelectMany(w => w.Exercises.Where(matches).SelectMany(e => e.Sets.Select(s => (w.StartTime, Set: s))))
-            .Where(x => x.Set.WeightKg is > 0 && x.Set.Reps is > 0)
-            .Select(x => new DatedSet(
-                _clock.ToLocalDate(x.StartTime),
-                x.Set.WeightKg!.Value,
-                x.Set.Reps!.Value,
-                IsWarmup: !HevySetTypes.IsWorking(x.Set.Type)))
-            .ToList();
-
-    private static StartingNumberSuggestionDto ToDto(StartingNumberSuggestion s) => new(
-        s.ValueKg,
-        s.Evidence.EstimatedOneRepMaxKg,
-        s.Evidence.Set.Date,
-        s.Evidence.Set.WeightKg,
-        s.Evidence.Set.Reps,
-        s.Evidence.WindowStart,
-        s.Evidence.WindowEnd,
-        s.Stale,
-        s.StalePenaltyPercent,
-        s.Reason);
 }

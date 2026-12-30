@@ -25,7 +25,7 @@ export interface EditForm {
 
 const unitOf = (unit: string | WeightUnit): 'kg' | 'lbs' => (unit === WeightUnit.Pounds || /pound|lb/i.test(String(unit)) ? 'lbs' : 'kg');
 const roundTo = (n: number) => Math.round(n / 2.5) * 2.5;
-const num = (text: string) => (text.trim() === '' ? NaN : Number(text.trim().replace(',', '.')));
+export const num = (text: string) => (text.trim() === '' ? NaN : Number(text.trim().replace(',', '.')));
 
 /** Fields of the other progression are filled with a sensible start, for when the person switches. */
 export function formValues(exercise: ExerciseDto): EditForm {
@@ -57,7 +57,9 @@ export function formValues(exercise: ExerciseDto): EditForm {
 
 const whole = (text: string, max: number) => Number.isInteger(num(text)) && num(text) >= 1 && num(text) <= max;
 
-export function validate(form: EditForm): string | null {
+/** `pendingMax`: a new plan may leave the training max empty until the lift's first session. */
+export function validate(form: EditForm, pendingMax = false): string | null {
+  if (form.type === 'Linear' && pendingMax && form.trainingMax.trim() === '') return null;
   if (form.type === 'Linear') return num(form.trainingMax) > 0 ? null : 'Enter a training max above 0.';
   if (form.weight.trim() !== '' && !(num(form.weight) >= 0)) return 'Enter the weight as a number.';
   if (form.type === 'MinimalSets') return form.weight.trim() === '' ? 'Enter the weight as a number.' : null;

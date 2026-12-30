@@ -5,7 +5,7 @@ import { ErrorBoundary } from './components/shared/ErrorBoundary';
 import { ProtectedRoute } from './components/shared/ProtectedRoute';
 import { LoginPage } from './features/auth/LoginPage';
 import { SignUpPage } from './features/auth/SignUpPage';
-import { SetupWizard } from './features/workout/SetupWizard';
+import { BuildPlanPage } from './features/plans/BuildPlanPage';
 import { SessionPage } from './features/train/SessionPage';
 import { ExercisePage } from './features/train/ExercisePage';
 import { SettingsPage } from './features/settings/SettingsPage';
@@ -21,7 +21,9 @@ import { RoutinePreviewPage } from './features/routines/RoutinePreviewPage';
 import { RoutineEditorPage } from './features/routines/RoutineEditorPage';
 import { RoutinePlayerPage } from './features/routines/RoutinePlayerPage';
 import { GymModePage } from './features/gym/GymModePage';
-import { PlanTemplatesPage } from './features/plans/PlanTemplatesPage';
+import { ChoosePlanPage } from './features/plans/ChoosePlanPage';
+import { PlanDetailsPage } from './features/plans/PlanDetailsPage';
+import { StartPlanPage } from './features/plans/StartPlanPage';
 import { ProgressionGuidePage } from './features/guide/ProgressionGuidePage';
 import { useSyncEvents } from './sync/useSyncEvents';
 
@@ -81,10 +83,11 @@ function AppContent() {
           }
         />
         <Route path="/workout/session/:day" element={<Navigate to="/today" replace />} />
-        <Route path="/setup" element={<ProtectedRoute><SetupWizard /></ProtectedRoute>} />
+        <Route path="/setup" element={<ProtectedRoute><BuildPlanPage /></ProtectedRoute>} />
         <Route path="/programs" element={<Navigate to="/train?switch=1" replace />} />
-        <Route path="/plans/templates" element={<ProtectedRoute><PlanTemplatesPage /></ProtectedRoute>} />
-        <Route path="/plans/templates/:key" element={<ProtectedRoute><PlanTemplatesPage /></ProtectedRoute>} />
+        <Route path="/plans/templates" element={<ProtectedRoute><ChoosePlanPage /></ProtectedRoute>} />
+        <Route path="/plans/templates/:key" element={<ProtectedRoute><PlanDetailsPage /></ProtectedRoute>} />
+        <Route path="/plans/templates/:key/start" element={<ProtectedRoute><StartPlanPage /></ProtectedRoute>} />
         <Route path="/exercises" element={<Navigate to="/settings" replace />} />
         <Route path="/hevy" element={<Navigate to="/settings" replace />} />
         <Route path="/hevy/data" element={<Navigate to="/progress" replace />} />
