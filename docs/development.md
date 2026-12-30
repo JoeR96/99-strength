@@ -123,8 +123,7 @@ per day. `WeekPlanDto` now also carries `cardio` (`PlannedCardioDto`: the slot's
 item after the exercises, with prescription, progression type and "N more sessions to step up"; a track's
 prescription is its current state, so it is given for the current week and later only), `sessionLabel`,
 `warmUpRoutineId`, `pairedRoutineId` (a mobility slot on the same weekday as the lift slot) and
-`isCurrent`. Previews route by cycle position: `/gym/:day?preview=1&week=N` (Start only when it is the
-current session). `?date=` still works for back-compat. Story/test data: `src/mocks/fixtures/cycle.ts`,
+`isCurrent`. Today previews the next session in a sheet (`SessionPreviewSheet`). Story/test data: `src/mocks/fixtures/cycle.ts`,
 `workoutsHandlers.cycle({ week, day, deload, pendingTm })`.
 
 The finisher's progression after Finish is `FinishGymSessionResult.finisherOutcome` (`FinisherOutcomeDto`:
@@ -154,8 +153,7 @@ suggestions })`; stories `Features/Gym/SetTrainingMaxDialog` and `CurrentWorkout
 lift still to do carries a `lifts[]` block built by dispatching `GetWeekPlan` for the linked workout's
 **current** week: A2S2 weeks advance on completion, not by date, so a preview of next Thursday shows this
 week's numbers. Each lift also carries `cardio` (the same `PlannedCardioDto`, additive; `finisher` stays for
-Terran CC). The main page no longer reads it (it follows the cycle). `/gym/:day?preview=1&date=` renders `GymPreview` and never mounts the session runner, so no
-localStorage draft, wake lock, rest timer or offline op is created.
+Terran CC). The main page no longer reads it (it follows the cycle).
 
 ## Cardio tracks
 

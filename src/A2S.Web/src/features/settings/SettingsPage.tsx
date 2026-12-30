@@ -77,7 +77,7 @@ export function SettingsPage() {
         <ListGroup>
           <ListRow icon={<CheckCircle2 />} label="Habits" description="Add, edit or reorder the habits you tick on Today" to="/habits" />
           <ListRow icon={<BookOpen />} label="How progression works" description="Weights, cardio and mobility" to="/progression" />
-          <ListRow icon={<Inbox />} label="Hevy sync log" description="Workouts waiting to be matched" to="/hevy/inbox" />
+          <ListRow icon={<Inbox />} label="Match Hevy workouts" description="Workouts waiting to be matched" to="/today?match=1" />
           {/* The API drops the simulate routes in Production ([NonProductionOnly]), so the link would open a page that can only fail there. */}
           {import.meta.env.DEV && <ListRow icon={<FlaskConical />} label="Simulator" description="Developer: project progression" to="/simulate" />}
         </ListGroup>

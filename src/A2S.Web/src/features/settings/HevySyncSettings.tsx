@@ -152,7 +152,7 @@ function HevySyncControls() {
                 </p>
               )}
               {pull.data.summary.unmatched > 0 && (
-                <Link to="/hevy/inbox" className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline">
+                <Link to="/today?match=1" className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline">
                   Open the inbox
                 </Link>
               )}

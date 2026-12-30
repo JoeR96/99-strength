@@ -19,7 +19,6 @@ import type { FinishGymSessionResult } from '@/types/gym';
 import { mobilityA, planV3GymSession, planV3UpperA, planV3WithCardio, stairFinisher, stairStage1Block, upperAPlan, walkExercise, walkPendingBlock } from './gymFixtures';
 import { finisherSessionsApi } from '@/api/finisherSessions';
 import type { WeekPlanDto } from '@/api/workouts';
-import { stairCardioItem } from '@/mocks/fixtures/cycle';
 import { installReadinessHandlers, readinessHandlers } from '@/mocks/handlers/readiness';
 import { rejectWith } from '@/mocks/handlers/install';
 
@@ -350,37 +349,6 @@ describe('GymModePage', () => {
     expect(localStorage.removeItem).toHaveBeenCalledWith('a2s-gym-session:w-1:3:1');
   });
 
-  it('preview is read-only: every set and the AMRAP target shown, nothing tickable, no draft saved, no Start on another day', async () => {
-    localStorage.clear();
-    const finish = vi.spyOn(gymSessionsApi, 'finish');
-    renderPage(<GymModePage />, '/gym/1?preview=1&date=2030-01-08');
-
-    expect(await screen.findByTestId('preview-banner')).toHaveTextContent('Preview: weights can change if you finish sessions before then');
-    expect(screen.getByText('Open Books')).toBeInTheDocument();
-    expect(within(screen.getByTestId('preview-lift-0')).getAllByRole('listitem')).toHaveLength(5);
-    expect(screen.getByTestId('preview-lift-0')).toHaveTextContent('75 kg × 5+');
-    expect(screen.getByTestId('preview-lift-0')).toHaveTextContent('AMRAP target: 5+ reps');
-    expect(screen.queryByTestId('set-0-0')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('gym-finish-early')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('preview-start')).not.toBeInTheDocument();
-    expect(localStorage.length).toBe(0);
-    expect(await queue.all()).toHaveLength(0);
-    expect(finish).not.toHaveBeenCalled();
-  });
-
-  it('previews a cycle position by week: the planned sets for that week and the cardio item, Start only for the current session', async () => {
-    const getWeekPlan = vi.spyOn(workoutsApi, 'getWeekPlan').mockResolvedValue({ ...upperAPlan, weekNumber: 4, cardio: stairCardioItem, isCurrent: false });
-    renderPage(<GymModePage />, '/gym/1?preview=1&week=4');
-
-    expect(await screen.findByTestId('preview-banner')).toBeInTheDocument();
-    expect(getWeekPlan).toHaveBeenCalledWith('w-1', 4, 1);
-    expect(screen.getByText(/Week 4 · Session 1 of 4/)).toBeInTheDocument();
-    expect(screen.getByTestId('planned-cardio')).toHaveTextContent('5 min continuous @ level 6');
-    expect(screen.getByTestId('planned-cardio')).toHaveTextContent('Cardio track: double progression · 2 more sessions to step up');
-    expect(screen.queryByTestId('preview-start')).not.toBeInTheDocument();
-    expect(localStorage.length).toBe(0);
-  });
-
   it('shows the finisher outcome on the summary after Finish', async () => {
     vi.spyOn(gymSessionsApi, 'finish').mockResolvedValue({
       ...finished,
@@ -433,12 +401,5 @@ describe('GymModePage', () => {
     expect(finish.mock.calls[0][0].performances).toEqual([
       expect.objectContaining({ exerciseId: 'ex-bench', wasTemporarySubstitution: true, substituteName: 'Bench Press (Dumbbell)', completedSets: [expect.objectContaining({ weight: 30, wasAmrap: false })] }),
     ]);
-  });
-
-  it('preview of today offers Start into gym mode', async () => {
-    renderPage(<GymModePage />, `/gym/1?preview=1`);
-
-    expect(await screen.findByTestId('preview-start')).toHaveAttribute('href', '/gym/1');
-    expect(localStorage.length).toBe(0);
   });
 });

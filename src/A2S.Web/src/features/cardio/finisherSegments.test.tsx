@@ -32,14 +32,10 @@ describe('FinisherParts', () => {
 });
 
 describe('PlannedCardioItem', () => {
-  it('shows the three parts on the plan card and the line plus total in the compact row', () => {
-    const { unmount } = render(<PlannedCardioItem cardio={stairCardioItem} />);
-    expect(screen.getByTestId('finisher-parts')).toHaveTextContent('11 min total');
-    unmount();
-
+  it('is one line with the prescription', () => {
     render(
       <ul>
-        <PlannedCardioItem cardio={stairCardioItem} compact />
+        <PlannedCardioItem cardio={stairCardioItem} />
       </ul>
     );
     expect(screen.getByTestId('planned-cardio')).toHaveTextContent('3 min easy (L3) → 5 min continuous @ level 6 → 3 min easy (L3) · 11 min');

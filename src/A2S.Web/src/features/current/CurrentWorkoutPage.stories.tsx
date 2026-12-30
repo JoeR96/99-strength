@@ -7,6 +7,7 @@ import { installBodyWeightHandlers, bodyWeightHandlers } from '@/mocks/handlers/
 import { installWorkoutsHandlers, workoutsHandlers } from '@/mocks/handlers/workouts';
 import { installMobilityRoutinesHandlers, mobilityRoutinesHandlers } from '@/mocks/handlers/mobilityRoutines';
 import { installSuggestedPlansHandlers, suggestedPlansHandlers } from '@/mocks/handlers/suggestedPlans';
+import { cardioTracksHandlers, installCardioTracksHandlers } from '@/mocks/handlers/cardioTracks';
 import { hevySyncHandlers, installHevySyncHandlers } from '@/mocks/handlers/hevySync';
 import { OfflineStoryHarness } from '@/mocks/offlineStoryHarness';
 import type { CycleOptions } from '@/mocks/fixtures/cycle';
@@ -30,11 +31,12 @@ function mocks(cycle: CycleOptions & { suggestions?: StartingNumbersSuggestions 
     installBodyWeightHandlers(bodyWeightHandlers.empty());
     installMobilityRoutinesHandlers(mobilityRoutinesHandlers.default());
     installWorkoutsHandlers(workoutsHandlers.cycle(cycle));
+    installCardioTracksHandlers(cardioTracksHandlers.default());
     extra?.();
   });
 }
 
-/** Week 1, session 1 of 4: Upper A with the stair finisher as the last item, Mobility B after it, the cycle below. */
+/** Week 1, session 1 of 4: Upper A with the stair finisher as the last item, the walk and Mobility B under "Also today", the next session last. */
 export const FirstSession: Story = { decorators: [mocks({})] };
 
 /** A fresh program: bench has no training max yet, so it shows Set TM instead of kilos. */
@@ -90,7 +92,7 @@ export const OfflinePending: Story = { args: { pendingSyncCount: 3 }, decorators
 
 /**
  * The offline journey (tests/storybook/offline.spec.ts): water starts at 0. "Go offline", tap + twice:
- * 2 / 6 and 2 pending while the mock server holds 0. "Go online": the taps replay and the server shows 2.
+ * 2 of 6 and 2 pending while the mock server holds 0. "Go online": the taps replay and the server shows 2.
  */
 export const Offline: Story = {
   decorators: [
@@ -106,4 +108,9 @@ export const Offline: Story = {
       </OfflineStoryHarness>
     ),
   ],
+};
+
+/** Two workouts from Hevy that fitted no planned session: one row, which opens the matching sheet. */
+export const HevyToMatch: Story = {
+  decorators: [mocks({}, () => installHevySyncHandlers(hevySyncHandlers.twoItems())), withHevyStatus(true)],
 };

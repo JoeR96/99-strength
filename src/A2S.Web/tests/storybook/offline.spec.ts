@@ -22,7 +22,7 @@ test.describe('offline journey (Current workout/Offline story)', () => {
     const plus = water.getByRole('button', { name: /add one water/i });
     const serverWater = page.getByTestId('mock-server-water');
 
-    await expect(value).toHaveText('0 / 6');
+    await expect(value).toHaveText(/0 of 6/);
     await expect(serverWater).toHaveText('0');
     await expect(page.getByTestId('pending-sync')).toHaveCount(0);
 
@@ -30,7 +30,7 @@ test.describe('offline journey (Current workout/Offline story)', () => {
     await plus.click();
     await plus.click();
 
-    await expect(value).toHaveText('2 / 6');
+    await expect(value).toHaveText(/2 of 6/);
     await expect(page.getByTestId('pending-sync')).toHaveText(/2 pending/);
     await expect(page.getByTestId('pending-sync')).toHaveAttribute('aria-label', '2 changes waiting to sync');
     // Nothing reached the server while offline.
@@ -41,7 +41,7 @@ test.describe('offline journey (Current workout/Offline story)', () => {
 
     await expect(page.getByTestId('pending-sync')).toHaveCount(0);
     await expect(serverWater).toHaveText('2');
-    await expect(value).toHaveText('2 / 6');
+    await expect(value).toHaveText(/2 of 6/);
   });
 
   test('a queued tap is stored in IndexedDB, not page memory, so a reload or service-worker update keeps it', async ({ page }) => {

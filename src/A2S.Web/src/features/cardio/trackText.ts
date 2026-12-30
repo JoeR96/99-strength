@@ -1,6 +1,6 @@
 /** Plain-English helpers shared by the Tracks page, Today and Progress. */
 
-import { CardioTrackStatus, TrackStageKind, type CardioTrackDto, type TrackStageDto, intensityLabel, IntensityUnit, VolumeUnit } from '@/types/cardioTracks';
+import { CardioTrackStatus, TrackOutcome, TrackStageKind, type CardioTrackDto, type TrackEvaluationDto, type TrackStageDto, intensityLabel, IntensityUnit, VolumeUnit } from '@/types/cardioTracks';
 
 /** "1 more session to step up", "Waiting for you", or "Paused". */
 export function stepUpText(track: CardioTrackDto): string {
@@ -26,4 +26,18 @@ export function describeStage(stage: TrackStageDto): string {
       ? ''
       : ` · then ${intensityLabel[d.intensityUnit].toLowerCase()} +${d.intensityStep}${d.intensityMax !== null ? ` up to ${d.intensityMax}` : ''}`;
   return `${volume}${intensity} · ${d.sessionsToAdvance} good sessions per step`;
+}
+
+/** "12,5" → 12.5; blank or not a number → null. */
+export function optionalNumber(raw: string): number | null {
+  const n = Number(raw.trim().replace(',', '.'));
+  return raw.trim() === '' || !Number.isFinite(n) ? null : n;
+}
+
+/** The banner after a log: what it did for the track. */
+export function loggedText({ outcome, track }: TrackEvaluationDto): string {
+  if (outcome === TrackOutcome.SteppedUp) return `${track.name} logged. Next time: ${track.prescription.title}.`;
+  if (track.suggestionText) return `${track.name} logged. ${track.suggestionText}`;
+  if (track.sessionsToStepUp > 0) return `${track.name} logged. ${track.sessionsToStepUp} more to step up.`;
+  return `${track.name} logged.`;
 }

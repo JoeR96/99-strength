@@ -9,7 +9,7 @@ import { GateProgress } from './GateProgress';
 
 export interface TrackCardProps {
   track: CardioTrackDto;
-  onLog: (track: CardioTrackDto) => void;
+  onLog?: (track: CardioTrackDto) => void;
   onDecide?: (track: CardioTrackDto, accept: boolean) => void;
   onUndo?: (track: CardioTrackDto) => void;
   onPause?: (track: CardioTrackDto, paused: boolean) => void;
@@ -75,7 +75,7 @@ export function TrackCard({ track, onLog, onDecide, onUndo, onPause, onInfo, onS
       )}
 
       {!gated && (
-      <Button className="w-full" onClick={() => onLog(track)} disabled={busy} aria-label={`Log session: ${track.name}`}>
+      <Button className="w-full" onClick={() => onLog?.(track)} disabled={busy} aria-label={`Log session: ${track.name}`}>
         Log session
       </Button>
       )}

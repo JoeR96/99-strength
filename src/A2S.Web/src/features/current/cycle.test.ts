@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { estimateMinutes, needsTrainingMax, previewHref, setSummary, splitCycle } from './cycle';
+import { estimateMinutes, needsTrainingMax, setSummary, splitCycle } from './cycle';
 import { cycleFixture, sessionPlan } from '@/mocks/fixtures/cycle';
 import { stairExercise, stairStage2PendingBlock, walkExercise, walkPendingBlock } from '@/features/gym/gymFixtures';
 
@@ -38,8 +38,7 @@ describe('cycle helpers', () => {
     expect(split.nextWeek.map((s) => `${s.week}-${s.day}`)).toEqual(['3-1', '3-2', '3-3', '3-4']);
   });
 
-  it('previews a cycle position by week and day', () => {
-    expect(previewHref({ week: 4, day: 2 })).toBe('/gym/2?preview=1&week=4');
+  it('knows which session still needs a training max', () => {
     expect(needsTrainingMax(sessionPlan(1, 1, { pendingTm: true }))).toBe(true);
     expect(needsTrainingMax(sessionPlan(1, 2, { pendingTm: true }))).toBe(false);
   });

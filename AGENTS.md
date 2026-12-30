@@ -371,7 +371,7 @@ pre-filled (tap to confirm, pencil to edit, the AMRAP set asks for reps), the at
   appears as a cardio card (block text, "set level / speed first" when settings are blank, Easy / Solid / Brutal, stopped
   early, pain), sent as `cardio` on the exercise performance; only items with an effort chosen are sent, so an untouched
   one keeps its progression. They replace the stair/fixed finisher on Plan v3 (earlier plans keep finishers and the live
-  finisher wizard). The read-only preview (`GymPreview`), the cycle list and the Workout page's full plan list them with
+  finisher wizard). Today and Train list them with
   their block text; history rows and the progression modal show `cardioSummary` / the session list, and the modal lists the
   exercise's settings edits (`ExerciseHistoryDto.SettingsChanges`, from `CardioSettingsChanged` audit entries: date, old → new text). Frontend: `features/gym/gymCardio.ts` (`cardioBlockLine`),
   `GymCardioCard`, `CardioSettingsDialog`.

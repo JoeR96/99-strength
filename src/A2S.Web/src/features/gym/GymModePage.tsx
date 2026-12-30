@@ -4,9 +4,6 @@
  * one request that completes the day in the app and posts the workout to Hevy from the server, and
  * goes through the offline queue (keyed by the client session id) when there is no signal. Keeps the
  * screen awake and runs the rest timer after each confirmed set.
- *
- * `?preview=1&date=yyyy-MM-dd` renders `GymPreview` instead: read-only, and it never mounts the runner,
- * so no draft is saved, no wake lock is held and no rest timer or offline op exists.
  */
 
 import { useCardioTracks } from '@/hooks/useCardioTracks';
@@ -34,8 +31,6 @@ import type { WorkoutDto } from '@/features/workout/workoutSessionTypes';
 import { CompletionSummary, type CompletionStats } from '@/features/workout/CompletionSummary';
 import { beep, primeAudio, useWakeLock } from '@/features/routines/playerEffects';
 import { GymChecklist } from './GymChecklist';
-import { GymPreview } from './GymPreview';
-import { dayHeading, parseDateParam } from '@/features/today/upNext';
 import { GymHevyStatus } from './GymSections';
 import { FinishedElsewhereNotice } from './FinishedElsewhereNotice';
 import {
@@ -78,17 +73,11 @@ const MOBILITY_A = 'mobility a';
 export function GymModePage() {
   const { day: dayParam } = useParams<{ day: string }>();
   const day = Number(dayParam ?? '1');
-  const localToday = useLocalToday();
-  const [searchParams] = useSearchParams();
-  const preview = searchParams.get('preview') === '1';
-  const date = (preview && parseDateParam(searchParams.get('date'))) || localToday;
-  // `?preview=1&week=N`: a cycle position (Current workout page); `?date=` stays for back-compat.
-  const weekParam = Number(searchParams.get('week'));
-  const previewWeek = preview && Number.isInteger(weekParam) && weekParam >= 1 ? weekParam : null;
+  const date = useLocalToday();
 
   const workoutQuery = useCurrentWorkout();
   const workout = workoutQuery.data ?? null;
-  const weekPlan = useWeekPlan(workout?.id, previewWeek ?? workout?.currentWeek, day, Boolean(workout));
+  const weekPlan = useWeekPlan(workout?.id, workout?.currentWeek, day, Boolean(workout));
   const { data: plan } = useActivePlan();
   const todayQuery = useToday(date);
   const routines = useMobilityRoutines();
@@ -124,7 +113,7 @@ export function GymModePage() {
     return (
       <div className="min-h-dvh bg-background">
         <Navbar />
-        <p className="p-4 text-muted-foreground">{preview ? 'Loading the preview…' : "Loading today's session…"}</p>
+        <p className="p-4 text-muted-foreground">Loading today's session…</p>
       </div>
     );
   }
@@ -152,25 +141,6 @@ export function GymModePage() {
   const finisherTrack = (!skipFinisher && finisherTrackId && tracks.data?.find((t) => t.id === finisherTrackId)) || null;
   const label = slot?.label ?? scheduled?.label ?? weekPlan.data.sessionLabel ?? `Day ${day}`;
   const title = `${plan?.name ?? workout.name} · W${weekPlan.data.weekNumber} ${label}`;
-
-  if (preview) {
-    const state = createGymSession({ clientSessionId: 'preview', startedAt: '', title, plan: weekPlan.data, warmUp, finisher, finisherTrack, finisherFixed });
-    return (
-      <div className="min-h-dvh bg-background">
-        <Navbar />
-        <GymPreview
-          state={state}
-          dayLabel={previewWeek ? `Week ${previewWeek} · Session ${day} of ${weekPlanDays(workout)}` : dayHeading(date, localToday)}
-          startHref={
-            previewWeek
-              ? weekPlan.data.isCurrent ? `/gym/${day}` : null
-              : date === localToday ? `/gym/${day}` : null
-          }
-          cardio={weekPlan.data.cardio ?? null}
-        />
-      </div>
-    );
-  }
 
   return (
     <GymSessionRunner
@@ -474,10 +444,6 @@ function GymSessionRunner({ workout, plan, day, title, label, warmUp, pairedRout
       )}
     </div>
   );
-}
-
-function weekPlanDays(workout: WorkoutDto): number {
-  return Number(workout.variant) || 4;
 }
 
 const FINISHED_ELSEWHERE = 'This day was already finished on another device';

@@ -91,7 +91,9 @@ public sealed record CardioTrackDto(
     bool BenchmarkDue,
     string SafetyNote,
     IReadOnlyList<GateConditionDto>? StartGate = null,
-    GateProgressDto? Gate = null);
+    GateProgressDto? Gate = null,
+    /// <summary>The newest logged session's date, so Today can tick a track off.</summary>
+    DateOnly? LastSessionOn = null);
 
 public sealed record CardioTrackSessionDto(
     string Key,
@@ -172,7 +174,8 @@ public static class CardioTrackMappings
             track.Benchmark is { } b ? new TrackBenchmarkDto(b.Name, b.Unit, b.HigherIsBetter, b.EveryWeeks) : null,
             track.IsBenchmarkDue(today),
             CardioTrackTemplates.SafetyLine,
-            track.StartGate.Select(GateConditionDto.From).ToList());
+            track.StartGate.Select(GateConditionDto.From).ToList(),
+            LastSessionOn: track.Sessions.Count == 0 ? null : track.Sessions.Max(s => s.Date));
     }
 
     public static CardioPrescriptionDto ToDto(this CardioPrescription p) => new(p.Title, p.StageName, p.Minutes, p.WorkMinutes,

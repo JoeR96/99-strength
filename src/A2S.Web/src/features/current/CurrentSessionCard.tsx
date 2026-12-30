@@ -8,15 +8,16 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Clock, Eye, Flame, Play } from 'lucide-react';
+import { Play } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import type { CycleSessionDto } from '@/api/workouts';
 import { SetTrainingMaxDialog } from '@/features/gym/SetTrainingMaxDialog';
 import { PlannedCardioItem } from '@/features/gym/PlannedCardioItem';
 import type { MobilityRoutineDto } from '@/types/mobility';
 import { useSetTrainingMax, useStartingNumberSuggestions } from '@/hooks/useWorkouts';
 import { itemFor, suggestionLine } from '@/features/suggestions/startingNumbers';
-import { estimateMinutes, previewHref, setSummary } from './cycle';
+import { estimateMinutes, setSummary } from './cycle';
 
 export interface CurrentSessionCardProps {
   session: CycleSessionDto;
@@ -59,18 +60,20 @@ export function CurrentSessionCard({ session, daysPerWeek, warmUp }: CurrentSess
         Week {session.week} · Session {session.position} of {daysPerWeek}
         {session.isDeloadWeek && <span className="ml-2 rounded-full bg-accent/20 px-2 py-0.5 text-xs font-medium text-foreground">Deload</span>}
       </p>
-      <h2 id="current-session-heading" className="mt-0.5 text-[1.75rem] font-bold leading-tight tracking-tight text-foreground">
+      <div className="mt-2.5 flex gap-1.5" aria-hidden="true">
+        {Array.from({ length: daysPerWeek }, (_, i) => i + 1).map((n) => (
+          <span key={n} className={cn('h-1.5 flex-1 rounded-full', n < session.position ? 'bg-success' : n === session.position ? 'bg-primary' : 'bg-foreground/15')} />
+        ))}
+      </div>
+      <h2 id="current-session-heading" className="mt-3 text-[1.75rem] font-bold leading-tight tracking-tight text-foreground">
         {session.label}
       </h2>
-      <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-        <span className="inline-flex items-center gap-1">
-          <Clock className="h-4 w-4" aria-hidden="true" />
-          About {minutes} min
-        </span>
+      <p className="mt-1 text-sm text-muted-foreground">
+        About {minutes} min
         {warmUp && (
-          <span className="inline-flex items-center gap-1" data-testid="warm-up-count">
-            <Flame className="h-4 w-4" aria-hidden="true" />
-            Warm-up: {warmUp.drills.length} drills
+          <span data-testid="warm-up-count">
+            {' '}
+            · Warm-up: {warmUp.drills.length} drills
           </span>
         )}
       </p>
@@ -100,7 +103,7 @@ export function CurrentSessionCard({ session, daysPerWeek, warmUp }: CurrentSess
             )}
           </li>
         ))}
-        {plan.cardio && <PlannedCardioItem cardio={plan.cardio} compact />}
+        {plan.cardio && <PlannedCardioItem cardio={plan.cardio} />}
       </ul>
       {suggested.length > 0 && !reviewing && (
         <Button type="button" variant="outline" className="mt-3 h-11 w-full" onClick={() => setReviewing(true)} data-testid="use-all-suggestions">
@@ -133,19 +136,12 @@ export function CurrentSessionCard({ session, daysPerWeek, warmUp }: CurrentSess
       )}
       {plan.cardio?.stepUpNote && <p className="mt-1 text-xs text-muted-foreground">{plan.cardio.progressionType} · {plan.cardio.stepUpNote}</p>}
 
-      <div className="mt-5 grid grid-cols-[1fr_auto] gap-2">
-        <Button asChild size="lg" className="h-14 text-lg" data-testid="start-workout">
-          <Link to={`/gym/${session.day}`}>
-            <Play aria-hidden="true" />
-            Start workout
-          </Link>
-        </Button>
-        <Button asChild variant="outline" size="lg" className="h-14" aria-label={`Preview ${session.label}`}>
-          <Link to={previewHref(session)}>
-            <Eye aria-hidden="true" />
-          </Link>
-        </Button>
-      </div>
+      <Button asChild size="lg" className="mt-5 w-full" data-testid="start-workout">
+        <Link to={`/gym/${session.day}`}>
+          <Play aria-hidden="true" />
+          Start workout
+        </Link>
+      </Button>
 
       {tmExercise && (
         <SetTrainingMaxDialog

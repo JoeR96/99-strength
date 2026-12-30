@@ -160,6 +160,8 @@ export interface CardioTrackDto {
   startGate?: GateConditionDto[] | null;
   /** Progress per condition while the track is gated. */
   gate?: GateProgressDto | null;
+  /** The newest logged session's date (absent from an older server). */
+  lastSessionOn?: string | null;
   /** Client only: sessions logged on this phone that have not reached the server yet. */
   pendingSessions?: number;
 }
