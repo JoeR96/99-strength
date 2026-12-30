@@ -6,6 +6,7 @@ using A2S.Application.DTOs;
 using A2S.Application.Hevy;
 using A2S.Domain.Aggregates.Cardio;
 using A2S.Domain.Aggregates.Plan;
+using A2S.Application.Habits;
 using A2S.Domain.Common;
 using A2S.Domain.Enums;
 using A2S.Domain.Repositories;
@@ -18,7 +19,7 @@ namespace A2S.Application.Commands.Plans;
 /// Records a session as done on a local date. With a Hevy workout id the source is Hevy and the
 /// call is idempotent on that id; otherwise it is a manual completion, idempotent on the slot.
 /// </summary>
-[ChangesSyncArea(SyncArea.Plan | SyncArea.Cardio | SyncArea.Mobility | SyncArea.Workout)]
+[ChangesSyncArea(SyncArea.Habits | SyncArea.Plan | SyncArea.Cardio | SyncArea.Mobility | SyncArea.Workout)]
 public sealed record CompleteSessionCommand(
     Guid PlanId,
     DateOnly Date,
@@ -63,6 +64,7 @@ public sealed class CompleteSessionCommandHandler : IRequestHandler<CompleteSess
     private readonly ICardioProtocolRepository _protocols;
     private readonly CardioTrackSessionRecorder? _trackRecorder;
     private readonly SessionHevyPoster? _hevyPoster;
+    private readonly SessionHabitTicker? _habitTicker;
 
     public CompleteSessionCommandHandler(
         ITrainingPlanRepository plans,
@@ -71,8 +73,10 @@ public sealed class CompleteSessionCommandHandler : IRequestHandler<CompleteSess
         ILocalClock clock,
         ICardioProtocolRepository protocols,
         CardioTrackSessionRecorder? trackRecorder = null,
-        SessionHevyPoster? hevyPoster = null)
+        SessionHevyPoster? hevyPoster = null,
+        SessionHabitTicker? habitTicker = null)
     {
+        _habitTicker = habitTicker;
         _hevyPoster = hevyPoster;
         _trackRecorder = trackRecorder;
         _protocols = protocols ?? throw new ArgumentNullException(nameof(protocols));
@@ -129,6 +133,11 @@ public sealed class CompleteSessionCommandHandler : IRequestHandler<CompleteSess
             {
                 await _trackRecorder.RecordAsync(user.Value, track, completion.TrackSessionKey, completion.Date, completion.Cardio,
                     request.CompletedAsPrescribed, _clock.NowUtc(), cancellationToken, load.Value);
+            }
+
+            if (_habitTicker is not null && !existingIds.Contains(completion.Id))
+            {
+                await _habitTicker.TickAsync(user.Value, completion.Kind, completion.Date, _clock.NowUtc(), cancellationToken);
             }
 
             // Walks, runs and home routines done in the app go to Hevy from the server (brief § 3a).
