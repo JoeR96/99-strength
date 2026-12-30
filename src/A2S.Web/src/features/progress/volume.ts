@@ -37,3 +37,13 @@ export function volumeBars(budget: DayBudgetDto | undefined, caps: Record<string
     })
     .sort((a, b) => b.sets - a.sets);
 }
+
+/** This week's hard sets in a line: which muscles are over their cap, or that none is. Null with nothing to count. */
+export function volumeSummary(budget: DayBudgetDto | undefined): { text: string; over: boolean } | null {
+  const bars = volumeBars(budget);
+  if (bars.length === 0) return null;
+  const over = bars.filter((b) => b.over);
+  if (over.length === 0) return { text: 'Every muscle is within its cap', over: false };
+  if (over.length === 1) return { text: `${over[0].bucket} is over its cap: ${over[0].sets} of ${over[0].cap}`, over: true };
+  return { text: `${over.map((b) => b.bucket).join(', ')} are over their caps`, over: true };
+}

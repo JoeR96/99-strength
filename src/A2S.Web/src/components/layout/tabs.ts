@@ -28,7 +28,7 @@ export const TABS: TabDefinition[] = [
     icon: Dumbbell,
     matches: ['/train', '/workout', '/setup', '/programs', '/plans', '/routines'],
   },
-  { to: '/progress', label: 'Progress', icon: TrendingUp, matches: ['/progress', '/history', '/cardio'] },
+  { to: '/progress', label: 'Progress', icon: TrendingUp, matches: ['/progress', '/history'] },
   {
     to: '/settings',
     label: 'You',

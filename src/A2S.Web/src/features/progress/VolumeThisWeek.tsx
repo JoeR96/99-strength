@@ -15,10 +15,10 @@ export function VolumeThisWeek({ budget, loading = false, error = false }: Volum
   const bars = volumeBars(budget);
 
   return (
-    <section aria-labelledby="volume-heading" className="rounded-lg border border-border bg-card p-4" data-testid="volume-this-week">
+    <section aria-labelledby="volume-heading" className="rounded-xl border border-border bg-card p-4" data-testid="volume-this-week">
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 id="volume-heading" className="text-section">
-          Hard sets this week
+          Sets by muscle
         </h2>
         {budget && (
           <span className={cn('flex items-center gap-1 text-xs tabular-nums', budget.time.overBudget ? 'text-warning' : 'text-muted-foreground')}>

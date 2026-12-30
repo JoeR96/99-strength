@@ -26,8 +26,8 @@ export function CheckpointsList({ checkpoints, points, today }: CheckpointsListP
   const sorted = [...checkpoints].sort((a, b) => compareLocalDates(a.date, b.date));
 
   return (
-    <section aria-labelledby="checkpoints-heading" className="rounded-lg border border-border bg-card p-4" data-testid="checkpoints">
-      <h2 id="checkpoints-heading" className="mb-3 text-sm font-medium text-muted-foreground">
+    <section aria-labelledby="checkpoints-heading" className="rounded-xl border border-border bg-card p-4" data-testid="checkpoints">
+      <h2 id="checkpoints-heading" className="sr-only">
         Checkpoints
       </h2>
       <ol className="space-y-2">
