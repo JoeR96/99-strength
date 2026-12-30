@@ -58,8 +58,8 @@ public sealed class SessionHabitTicker
     {
         var name = kind switch
         {
-            SessionKind.Lift => "Workout",
-            SessionKind.Mobility => "Mobility",
+            SessionKind.Lift => AutomaticHabits.Workout,
+            SessionKind.Mobility => AutomaticHabits.Mobility,
             _ => null
         };
         if (name is null)
@@ -68,7 +68,6 @@ public sealed class SessionHabitTicker
         }
 
         var habits = await _habits.ListForUserAsync(userId, includeArchived: false, ct);
-        return habits.FirstOrDefault(h => h.Type == HabitType.Checkbox
-            && string.Equals(h.Name.Trim(), name, StringComparison.OrdinalIgnoreCase));
+        return habits.FirstOrDefault(h => h.Type == HabitType.Checkbox && AutomaticHabits.IsNamed(h, name));
     }
 }
