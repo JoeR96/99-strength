@@ -284,6 +284,6 @@ public class DayBudgetCalculatorTests
         repository.GetByIdAsync(Arg.Any<WorkoutId>(), Arg.Any<CancellationToken>()).Returns(workout);
         var currentUser = Substitute.For<ICurrentUserService>();
         currentUser.UserId.Returns(Joe.Value);
-        return new SubstituteExerciseCommandHandler(repository, Substitute.For<IUnitOfWork>(), currentUser, _calculator);
+        return new SubstituteExerciseCommandHandler(repository, Substitute.For<IUnitOfWork>(), currentUser, _calculator, Substitute.For<IExerciseLibraryProvider>());
     }
 }

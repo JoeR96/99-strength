@@ -18,7 +18,7 @@ import toast from 'react-hot-toast';
 import { Navbar } from '@/components/layout/Navbar';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { useCurrentWorkout, useWeekPlan } from '@/hooks/useWorkouts';
+import { useCurrentWorkout, useExerciseLibrary, useSubstituteExercise, useWeekPlan, useWorkoutHistory } from '@/hooks/useWorkouts';
 import { useActivePlan, useToday } from '@/hooks/usePlan';
 import { useMobilityRoutines } from '@/hooks/useMobilityRoutines';
 import { useCardioProtocols, useFinishGymSession, useRetryHevyPost } from '@/hooks/useGymSession';
@@ -31,7 +31,6 @@ import type { CardioProtocolDto, FinishGymSessionResult } from '@/types/gym';
 import type { WeekPlanDto } from '@/api/workouts';
 import type { MobilityRoutineDto } from '@/types/mobility';
 import type { WorkoutDto } from '@/features/workout/workoutSessionTypes';
-import type { DayNumber } from '@/features/workout/workoutSessionTypes';
 import { CompletionSummary, type CompletionStats } from '@/features/workout/CompletionSummary';
 import { beep, primeAudio, useWakeLock } from '@/features/routines/playerEffects';
 import { GymChecklist } from './GymChecklist';
@@ -61,6 +60,11 @@ import {
   toggleSide,
   type GymSessionState,
 } from './gymSession';
+import { bestResult } from './gymResult';
+import { lastTimeByExercise } from './lastTime';
+import { keepReplacement, replaceLift, setLiftNote, undoReplace } from './gymSwap';
+import { changesProgression, permanentSwap } from '@/features/exercises/replacement';
+import { shortExerciseName } from '@/lib/exerciseNames';
 import { SetTrainingMaxDialog } from './SetTrainingMaxDialog';
 import { useRestTimer } from './useRestTimer';
 import { FinisherWizard } from './finisher/FinisherWizard';
@@ -70,7 +74,6 @@ import { clearEngine, loadEngine, saveEngine, scheduleOf, startEngine, type Fini
 import { finisherSessionsApi } from '@/api/finisherSessions';
 
 const MOBILITY_A = 'mobility a';
-const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 export function GymModePage() {
   const { day: dayParam } = useParams<{ day: string }>();
@@ -178,6 +181,7 @@ export function GymModePage() {
       title={title}
       label={label}
       warmUp={warmUp}
+      pairedRoutine={routineList.find((r) => r.id === weekPlan.data.pairedRoutineId) ?? null}
       finisher={finisher}
       finisherTrack={finisherTrack}
       finisherFixed={finisherFixed}
@@ -197,6 +201,8 @@ interface RunnerProps {
   title: string;
   label: string;
   warmUp: MobilityRoutineDto | null;
+  /** The home routine the plan pairs with this session: offered on the finish screen. */
+  pairedRoutine: MobilityRoutineDto | null;
   finisher: CardioProtocolDto | null;
   finisherTrack: CardioTrackDto | null;
   finisherFixed: FixedFinisherDto | null;
@@ -208,7 +214,7 @@ interface RunnerProps {
 }
 
 /** Owns one session from its first render: resumes what this phone saved, or starts a new one. */
-function GymSessionRunner({ workout, plan, day, title, label, warmUp, finisher, finisherTrack, finisherFixed, slotHasFinisher, skipHardCardio, onKeepHardCardio }: RunnerProps) {
+function GymSessionRunner({ workout, plan, day, title, label, warmUp, pairedRoutine, finisher, finisherTrack, finisherFixed, slotHasFinisher, skipHardCardio, onKeepHardCardio }: RunnerProps) {
   const navigate = useNavigate();
   const online = useOnlineStatus();
   const [state, setState] = useState<GymSessionState>(() => {
@@ -222,6 +228,10 @@ function GymSessionRunner({ workout, plan, day, title, label, warmUp, finisher, 
   });
   const [outcome, setOutcome] = useState<OfflineOutcome<FinishGymSessionResult> | null>(null);
   const [stats, setStats] = useState<CompletionStats | undefined>(undefined);
+  const history = useWorkoutHistory(workout.id, true);
+  const lastTime = useMemo(() => lastTimeByExercise(history.data), [history.data]);
+  const library = useExerciseLibrary();
+  const substitute = useSubstituteExercise();
   const [finishedElsewhere, setFinishedElsewhere] = useState<string | null>(null);
   const [tmLift, setTmLift] = useState<number | null>(null);
   const finish = useFinishGymSession(label);
@@ -325,7 +335,7 @@ function GymSessionRunner({ workout, plan, day, title, label, warmUp, finisher, 
     finish.mutate(toFinishRequest(state, finishedAt.toISOString()), {
       onSuccess: (result) => {
         clearGymSession(state.workoutId, state.week, state.day);
-        setStats(completionStats(state, finishedAt));
+        setStats({ ...completionStats(state, finishedAt), best: bestResult(state, result.queued ? null : result.data.completeDay) });
         setOutcome(result);
       },
       onError: (error) => {
@@ -336,6 +346,29 @@ function GymSessionRunner({ workout, plan, day, title, label, warmUp, finisher, 
         toast.error(error instanceof Error ? error.message : 'Could not finish the session');
       },
     });
+  };
+
+  /** The plan gets the new exercise too. Today's sets count only when it progresses the way the old one did. */
+  const onKeepReplacement = (index: number) => {
+    const lift = state.lifts[index];
+    const exercise = workout.exercises.find((e) => e.id === lift.exerciseId);
+    const template = library.data?.templates.find((t) => t.name === lift.name);
+    if (!exercise || !template) {
+      toast.error('Could not change the plan. Try again in a moment.');
+      return;
+    }
+    const weight = Math.max(0, ...lift.sets.map((s) => s.weight));
+    substitute.mutate(
+      { workoutId: workout.id, request: permanentSwap(exercise, template, { value: weight, unit: lift.unit }) },
+      {
+        onSuccess: () => {
+          update((s) => keepReplacement(s, index, exercise.progression.type === 'RepsPerSet'));
+          const stillOnTrainingMax = exercise.progression.type === 'Linear' && !changesProgression(exercise, template);
+          toast.success(`${shortExerciseName(template.name)} is in your plan now.${stillOnTrainingMax ? ' Check its training max before next time.' : ''}`);
+        },
+        onError: () => toast.error('Could not change the plan. The swap still counts for today.'),
+      }
+    );
   };
 
   const discardDraft = () => {
@@ -363,9 +396,9 @@ function GymSessionRunner({ workout, plan, day, title, label, warmUp, finisher, 
       <CompletionSummary
         result={result.completeDay!}
         workout={workout}
-        dayNumber={day as DayNumber}
-        dayName={DAY_NAMES[day - 1] ?? `Day ${day}`}
-        exerciseEntries={[]}
+        sessionName={label}
+        lifted={state.lifts.map((l) => ({ exerciseId: l.exerciseId, weight: l.substitution ? null : Math.max(0, ...l.sets.map((s) => s.plannedWeight)) }))}
+        pairedRoutine={pairedRoutine}
         onContinue={() => navigate('/today')}
         finisherOutcome={result.finisherOutcome ?? null}
         stats={stats}
@@ -382,7 +415,6 @@ function GymSessionRunner({ workout, plan, day, title, label, warmUp, finisher, 
 
   return (
     <div className="min-h-dvh bg-background">
-      <Navbar />
       {finishedElsewhere && (
         <FinishedElsewhereNotice message={finishedElsewhere} onDiscard={discardDraft} onKeep={() => setFinishedElsewhere(null)} />
       )}
@@ -412,6 +444,12 @@ function GymSessionRunner({ workout, plan, day, title, label, warmUp, finisher, 
           onKeepHardCardio();
         }}
         onSetTrainingMax={setTmLift}
+        lastTime={lastTime}
+        onReplace={(l, template) => update((s) => replaceLift(s, l, template))}
+        onUndoReplace={(l) => update((s) => undoReplace(s, l))}
+        onKeepReplacement={onKeepReplacement}
+        keeping={substitute.isPending}
+        onNote={(l, note) => update((s) => setLiftNote(s, l, note))}
         onToggleLeft={(l, set) => update((s) => toggleSide(s, l, set, 'Left'))}
       />
       {wizardOpen && wizard && (

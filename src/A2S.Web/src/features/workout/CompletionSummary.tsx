@@ -1,197 +1,143 @@
 /**
- * The finish screen: three headline numbers, a plain list of what changes next time, the finisher's
- * progression and the Hevy status. One Done button back to Today.
+ * The finish screen. It leads with what today changed ("Bench Press goes up."), then lists next time's weights,
+ * then offers the mobility routine that goes with the session. Hevy is only mentioned when it has not worked.
  */
 
-import type { ReactNode } from "react";
-import { Check } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Navbar } from "@/components/layout/Navbar";
-import { StatTile } from "@/components/ui/stat-tile";
-import { cn } from "@/lib/utils";
-import type { CompleteDayResult, WorkoutDto, DayNumber, ExerciseEntry } from "./workoutSessionTypes";
-import type { FinisherOutcomeDto } from "@/types/gym";
-import { outcomeToStatus, statusBadgeClass, type OutcomeStatus } from "@/lib/outcomeStatus";
+import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { CircleCheck, Play } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { ListGroup, ListRow } from '@/components/ui/list-group';
+import { formatWeight } from '@/lib/exerciseNames';
+import { outcomeToStatus } from '@/lib/outcomeStatus';
+import type { FinisherOutcomeDto } from '@/types/gym';
+import type { MobilityRoutineDto } from '@/types/mobility';
+import type { BestResult } from '@/features/gym/gymResult';
+import type { CompleteDayResult, WorkoutDto } from './workoutSessionTypes';
 
 export interface CompletionStats {
   minutes?: number;
   setsDone?: number;
+  best?: BestResult | null;
 }
 
 interface CompletionSummaryProps {
   result: CompleteDayResult;
-  workout: WorkoutDto;
-  dayNumber: DayNumber;
-  dayName: string;
-  exerciseEntries: ExerciseEntry[];
+  workout: Pick<WorkoutDto, 'totalWeeks'>;
+  /** "Upper A". */
+  sessionName: string;
+  /** Today's planned weight per exercise, so next time can show the step from it. */
+  lifted?: { exerciseId: string; weight: number | null }[];
   onContinue: () => void;
-  /** Where the session stands in Hevy (gym mode). The server posts finished sessions to Hevy. */
+  /** Where the session stands in Hevy, when it is not there yet. */
   hevyNotice?: ReactNode;
-  /** The cardio finisher's progression, shown like the lifts' changes (gym mode). */
+  /** The cardio finisher's progression, shown like the lifts' changes. */
   finisherOutcome?: FinisherOutcomeDto | null;
-  /** Duration and sets from the session on this device, when known. */
+  /** From the session on this device, when known. */
   stats?: CompletionStats;
+  pairedRoutine?: Pick<MobilityRoutineDto, 'id' | 'name' | 'targetMinutes' | 'drills'> | null;
 }
 
-const STATUS_WORD: Record<OutcomeStatus, string> = {
-  success: "Up",
-  failed: "Down",
-  deload: "Deload",
-  maintained: "Same",
-};
+function finisherNext(outcome: FinisherOutcomeDto): string {
+  if (outcome.progressed && outcome.next) return outcome.next;
+  const left = outcome.sessionsToStepUp ?? 0;
+  return left > 0 ? `${left} more to step up` : 'Logged';
+}
 
-const unitOf = (u: string) => (u === "Pounds" || u === "lbs" ? "lbs" : "kg");
+export function CompletionSummary({ result, workout, sessionName, lifted, onContinue, hevyNotice, finisherOutcome, stats, pairedRoutine }: CompletionSummaryProps) {
+  const next = result.programComplete ? [] : (result.nextSessionExercises ?? []);
+  const liftedWeight = (id: string) => lifted?.find((l) => l.exerciseId === id)?.weight ?? null;
+  const askWeight = new Set((result.exercisesPendingWeightConfirmation ?? []).map((e) => e.exerciseId));
+  const facts = [stats?.minutes !== undefined ? `${stats.minutes} min` : null, stats?.setsDone ? `${stats.setsDone} sets` : null].filter(Boolean).join(' · ');
 
-export function CompletionSummary({
-  result,
-  workout,
-  dayName,
-  exerciseEntries,
-  onContinue,
-  hevyNotice,
-  finisherOutcome,
-  stats,
-}: CompletionSummaryProps) {
-  const changeFor = (exerciseId: string) => result.progressionChanges.find((c) => c.exerciseId === exerciseId);
-  const listed = new Set(result.nextSessionExercises?.map((n) => n.exerciseId) ?? []);
-  const otherChanges = result.progressionChanges.filter((c) => !listed.has(c.exerciseId));
-  const hasNext = result.programComplete ? exerciseEntries.length > 0 : result.nextSessionExercises?.length > 0;
+  const headline = result.programComplete ? 'Program complete.' : (stats?.best?.headline ?? 'Good work.');
+  const detail = result.programComplete ? `All ${workout.totalWeeks} weeks done.` : (stats?.best?.detail ?? facts);
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
-      <main className="container-page max-w-xl animate-rise space-y-6 py-6">
-        <header className="space-y-2 text-center">
-          <div className="mx-auto flex size-14 animate-tick items-center justify-center rounded-full bg-success text-success-foreground">
-            <Check className="size-8" aria-hidden="true" />
-          </div>
-          <p className="text-sm font-semibold text-success">{result.programComplete ? "Program complete" : "Workout complete"}</p>
-          <h1 className="text-hero" data-testid="completion-title">
-            {result.programComplete ? "Program Complete!" : "Workout Complete!"}
-          </h1>
-          <p className="text-muted-foreground">
-            {dayName} · Week {result.weekNumber}
-            {result.isDeloadWeek && " · Deload week"}
+    <div className="min-h-dvh bg-background" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+      <main className="mx-auto max-w-xl animate-rise space-y-6 px-4 pb-10 pt-12">
+        <header>
+          <p className="flex items-center gap-1.5 text-sm font-semibold text-success">
+            <CircleCheck className="size-[1.125rem]" aria-hidden="true" />
+            {sessionName} saved
           </p>
+          <h1 className="mt-2 font-display text-4xl font-bold tracking-tight [text-wrap:balance]" data-testid="completion-title">
+            {headline}
+          </h1>
+          {detail && <p className="mt-1 text-muted-foreground">{detail}</p>}
+          {stats?.best && !result.programComplete && facts && <p className="mt-1 text-sm text-muted-foreground">{facts}</p>}
         </header>
 
-        <div className="grid grid-cols-3 gap-2">
-          <StatTile value={stats?.minutes !== undefined ? `${stats.minutes}m` : "–"} label="Duration" />
-          <StatTile value={result.exercisesCompleted} label="Exercises" />
-          <StatTile value={stats?.setsDone ?? "–"} label="Sets" />
-        </div>
-
         {result.weekProgressed && !result.programComplete && (
-          <p className="rounded-xl bg-primary/10 p-4 text-center font-semibold text-primary" data-testid="week-progressed-notice">
-            Week Complete! Moving to Week {result.newCurrentWeek}
-            {result.isDeloadWeek && " (Deload Week)"}
+          <p className="rounded-xl bg-foreground/[0.06] px-4 py-3" data-testid="week-progressed-notice">
+            Week {result.weekNumber} is done. Week {result.newCurrentWeek} is next{result.isDeloadWeek ? ', a deload week' : ''}.
           </p>
-        )}
-
-        {result.programComplete && (
-          <p className="rounded-xl bg-success p-4 text-center font-bold text-success-foreground" data-testid="program-complete-notice">
-            You've completed the {workout.totalWeeks}-week program!
-          </p>
-        )}
-
-        {hasNext && (
-          <section className="space-y-2" aria-labelledby="next-session-title">
-            <h2 id="next-session-title" className="text-section px-1" data-testid="next-session-title">
-              {result.programComplete ? "Final Session Summary" : `Next ${dayName} Session (Week ${result.weekNumber + 1})`}
-            </h2>
-            <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-              {result.programComplete
-                ? exerciseEntries.map((entry, index) => (
-                    <li key={entry.exercise.id} className="px-4 py-3" data-testid={`next-session-exercise-${index}`}>
-                      <p className="font-semibold">{entry.exercise.name}</p>
-                      <p className="text-sm text-muted-foreground">
-                        <span data-testid={`next-sets-${index}`}>{entry.targetSets} sets</span>
-                        {" × "}
-                        <span data-testid={`next-reps-${index}`}>{entry.targetReps} reps</span>
-                        {" at "}
-                        <span data-testid={`next-weight-${index}`}>{entry.targetWeight.toFixed(1)} {entry.weightUnit}</span>
-                      </p>
-                    </li>
-                  ))
-                : result.nextSessionExercises.map((next, index) => {
-                    const change = changeFor(next.exerciseId);
-                    const status = change ? outcomeToStatus(change.change) : null;
-                    return (
-                      <li key={next.exerciseId} className="px-4 py-3" data-testid={`next-session-exercise-${index}`}>
-                        <div className="flex items-start justify-between gap-3">
-                          <p className="min-w-0 font-semibold">{next.exerciseName}</p>
-                          {status && (
-                            <span className={cn("shrink-0 rounded-md px-2 py-0.5 text-xs font-bold", statusBadgeClass(status))} data-testid={`outcome-label-${index}`}>
-                              {STATUS_WORD[status]}
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-sm text-muted-foreground">
-                          <span data-testid={`next-sets-${index}`}>{next.setCount} sets</span>
-                          {" × "}
-                          <span data-testid={`next-reps-${index}`}>{next.targetReps} reps</span>
-                          {" at "}
-                          <span data-testid={`next-weight-${index}`}>{next.weight.toFixed(1)} {unitOf(next.weightUnit)}</span>
-                          {next.hasAmrap && " · last set AMRAP"}
-                        </p>
-                        {change && <p className="text-xs text-muted-foreground" data-testid={`change-description-${index}`}>{change.change}</p>}
-                      </li>
-                    );
-                  })}
-            </ul>
-          </section>
-        )}
-
-        {otherChanges.length > 0 && (
-          <section className="space-y-2" aria-labelledby="progression-changes-title">
-            <h2 id="progression-changes-title" className="text-section px-1" data-testid="progression-changes-title">
-              What changed
-            </h2>
-            <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-              {otherChanges.map((change, index) => {
-                const status = outcomeToStatus(change.change);
-                return (
-                  <li key={change.exerciseId ?? index} className="flex items-start justify-between gap-3 px-4 py-3" data-testid={`progression-change-${index}`}>
-                    <div className="min-w-0">
-                      <p className="font-semibold">{change.exerciseName}</p>
-                      <p className="text-sm text-muted-foreground">{change.change}</p>
-                    </div>
-                    <span className={cn("shrink-0 rounded-md px-2 py-0.5 text-xs font-bold", statusBadgeClass(status))}>{STATUS_WORD[status]}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        )}
-
-        {result.exercisesPendingWeightConfirmation?.length > 0 && (
-          <section className="space-y-2 rounded-xl bg-warning/10 p-4" data-testid="new-weights-card">
-            <h2 className="font-semibold text-warning">New weights next session</h2>
-            <p className="text-sm text-muted-foreground">Use the closest weight your gym has and log what you lift. The app adopts it automatically.</p>
-            <ul className="space-y-1">
-              {result.exercisesPendingWeightConfirmation.map((ex) => (
-                <li key={ex.exerciseId} className="flex items-center justify-between gap-3 text-sm">
-                  <span className="min-w-0 truncate font-medium">{ex.exerciseName}</span>
-                  <span className="shrink-0 font-semibold text-warning">
-                    try {ex.suggestedWeight} {unitOf(ex.weightUnit)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {finisherOutcome && (
-          <section className="rounded-xl border border-border bg-card p-4" data-testid="finisher-outcome">
-            <h2 className="text-section">Cardio finisher</h2>
-            <p className="mt-1 font-medium text-foreground">{finisherOutcome.summary}</p>
-            {finisherOutcome.nextTime && <p className="mt-1 text-sm text-muted-foreground">{finisherOutcome.nextTime}</p>}
-          </section>
         )}
 
         {hevyNotice}
 
-        <Button className="h-14 w-full text-lg" onClick={onContinue} data-testid="continue-button">
+        {(next.length > 0 || finisherOutcome) && (
+          <div data-testid="next-session">
+            <ListGroup label={`Next ${sessionName}`}>
+              {next.map((n, index) => {
+                const before = liftedWeight(n.exerciseId);
+                const change = result.progressionChanges.find((c) => c.exerciseId === n.exerciseId);
+                const up = before !== null && n.weight > before;
+                const same = before !== null && n.weight === before;
+                const moreSets = same && change && outcomeToStatus(change.change) === 'success';
+                return (
+                  <ListRow
+                    key={n.exerciseId}
+                    label={n.exerciseName}
+                    description={`${n.setCount} × ${n.targetReps}${n.hasAmrap ? '+' : ''}${askWeight.has(n.exerciseId) ? ' · or the closest your gym has' : ''}`}
+                    value={
+                      <span data-testid={`next-weight-${index}`}>
+                        {n.weight <= 0 ? (
+                          'Weight to set'
+                        ) : (
+                          <>
+                            {before !== null && before > 0 && !same && <span className="mr-2">{formatWeight(before, n.weightUnit)} →</span>}
+                            <span className={up || moreSets ? 'font-semibold text-success' : undefined}>{formatWeight(n.weight, n.weightUnit)}</span>
+                            {same && (moreSets ? ', set added' : ', same')}
+                          </>
+                        )}
+                      </span>
+                    }
+                  />
+                );
+              })}
+              {finisherOutcome && (
+                <ListRow
+                  label={finisherOutcome.name}
+                  value={
+                    <span data-testid="finisher-outcome" className={finisherOutcome.progressed ? 'font-semibold text-success' : undefined}>
+                      {finisherNext(finisherOutcome)}
+                    </span>
+                  }
+                />
+              )}
+            </ListGroup>
+          </div>
+        )}
+
+        {pairedRoutine && (
+          <ListGroup label="Finish with">
+            <ListRow
+              label={pairedRoutine.name}
+              description={[`${pairedRoutine.targetMinutes} min`, pairedRoutine.drills.length > 0 ? `${pairedRoutine.drills.length} drills` : null].filter(Boolean).join(' · ')}
+              value={
+                <Button asChild size="sm" className="rounded-full">
+                  <Link to={`/routines/${pairedRoutine.id}/play`}>
+                    <Play aria-hidden="true" />
+                    Play
+                  </Link>
+                </Button>
+              }
+            />
+          </ListGroup>
+        )}
+
+        <Button size="lg" variant={pairedRoutine ? 'outline' : 'default'} className="w-full" onClick={onContinue} data-testid="continue-button">
           Done
         </Button>
       </main>

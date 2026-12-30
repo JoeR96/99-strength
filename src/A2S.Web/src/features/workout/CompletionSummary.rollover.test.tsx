@@ -8,9 +8,8 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { CompletionSummary } from './CompletionSummary';
 import { hevyApi } from '@/services/hevyApi';
-import type { CompleteDayResult, WorkoutDto, ExerciseEntry } from './workoutSessionTypes';
+import type { CompleteDayResult, WorkoutDto } from './workoutSessionTypes';
 
-vi.mock('@/components/layout/Navbar', () => ({ Navbar: () => null }));
 vi.mock('@/contexts/HevyContext', () => ({ useHevy: () => ({ isConfigured: true, isValid: true }) }));
 vi.mock('@/api/apiClient', () => {
   const apiClient = { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() };
@@ -36,18 +35,6 @@ const result = {
   nextSessionExercises: [],
 } as unknown as CompleteDayResult;
 
-const entries = [
-  {
-    exercise: { id: 'ex-1', name: 'Bench' },
-    sets: [{ setNumber: 1, weight: 80, reps: 8, isAmrap: false, completed: true }],
-    targetSets: 1,
-    targetReps: 8,
-    targetWeight: 80,
-    weightUnit: 'kg',
-    isAmrapExercise: false,
-  },
-] as unknown as ExerciseEntry[];
-
 describe('CompletionSummary at week rollover', () => {
   it('makes no Hevy call and offers no browser-side Send to Hevy', async () => {
     hevyApi.setConfigured(true);
@@ -57,14 +44,12 @@ describe('CompletionSummary at week rollover', () => {
       <CompletionSummary
         result={result}
         workout={workout}
-        dayNumber={4}
-        dayName="Thursday"
-        exerciseEntries={entries}
+        sessionName="Lower B"
         onContinue={vi.fn()}
       />
     );
 
-    expect(await screen.findByTestId('week-progressed-notice')).toHaveTextContent('Moving to Week 12');
+    expect(await screen.findByTestId('week-progressed-notice')).toHaveTextContent('Week 12 is next');
     expect(screen.queryByRole('button', { name: 'Send to Hevy' })).not.toBeInTheDocument();
     // Let any effect that would have fired on mount run before looking.
     await new Promise((resolve) => setTimeout(resolve, 0));

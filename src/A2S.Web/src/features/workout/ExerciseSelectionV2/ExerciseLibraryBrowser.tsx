@@ -12,12 +12,13 @@ interface ExerciseLibraryBrowserProps {
  */
 function getEquipmentLabel(equipment: EquipmentType): string {
   const labels: Record<EquipmentType, string> = {
-    0: "Barbell",
-    1: "Dumbbell",
-    2: "Cable",
-    3: "Machine",
-    4: "Bodyweight",
-    5: "Smith Machine",
+    1: "Barbell",
+    2: "Dumbbell",
+    3: "Cable",
+    4: "Machine",
+    5: "Bodyweight",
+    6: "Smith Machine",
+    7: "Plate-Loaded Machine",
   };
   return labels[equipment] || "Unknown";
 }

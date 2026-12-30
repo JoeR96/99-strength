@@ -266,7 +266,11 @@ public sealed class HevyWorkoutPoster
                 continue;
             }
 
-            var template = await _catalogue.ForExerciseAsync(apiKey, post.UserId, exercise, ct);
+            // Swapped for this session only: Hevy gets what was actually lifted.
+            var swapped = performance.WasTemporarySubstitution && !string.IsNullOrWhiteSpace(performance.SubstituteName);
+            var template = swapped
+                ? await _catalogue.ForNameAsync(apiKey, post.UserId, performance.SubstituteName!, exercise.Equipment, ct)
+                : await _catalogue.ForExerciseAsync(apiKey, post.UserId, exercise, ct);
             if (!template.Ok)
             {
                 return HevyResult<HevyWorkoutDraft>.Failure(template.Error!);
@@ -279,7 +283,12 @@ public sealed class HevyWorkoutPoster
                 logged.Add(extra with { WasAmrap = false });
             }
 
-            var sideNotes = RoutineBuilder.SideNotes(exercise).ToList();
+            var sideNotes = swapped ? [] : RoutineBuilder.SideNotes(exercise).ToList();
+            if (!string.IsNullOrWhiteSpace(performance.Note))
+            {
+                sideNotes.Add(performance.Note.Trim());
+            }
+
             exercises.Add(new HevyWorkoutExerciseDraft
             {
                 ExerciseTemplateId = template.Value!,

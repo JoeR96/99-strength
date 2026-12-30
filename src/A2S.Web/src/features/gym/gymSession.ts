@@ -13,7 +13,7 @@ import { stepUpText } from '@/features/cardio/trackText';
 import type { WeekPlanDto } from '@/api/workouts';
 import type { MobilityRoutineDto } from '@/types/mobility';
 import { DoseUnit } from '@/types/mobility';
-import { WeightUnit } from '@/types/workout';
+import { EquipmentType, WeightUnit } from '@/types/workout';
 import type { CardioProtocolDto, Effort, FinishGymSessionRequest } from '@/types/gym';
 import type { FixedFinisherDto } from '@/types/plan';
 import { cardioFromPlan, cardioPerformances, isCardioDone, type GymCardio } from './gymCardio';
@@ -53,6 +53,22 @@ export interface GymLift {
   intensity?: number | null;
   /** One side at a time: each set is listed Left then Right, left first. */
   unilateral?: boolean;
+  /** "Linear" lifts have a training max and an AMRAP set that moves it. */
+  progressionType?: string;
+  /** Goes to Hevy with the exercise. */
+  note?: string | null;
+  /** This lift stands in for the planned one (`gymSwap.ts`). */
+  substitution?: GymSubstitution | null;
+}
+
+export interface GymSubstitution {
+  original: GymLift;
+  /** `EquipmentType` of the new exercise: bodyweight needs no weight. */
+  equipment: number;
+  /** The plan was changed too, so it cannot be undone from here. */
+  kept: boolean;
+  /** Kept with the same kind of progression: today's sets count. */
+  counts: boolean;
 }
 
 export interface GymDrill {
@@ -159,6 +175,7 @@ function liftFromPlan(e: PlannedExercise): GymLift {
     trainingMaxPending: e.metadata?.isTrainingMaxPending ?? false,
     intensity: e.metadata?.intensityPercentage ?? null,
     unilateral: e.metadata?.isUnilateral ?? false,
+    progressionType: e.progressionType,
   };
 }
 
@@ -250,11 +267,20 @@ export function toggleSet(state: GymSessionState, lift: number, set: number, rep
 
 /** Edits a set's weight or reps (different from the plan). Values are clamped to sensible bounds. */
 export function editSet(state: GymSessionState, lift: number, set: number, change: { weight?: number; reps?: number }): GymSessionState {
-  return updateSet(state, lift, set, (s) => ({
+  const edited = updateSet(state, lift, set, (s) => ({
     ...s,
     weight: change.weight === undefined ? s.weight : Math.min(Math.max(0, change.weight), 1000),
     reps: change.reps === undefined ? s.reps : Math.min(Math.max(0, Math.round(change.reps)), 200),
   }));
+  // A replacement has no planned weight: the first one entered fills the sets still to do.
+  const { weight } = edited.lifts[lift]?.sets[set] ?? {};
+  if (change.weight === undefined || weight === undefined || !edited.lifts[lift].sets.some((s) => s.plannedWeight === 0)) return edited;
+  return { ...edited, lifts: edited.lifts.map((l, li) => (li === lift ? { ...l, sets: l.sets.map((s, si) => (si > set && !s.done && s.plannedWeight === 0 ? { ...s, weight } : s)) } : l)) };
+}
+
+/** Nothing to lift yet: a replacement (or a new exercise) whose weight has not been entered. */
+export function needsWeight(lift: GymLift, set: GymSet): boolean {
+  return set.weight === 0 && set.plannedWeight === 0 && !lift.trainingMaxPending && lift.substitution !== undefined && lift.substitution !== null && lift.substitution.equipment !== EquipmentType.Bodyweight;
 }
 
 export function updateFinisher(state: GymSessionState, change: Partial<Omit<GymFinisher, 'protocolId' | 'trackId' | 'stepUp' | 'name' | 'prescription'>>): GymSessionState {
@@ -352,24 +378,28 @@ export function restAfterSet(state: GymSessionState, lift: number, set: number):
 }
 
 /**
- * After a training max is set the week plan comes back with weights: give a pending lift its planned
- * weights (sets not yet done keep nothing of the 0 kg) and clear the flag. Other lifts are untouched.
+ * The week plan came back with new weights (a training max was set or changed): sets not yet done take them,
+ * unless their weight was edited. A pending lift stops being pending. Replacements are left alone.
  */
 export function syncPendingLifts(state: GymSessionState, plan: WeekPlanDto): GymSessionState {
   let changed = false;
   const lifts = state.lifts.map((lift) => {
-    if (!lift.trainingMaxPending) return lift;
+    if (lift.substitution) return lift;
     const planned = plan.exercises.find((e) => e.exerciseId === lift.exerciseId);
     if (!planned || planned.metadata?.isTrainingMaxPending) return lift;
-    changed = true;
     const fresh = liftFromPlan(planned);
+    const plannedFor = (setNumber: number) => fresh.sets.find((f) => f.setNumber === setNumber)?.plannedWeight;
+    if (fresh.unit !== lift.unit) return lift;
+    if (!lift.trainingMaxPending && lift.sets.every((s) => (plannedFor(s.setNumber) ?? s.plannedWeight) === s.plannedWeight)) return lift;
+    changed = true;
     return {
       ...lift,
       trainingMaxPending: false,
       sets: lift.sets.map((s) => {
-        const p = fresh.sets.find((f) => f.setNumber === s.setNumber);
-        if (!p) return s;
-        return s.done ? { ...s, plannedWeight: p.plannedWeight } : { ...s, plannedWeight: p.plannedWeight, weight: p.weight };
+        const weight = plannedFor(s.setNumber);
+        if (weight === undefined) return s;
+        const untouched = !s.done && (lift.trainingMaxPending || s.weight === s.plannedWeight);
+        return { ...s, plannedWeight: weight, weight: untouched ? weight : s.weight };
       }),
       extraSet: lift.extraSet && !lift.extraSet.done ? { ...lift.extraSet, weight: fresh.extraSet?.weight ?? lift.extraSet.weight } : lift.extraSet,
     };
@@ -460,6 +490,8 @@ export function toFinishRequest(state: GymSessionState, endedAt: string): Finish
             completedSets: lift.sets
               .filter((s) => s.done)
               .map((s) => ({ setNumber: s.setNumber, weight: s.weight, weightUnit: unit(lift), actualReps: s.reps, wasAmrap: s.isAmrap })),
+            ...(lift.substitution && !lift.substitution.counts ? { wasTemporarySubstitution: true, substituteName: lift.name } : {}),
+            ...(lift.note ? { note: lift.note } : {}),
             ...(extra
               ? { extraSet: { setNumber: lift.sets.length + 1, weight: extra.weight, weightUnit: unit(lift), actualReps: extra.reps, wasAmrap: false } }
               : {}),

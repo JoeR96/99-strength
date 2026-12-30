@@ -165,8 +165,8 @@ describe('useWorkouts Hooks', () => {
     it('should fetch exercise library', async () => {
       const mockLibrary = {
         templates: [
-          { name: 'Squat', equipment: 0, description: 'Barbell squat' },
-          { name: 'Bench Press', equipment: 0, description: 'Barbell bench press' },
+          { name: 'Squat', equipment: 1, description: 'Barbell squat' },
+          { name: 'Bench Press', equipment: 1, description: 'Barbell bench press' },
         ],
       };
       vi.mocked(workoutsApi.getExerciseLibrary).mockResolvedValue(mockLibrary);

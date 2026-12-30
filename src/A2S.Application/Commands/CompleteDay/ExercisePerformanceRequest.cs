@@ -32,6 +32,15 @@ public sealed record ExercisePerformanceRequest
     public bool WasTemporarySubstitution { get; init; }
 
     /// <summary>
+    /// The exercise actually done when <see cref="WasTemporarySubstitution"/> is true (library name), so the
+    /// workout posted to Hevy shows it instead of the planned one.
+    /// </summary>
+    public string? SubstituteName { get; init; }
+
+    /// <summary>A note typed in gym mode; posted to Hevy with the exercise.</summary>
+    public string? Note { get; init; }
+
+    /// <summary>
     /// The bonus set on one side (<c>Exercise.ExtraSetSide</c>). Kept out of <see cref="CompletedSets"/>
     /// on purpose: it is posted to Hevy but never reaches progression evaluation.
     /// </summary>

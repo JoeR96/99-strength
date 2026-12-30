@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { GymChecklist } from './GymChecklist';
 import { freshGymSession, trackFinisherGymSession } from './gymFixtures';
@@ -21,8 +22,10 @@ function renderChecklist(state = trackFinisherGymSession(), onStartFinisher?: ()
       onFinish={noop}
       onStartFinisher={onStartFinisher}
       finisherStartLabel={finisherStartLabel}
-    />
+    />,
+    { wrapper: MemoryRouter }
   );
+  fireEvent.click(screen.getByTestId('open-finisher'));
 }
 
 describe('Start finisher on the finisher card', () => {

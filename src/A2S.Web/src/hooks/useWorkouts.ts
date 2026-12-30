@@ -121,7 +121,7 @@ export function useSubstituteExercise() {
     mutationFn: ({ workoutId, request }: { workoutId: string; request: SubstituteExerciseRequest }) =>
       workoutsApi.substituteExercise(workoutId, request),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: workoutKeys.current() });
+      queryClient.invalidateQueries({ queryKey: workoutKeys.all });
     },
   });
 }

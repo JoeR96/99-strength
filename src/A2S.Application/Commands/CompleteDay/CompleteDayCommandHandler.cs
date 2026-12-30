@@ -104,7 +104,9 @@ public sealed class CompleteDayCommandHandler : IRequestHandler<CompleteDayComma
             // happen before progression is applied so it builds on the real weight.
             foreach (var performanceRequest in request.Performances)
             {
-                if (dayExercises.TryGetValue(performanceRequest.ExerciseId, out var pendingEx)
+                // A swapped-in exercise's weight says nothing about the planned one.
+                if (!performanceRequest.WasTemporarySubstitution
+                    && dayExercises.TryGetValue(performanceRequest.ExerciseId, out var pendingEx)
                     && pendingEx.Progression.PendingWeightConfirmation
                     && performanceRequest.CompletedSets.Count > 0)
                 {
@@ -165,7 +167,8 @@ public sealed class CompleteDayCommandHandler : IRequestHandler<CompleteDayComma
             var pendingWeightExercises = new List<PendingWeightExerciseDto>();
             foreach (var performanceRequest in request.Performances)
             {
-                if (dayExercises.TryGetValue(performanceRequest.ExerciseId, out var ex)
+                if (!performanceRequest.WasTemporarySubstitution
+                    && dayExercises.TryGetValue(performanceRequest.ExerciseId, out var ex)
                     && ex.Progression.IsWeightPending
                     && performanceRequest.CompletedSets.Count > 0)
                 {

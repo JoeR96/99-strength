@@ -6,7 +6,7 @@ import type {
   DayNumber,
   ProgramVariant,
 } from "../types/workout";
-import { ExerciseCategory as ExerciseCategoryEnum } from "../types/workout";
+import { EquipmentType, ExerciseCategory as ExerciseCategoryEnum } from "../types/workout";
 
 /**
  * Smart defaults for exercise configuration based on exercise type
@@ -52,7 +52,7 @@ function getDefaultConfiguration(
   }
 
   // Barbell compounds (auxiliary exercises)
-  const isBarbell = template.equipment === 0; // EquipmentType.Barbell
+  const isBarbell = template.equipment === EquipmentType.Barbell;
   const isCompound =
     exerciseName.includes("row") ||
     exerciseName.includes("pull") ||

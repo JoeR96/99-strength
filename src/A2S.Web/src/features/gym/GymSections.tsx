@@ -1,6 +1,6 @@
-/** The warm-up list, the finisher card, the rest timer bar and the Hevy status line of gym mode. */
+/** The warm-up list, the finisher card, the collapsed rows, the rest timer and the Hevy status line of gym mode. */
 
-import { Check, CloudOff, RefreshCw, Timer } from 'lucide-react';
+import { Check, ChevronDown, CloudOff, RefreshCw, Timer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -215,6 +215,7 @@ export function FixedFinisherCard({ finisher, onToggle }: { finisher: GymFinishe
   );
 }
 
+/** The rest countdown, docked at the bottom where the thumb is. */
 export function RestTimerBar({
   remaining,
   total,
@@ -228,30 +229,86 @@ export function RestTimerBar({
 }) {
   const percent = total > 0 ? Math.round((remaining / total) * 100) : 0;
   return (
-    <div className="sticky top-0 z-20 animate-rise border-b border-border surface-bar px-4 py-2" role="region" aria-label="Rest timer" data-testid="rest-timer">
-      <div className="mx-auto flex max-w-2xl items-center gap-2">
-        <Timer className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-        <span className="min-w-0 flex-1 text-2xl font-semibold tabular-nums text-foreground" role="timer" aria-label={`Rest: ${formatClock(remaining)} left`}>
-          {formatClock(remaining)}
-        </span>
-        <Button type="button" variant="outline" size="sm" className="h-11 px-3" onClick={() => onAdjust(-15)} aria-label="15 seconds less rest">
-          −15
+    <div
+      className="fixed inset-x-0 bottom-0 z-20 animate-rise border-t border-border surface-bar pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+      role="region"
+      aria-label="Rest timer"
+      data-testid="rest-timer"
+    >
+      <div className="h-1 bg-foreground/10" aria-hidden="true">
+        <div className="h-full bg-primary transition-[width] duration-1000 ease-linear" style={{ width: `${percent}%` }} />
+      </div>
+      <div className="mx-auto flex max-w-2xl items-center gap-2 px-4 pt-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-[0.8125rem] text-muted-foreground">Rest</p>
+          <p className="font-display text-3xl font-bold leading-none tabular-nums" role="timer" aria-label={`Rest: ${formatClock(remaining)} left`}>
+            {formatClock(remaining)}
+          </p>
+        </div>
+        <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => onAdjust(-15)}>
+          <span aria-hidden="true">−15</span>
+          <span className="sr-only">15 seconds less rest</span>
         </Button>
-        <Button type="button" variant="outline" size="sm" className="h-11 px-3" onClick={() => onAdjust(15)} aria-label="15 seconds more rest">
-          +15
+        <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => onAdjust(15)}>
+          <span aria-hidden="true">+15</span>
+          <span className="sr-only">15 seconds more rest</span>
         </Button>
-        <Button type="button" size="sm" className="h-11 px-3" onClick={onSkip}>
+        <Button type="button" size="sm" className="rounded-full" onClick={onSkip}>
           Skip
         </Button>
-      </div>
-      <div className="mx-auto mt-2 h-1 max-w-2xl overflow-hidden rounded-full bg-foreground/10" aria-hidden="true">
-        <div className="h-full rounded-full bg-primary transition-[width] duration-1000 ease-linear" style={{ width: `${percent}%` }} />
       </div>
     </div>
   );
 }
 
-/** Where a finished session stands in Hevy, with Retry while it is not there yet. */
+/** A section that is not open: one line, tap to open it. */
+export function CollapsedSection({ title, detail, done, onOpen, testId }: { title: string; detail?: string; done: boolean; onOpen: () => void; testId?: string }) {
+  return (
+    <button
+      type="button"
+      className="flex min-h-16 w-full items-center gap-3 rounded-xl border border-border bg-card px-4 py-2.5 text-left transition-colors hover:bg-foreground/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      aria-expanded={false}
+      onClick={onOpen}
+      data-testid={testId}
+    >
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-medium">{title}</span>
+        {detail && <span className="block truncate text-[0.8125rem] text-muted-foreground">{detail}</span>}
+      </span>
+      {done ? (
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-success text-success-foreground">
+          <Check className="size-5" aria-hidden="true" />
+          <span className="sr-only">Done</span>
+        </span>
+      ) : (
+        <ChevronDown className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+      )}
+    </button>
+  );
+}
+
+/** "Replaced for today", with the two ways it can go. */
+export function ReplacedBanner({ name, canUndo, keeping, onUndo, onKeep }: { name: string; canUndo: boolean; keeping: boolean; onUndo: () => void; onKeep?: () => void }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-1 rounded-xl bg-foreground/[0.08] py-1 pl-4 pr-1" role="status" data-testid="replaced-banner">
+      <p className="min-w-0 flex-1 truncate py-2 text-[0.9375rem]">
+        Replaced for today<span className="sr-only">: {name}</span>
+      </p>
+      {canUndo && (
+        <Button type="button" variant="link" size="sm" className="px-3" onClick={onUndo}>
+          Undo
+        </Button>
+      )}
+      {onKeep && (
+        <Button type="button" variant="link" size="sm" className="px-3" onClick={onKeep} disabled={keeping}>
+          {keeping ? 'Saving…' : 'Keep for good'}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+/** Shown only while a finished session is not in Hevy yet, with Retry. */
 export function GymHevyStatus({
   status,
   queued = false,
@@ -263,17 +320,8 @@ export function GymHevyStatus({
   onRetry?: () => void;
   retrying?: boolean;
 }) {
-  if (status === 'Posted' || status === 'UpdatePending') {
-    return (
-      <div className="mb-6 flex items-center gap-2 rounded-lg border border-success/60 bg-success/10 p-4 text-foreground" data-testid="gym-hevy-status">
-        <Check className="h-5 w-5 text-success" aria-hidden="true" />
-        <span>In Hevy</span>
-      </div>
-    );
-  }
-  if (status === 'Skipped' || status === null) {
-    if (!queued) return null;
-  }
+  // In Hevy, or nothing to send: no news.
+  if (!queued && status !== 'Pending' && status !== 'Failed') return null;
   const text = queued
     ? 'Saved on this phone. It finishes and goes to Hevy when you are back online.'
     : status === 'Failed'

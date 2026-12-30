@@ -6,7 +6,7 @@ import type { WorkoutTemplate } from "@/data/workoutTemplates";
 
 const library: ExerciseLibrary = {
   templates: [
-    { name: "Squat Barbell", equipment: 0, description: "", defaultSets: 4, defaultRepRange: { minimum: 8, maximum: 12 } },
+    { name: "Squat Barbell", equipment: 1, description: "", defaultSets: 4, defaultRepRange: { minimum: 8, maximum: 12 } },
   ],
 };
 
