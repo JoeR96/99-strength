@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { GymSessionSettings } from './GymSessionSettings';
+import { GymSessionRow } from './GymSessionRow';
 import { planFixture } from '@/mocks/fixtures/plan';
 import { mobilityA, stairFinisher } from '@/features/gym/gymFixtures';
 import { plansApi } from '@/api/plans';
@@ -14,12 +14,12 @@ function renderSettings() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <GymSessionSettings />
+      <GymSessionRow />
     </QueryClientProvider>
   );
 }
 
-describe('GymSessionSettings', () => {
+describe('GymSessionRow', () => {
   beforeEach(() => {
     vi.spyOn(plansApi, 'getActive').mockResolvedValue(planFixture);
     vi.spyOn(mobilityRoutinesApi, 'list').mockResolvedValue([mobilityA]);
@@ -29,11 +29,12 @@ describe('GymSessionSettings', () => {
   it('sets a lift slot’s finisher and saves the whole schedule', async () => {
     const update = vi.spyOn(plansApi, 'updateSchedule').mockResolvedValue({ plan: planFixture });
     renderSettings();
+    fireEvent.click(await screen.findByRole('button', { name: /Warm-ups and finishers/ }));
 
     const finisher = (await screen.findAllByLabelText('Finisher'))[0];
     await screen.findAllByRole('option', { name: 'Stair finisher' });
     fireEvent.change(finisher, { target: { value: stairFinisher.id } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save gym sessions' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(update).toHaveBeenCalledTimes(1));
     const [planId, schedule] = update.mock.calls[0];
@@ -45,10 +46,11 @@ describe('GymSessionSettings', () => {
   it('chooses the treadmill cool-down as a lift slot’s finisher', async () => {
     const update = vi.spyOn(plansApi, 'updateSchedule').mockResolvedValue({ plan: planFixture });
     renderSettings();
+    fireEvent.click(await screen.findByRole('button', { name: /Warm-ups and finishers/ }));
 
     const finisher = (await screen.findAllByLabelText('Finisher'))[0];
     fireEvent.change(finisher, { target: { value: 'fixed:treadmill-10' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save gym sessions' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(update).toHaveBeenCalledTimes(1));
     const fixed = update.mock.calls[0][1].filter((s) => s.finisherFixed);

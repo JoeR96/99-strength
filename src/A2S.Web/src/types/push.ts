@@ -10,6 +10,8 @@ export interface PushSubscriptionDto {
   userAgent: string | null;
   /** Local time the "time to train" nudge is wanted, `HH:mm:ss`. */
   sessionStartTime: string;
+  sessionNudgeEnabled: boolean;
+  habitNudgeEnabled: boolean;
   createdAtUtc: string;
 }
 
@@ -20,4 +22,7 @@ export interface SubscribePushRequest {
   userAgent?: string | null;
   /** `HH:mm` or `HH:mm:ss`; omitted keeps the stored time (17:30 for a new subscription). */
   sessionStartTime?: string | null;
+  /** Which daily nudges this device gets; left out keeps the stored choice (on for a new device). */
+  sessionNudgeEnabled?: boolean | null;
+  habitNudgeEnabled?: boolean | null;
 }

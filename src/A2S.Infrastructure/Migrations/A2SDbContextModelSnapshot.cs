@@ -803,10 +803,16 @@ namespace A2S.Infrastructure.Migrations
                         .HasMaxLength(2048)
                         .HasColumnType("character varying(2048)");
 
+                    b.Property<bool>("HabitNudgeEnabled")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("P256dh")
                         .IsRequired()
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
+
+                    b.Property<bool>("SessionNudgeEnabled")
+                        .HasColumnType("boolean");
 
                     b.Property<TimeOnly>("SessionStartTime")
                         .HasColumnType("time without time zone");

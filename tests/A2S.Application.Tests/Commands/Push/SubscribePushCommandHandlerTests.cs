@@ -58,6 +58,21 @@ public class SubscribePushCommandHandlerTests
     }
 
     [Fact]
+    public async Task NudgeChoices_DefaultToOn_AndANullKeepsTheStoredOne()
+    {
+        var existing = PushSubscription.Create(Joe, Endpoint, "p", "a", null, _clock.NowUtc());
+        _pushes.GetByEndpointAsync(Joe, Endpoint, Arg.Any<CancellationToken>()).Returns(existing);
+        var handler = new SubscribePushCommandHandler(_pushes, _unitOfWork, _currentUser, _clock);
+
+        var off = await handler.Handle(new SubscribePushCommand(Endpoint, "p", "a", null, null, HabitNudgeEnabled: false), CancellationToken.None);
+        var kept = await handler.Handle(new SubscribePushCommand(Endpoint, "p", "a", null, null), CancellationToken.None);
+
+        off.Value.SessionNudgeEnabled.Should().BeTrue();
+        off.Value.HabitNudgeEnabled.Should().BeFalse();
+        kept.Value.HabitNudgeEnabled.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task BadEndpoint_IsADomainRuleViolation()
     {
         var handler = new SubscribePushCommandHandler(_pushes, _unitOfWork, _currentUser, _clock);

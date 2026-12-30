@@ -21,7 +21,7 @@ export interface StatefulPushOptions {
 export function statefulPushHandlers(options: StatefulPushOptions = {}): PushHandlers {
   const { subscribed = false, unconfigured = false, sessionStartTime = '17:30:00' } = options;
   let subscriptions: PushSubscriptionDto[] = subscribed
-    ? [{ id: 'sub-1', endpoint: STORY_ENDPOINT, userAgent: 'Story', sessionStartTime, createdAtUtc: '2026-11-09T08:00:00Z' }]
+    ? [{ id: 'sub-1', endpoint: STORY_ENDPOINT, userAgent: 'Story', sessionStartTime, sessionNudgeEnabled: true, habitNudgeEnabled: true, createdAtUtc: '2026-11-09T08:00:00Z' }]
     : [];
 
   return {
@@ -30,9 +30,13 @@ export function statefulPushHandlers(options: StatefulPushOptions = {}): PushHan
     subscribe: async (request) => {
       const existing = subscriptions.find((s) => s.endpoint === request.endpoint);
       const time = request.sessionStartTime ? `${request.sessionStartTime.slice(0, 5)}:00` : existing?.sessionStartTime ?? '17:30:00';
+      const nudges = {
+        sessionNudgeEnabled: request.sessionNudgeEnabled ?? existing?.sessionNudgeEnabled ?? true,
+        habitNudgeEnabled: request.habitNudgeEnabled ?? existing?.habitNudgeEnabled ?? true,
+      };
       const dto: PushSubscriptionDto = existing
-        ? { ...existing, sessionStartTime: time }
-        : { id: `sub-${subscriptions.length + 1}`, endpoint: request.endpoint, userAgent: request.userAgent ?? null, sessionStartTime: time, createdAtUtc: new Date().toISOString() };
+        ? { ...existing, ...nudges, sessionStartTime: time }
+        : { id: `sub-${subscriptions.length + 1}`, endpoint: request.endpoint, userAgent: request.userAgent ?? null, sessionStartTime: time, ...nudges, createdAtUtc: new Date().toISOString() };
       subscriptions = existing ? subscriptions.map((s) => (s.endpoint === dto.endpoint ? dto : s)) : [...subscriptions, dto];
       return dto;
     },

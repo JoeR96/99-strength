@@ -2,10 +2,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
-import { HeartRateSettings, validateZones } from './HeartRateSettings';
-import { RoutinePushSetting } from './RoutinePushSetting';
+import { HeartRateRows } from './HeartRateRows';
+import { validateZones } from './heartRateZones';
 import { cardioTracksApi } from '@/api/cardioTracks';
-import { usersApi } from '@/api/users';
 
 vi.mock('react-hot-toast', () => ({ default: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 
@@ -20,15 +19,16 @@ function wrap(ui: ReactNode) {
   return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
 }
 
-describe('HeartRateSettings', () => {
+describe('HeartRateRows', () => {
   beforeEach(() => {
     vi.spyOn(cardioTracksApi, 'getZones').mockResolvedValue(zones);
   });
 
   it('shows the bpm range of each zone and saves edited floors', async () => {
     const setZones = vi.spyOn(cardioTracksApi, 'setZones').mockResolvedValue({ ...zones, lowerPercents: [55, 65, 75, 85, 92] });
-    wrap(<HeartRateSettings />);
+    wrap(<HeartRateRows />);
 
+    fireEvent.click(await screen.findByRole('button', { name: /Heart-rate zones/ }));
     expect(await screen.findByText('114–133')).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Z1'), { target: { value: '55' } });
     fireEvent.change(screen.getByLabelText('Z2'), { target: { value: '65' } });
@@ -42,33 +42,35 @@ describe('HeartRateSettings', () => {
 
   it('sends null zones for the WHOOP defaults, and refuses floors that do not rise', async () => {
     const setZones = vi.spyOn(cardioTracksApi, 'setZones').mockResolvedValue(zones);
-    wrap(<HeartRateSettings />);
+    wrap(<HeartRateRows />);
 
+    fireEvent.click(await screen.findByRole('button', { name: /Heart-rate zones/ }));
     fireEvent.change(await screen.findByLabelText('Z3'), { target: { value: '55' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(screen.getByRole('alert')).toHaveTextContent('start above');
 
-    fireEvent.click(screen.getByRole('button', { name: 'WHOOP zones' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Use WHOOP zones' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(setZones).toHaveBeenCalledWith(190, null));
+  });
+
+  it('shows both current values, and saves a new max with the stored zones', async () => {
+    const setZones = vi.spyOn(cardioTracksApi, 'setZones').mockResolvedValue({ ...zones, maxHeartRate: 185 });
+    wrap(<HeartRateRows />);
+
+    expect(await screen.findByRole('button', { name: /Heart-rate zones/ })).toHaveTextContent('WHOOP');
+    const row = screen.getByRole('button', { name: /Max heart rate/ });
+    expect(row).toHaveTextContent('190 bpm');
+    fireEvent.click(row);
+    fireEvent.change(screen.getByLabelText('Beats per minute'), { target: { value: '185' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(setZones).toHaveBeenCalledWith(185, null));
+    expect(await screen.findByText('185 bpm')).toBeInTheDocument();
   });
 
   it('validates max HR', () => {
     expect(validateZones(250, [50, 60, 70, 80, 90])).toMatch(/100 to 240/);
     expect(validateZones(null, [50, 60, 70, 80, 90])).toBeNull();
-  });
-});
-
-describe('RoutinePushSetting', () => {
-  it('is on by default and turns off', async () => {
-    vi.spyOn(usersApi, 'getPreferences').mockResolvedValue({ pushRoutinesToHevy: true });
-    const set = vi.spyOn(usersApi, 'setPreferences').mockResolvedValue({ pushRoutinesToHevy: false });
-    wrap(<RoutinePushSetting />);
-
-    const toggle = await screen.findByRole('switch', { name: 'Push routines into Hevy' });
-    expect(toggle).toBeChecked();
-    fireEvent.click(toggle);
-
-    await waitFor(() => expect(set).toHaveBeenCalledWith({ pushRoutinesToHevy: false }));
   });
 });

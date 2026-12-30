@@ -13,7 +13,9 @@ public sealed record SubscribePushCommand(
     string P256dh,
     string Auth,
     string? UserAgent,
-    TimeOnly? SessionStartTime) : ICommand<Result<PushSubscriptionDto>>;
+    TimeOnly? SessionStartTime,
+    bool? SessionNudgeEnabled = null,
+    bool? HabitNudgeEnabled = null) : ICommand<Result<PushSubscriptionDto>>;
 
 public sealed class SubscribePushCommandValidator : AbstractValidator<SubscribePushCommand>
 {

@@ -1,5 +1,5 @@
 /**
- * "Desktop widget tokens" on Settings. A token lets a program that cannot sign in
+ * "Desktop widget tokens" on You. A token lets a program that cannot sign in
  * (the Terran CC habit widget) read and log habits. Create one, copy it from the
  * read-only field (it is shown once), and revoke it from the list when it is no
  * longer needed.
@@ -10,7 +10,8 @@ import { Copy, KeyRound } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { ListRow } from '@/components/ui/list-group';
+import { Sheet } from '@/components/ui/sheet';
 import { useConfirmDialog } from '@/hooks/useConfirmDialog';
 import { useApiTokens, useCreateApiToken, useRevokeApiToken } from '@/hooks/useApiTokens';
 import {
@@ -40,6 +41,27 @@ function serverMessage(error: unknown, fallback: string): string {
   return data?.detail || fallback;
 }
 
+/** One row with how many tokens there are, opening the list. */
+export function ApiTokensRow() {
+  const [open, setOpen] = useState(false);
+  const tokens = useApiTokens();
+  const count = tokens.data?.filter((token) => token.revokedAt === null).length;
+  return (
+    <>
+      <ListRow label="Desktop widget tokens" value={count === undefined ? undefined : count === 0 ? 'None' : count} onClick={() => setOpen(true)} />
+      {open && (
+        <Sheet
+          title="Desktop widget tokens"
+          description="A token lets a program on your computer, such as the Terran CC widget, read and log your habits and weigh-ins and read today's plan. It can't change anything else."
+          onClose={() => setOpen(false)}
+        >
+          <ApiTokensSettings />
+        </Sheet>
+      )}
+    </>
+  );
+}
+
 export function ApiTokensSettings({ justCreated }: ApiTokensSettingsProps) {
   const tokens = useApiTokens();
   const create = useCreateApiToken();
@@ -63,15 +85,7 @@ export function ApiTokensSettings({ justCreated }: ApiTokensSettingsProps) {
   };
 
   return (
-    <Card data-testid="api-tokens-settings">
-      <CardHeader>
-        <CardTitle>Desktop widget tokens</CardTitle>
-        <CardDescription>
-          A token lets a program on your computer, such as the Terran CC habit widget, read and log your habits
-          and weigh-ins without signing in. It can also read today's plan. It can't change anything else.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
+    <div className="space-y-6" data-testid="api-tokens-settings">
         <form className="flex flex-wrap items-end gap-3" onSubmit={submit}>
           <div className="min-w-0 flex-1 basis-48">
             <label htmlFor="api-token-name" className="text-sm font-medium text-foreground">
@@ -102,8 +116,7 @@ export function ApiTokensSettings({ justCreated }: ApiTokensSettingsProps) {
         {created && <NewToken created={created} onDone={() => setCreated(null)} />}
 
         <TokenList tokens={active} isLoading={tokens.isLoading} isError={tokens.isError} />
-      </CardContent>
-    </Card>
+    </div>
   );
 }
 

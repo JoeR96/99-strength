@@ -1,16 +1,47 @@
 /**
- * Hevy Settings Component
- * Lets the user store, replace or remove their Hevy API key. The key is only ever sent to our
+ * You → Hevy → Account: a row saying whether Hevy is connected, opening a sheet to store, replace or remove their Hevy API key. The key is only ever sent to our
  * server (which encrypts it); the UI shows just its last four characters afterwards.
  */
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { ListRow } from '@/components/ui/list-group';
+import { Sheet } from '@/components/ui/sheet';
+import { cn } from '@/lib/utils';
 import { useHevy } from '@/contexts/HevyContext';
 
-export function HevySettings() {
+function keyStatus(isValidating: boolean, isValid: boolean | null): string {
+  if (isValidating) return 'Checking…';
+  if (isValid) return 'Connected';
+  return isValid === false ? 'Invalid API key' : 'Saved, not checked yet';
+}
+
+export function HevyAccountRow() {
+  const { isConfigured, isValidating, isValid } = useHevy();
+  const [open, setOpen] = useState(false);
+  const value = isConfigured ? keyStatus(isValidating, isValid) : 'Not connected';
+  return (
+    <>
+      <ListRow
+        label="Account"
+        value={<span className={cn(isConfigured && isValid && 'text-success', isConfigured && isValid === false && 'text-destructive')}>{value}</span>}
+        onClick={() => setOpen(true)}
+      />
+      {open && (
+        <Sheet
+          title="Hevy account"
+          description="Connecting needs Hevy Pro. Your key is encrypted on our server and never shown again."
+          onClose={() => setOpen(false)}
+        >
+          <HevyKeyForm />
+        </Sheet>
+      )}
+    </>
+  );
+}
+
+function HevyKeyForm() {
   const { isConfigured, keyLastFour, isValidating, isValid, setApiKey, clearApiKey } = useHevy();
   const [inputKey, setInputKey] = useState('');
   const [replacing, setReplacing] = useState(false);
@@ -33,37 +64,10 @@ export function HevySettings() {
     setReplacing(false);
   };
 
-  const statusLabel = isValidating
-    ? 'Validating...'
-    : isValid
-      ? 'Connected'
-      : isValid === false
-        ? 'Invalid API key'
-        : 'Saved, not yet verified';
+  const statusLabel = keyStatus(isValidating, isValid);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <svg className="h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-          </svg>
-          Hevy Integration
-        </CardTitle>
-        <CardDescription>
-          Connect your Hevy account to sync workouts. Requires a{' '}
-          <a
-            href="https://hevy.com/settings?developer"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-primary underline"
-          >
-            Hevy Pro subscription
-          </a>
-          . Your key is encrypted on our server and never shown again.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <div className="space-y-4">
         {isConfigured && (
           <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/30 border border-border/50">
             <div
@@ -114,7 +118,7 @@ export function HevySettings() {
               disabled={!inputKey.trim() || isValidating}
               className="w-full min-h-11"
             >
-              {isValidating ? 'Validating...' : isConfigured ? 'Save new key' : 'Connect Hevy'}
+              {isValidating ? 'Checking…' : isConfigured ? 'Save new key' : 'Connect Hevy'}
             </Button>
           )}
           {isConfigured && !replacing && (
@@ -133,7 +137,6 @@ export function HevySettings() {
             </Button>
           )}
         </div>
-      </CardContent>
-    </Card>
+    </div>
   );
 }

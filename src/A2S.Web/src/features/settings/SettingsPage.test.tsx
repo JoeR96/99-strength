@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -70,7 +70,7 @@ describe('SettingsPage', () => {
   it('renders the settings page', () => {
     renderSettings();
     expect(screen.getByRole('heading', { level: 1, name: 'You' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /How progression works/ })).toHaveAttribute('href', '/progression');
+    expect(screen.getByRole('link', { name: /Habits/ })).toHaveAttribute('href', '/habits');
   });
 
   it('no longer offers the destructive seed-data action', () => {
@@ -80,15 +80,17 @@ describe('SettingsPage', () => {
 
   it('shows Hevy key management with only the last four characters', () => {
     renderSettings();
-    expect(screen.getByText(/Hevy Integration/i)).toBeInTheDocument();
+    const row = screen.getByRole('button', { name: /Account/ });
+    expect(row).toHaveTextContent('Connected');
+    fireEvent.click(row);
     expect(screen.getByTestId('hevy-key-masked')).toHaveTextContent('7781');
     expect(screen.getByText(/Replace key/i)).toBeInTheDocument();
     expect(screen.getByText(/Remove key/i)).toBeInTheDocument();
   });
 
-  it('has the desktop widget tokens section', async () => {
+  it('has the desktop widget tokens in a sheet', async () => {
     renderSettings();
-    expect(screen.getByText('Desktop widget tokens')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Desktop widget tokens/ }));
     expect(await screen.findByTestId('api-tokens-empty')).toBeInTheDocument();
   });
 
@@ -109,9 +111,8 @@ describe('SettingsPage', () => {
     });
   });
 
-  it('shows export button', () => {
+  it('offers the export', () => {
     renderSettings();
-    const exportElements = screen.getAllByText(/Export/i);
-    expect(exportElements.length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: /Export my data/ })).toBeInTheDocument();
   });
 });

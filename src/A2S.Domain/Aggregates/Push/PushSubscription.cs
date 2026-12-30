@@ -60,6 +60,12 @@ public sealed class PushSubscription : AggregateRoot<PushSubscriptionId>
     /// <summary>Local (Europe/London) time the session nudge is wanted.</summary>
     public TimeOnly SessionStartTime { get; private set; }
 
+    /// <summary>This device wants the "time to train" nudge.</summary>
+    public bool SessionNudgeEnabled { get; private set; } = true;
+
+    /// <summary>This device wants the 20:00 "still under minimum" habit nudge.</summary>
+    public bool HabitNudgeEnabled { get; private set; } = true;
+
     public DateTimeOffset CreatedAtUtc { get; private set; }
 
     public static PushSubscription Create(
@@ -91,6 +97,13 @@ public sealed class PushSubscription : AggregateRoot<PushSubscriptionId>
     }
 
     public void SetSessionStartTime(TimeOnly time) => SessionStartTime = time;
+
+    /// <summary>Which daily nudges this device wants; null keeps the stored choice.</summary>
+    public void SetNudges(bool? session, bool? habits)
+    {
+        SessionNudgeEnabled = session ?? SessionNudgeEnabled;
+        HabitNudgeEnabled = habits ?? HabitNudgeEnabled;
+    }
 
     private static string CheckEndpoint(string endpoint)
     {

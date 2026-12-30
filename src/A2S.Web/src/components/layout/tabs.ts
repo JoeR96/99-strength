@@ -33,7 +33,7 @@ export const TABS: TabDefinition[] = [
     to: '/settings',
     label: 'You',
     icon: CircleUser,
-    matches: ['/settings', '/progression', '/hevy', '/simulate', '/habits'],
+    matches: ['/settings', '/hevy', '/simulate', '/habits'],
   },
 ];
 

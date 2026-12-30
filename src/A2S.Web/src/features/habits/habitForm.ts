@@ -95,3 +95,12 @@ export function validateHabitForm(values: HabitFormValues): HabitFormResult {
 export function toUpdateRequest(request: Omit<CreateHabitRequest, 'order'>, order: number): UpdateHabitRequest {
   return { name: request.name, target: request.target, minimum: request.minimum, unit: request.unit, order, icon: request.icon, ...(request.step !== undefined ? { step: request.step } : {}) };
 }
+
+/** "6 bottles a day, at least 4"; a tick, or a reading logged once, is just "Daily". */
+export function describeHabit(habit: Pick<HabitDto, 'name' | 'type' | 'target' | 'minimum' | 'unit'>): string {
+  if (habit.type === 'Checkbox' || (habit.type === 'Numeric' && habit.target === 1)) return 'Daily';
+  // "2 walks a day" under a habit called Walks says it twice.
+  const unit = habit.unit && habit.unit.toLowerCase() !== habit.name.toLowerCase() ? ` ${habit.unit}` : '';
+  const daily = `${habit.target}${unit} a day`;
+  return habit.minimum > 0 && habit.minimum < habit.target ? `${daily}, at least ${habit.minimum}` : daily;
+}
