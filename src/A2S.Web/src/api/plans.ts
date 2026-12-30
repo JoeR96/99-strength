@@ -29,9 +29,9 @@ export function isNotFound(error: unknown): boolean {
 
 /** `/api/v1/plans`: the Whole Plan beside the A2S2 workout. */
 export const plansApi = {
-  /** Replaces the weekly schedule (used to set a lift slot's warm-up and finisher). */
-  updateSchedule: async (planId: string, schedule: ScheduledSessionDto[]): Promise<{ plan: TrainingPlanDto }> => {
-    const response = await apiClient.put<{ plan: TrainingPlanDto }>(`/plans/${planId}/schedule`, { schedule });
+  /** Replaces the weekly schedule (Your week, warm-ups and finishers); soft warnings come back with it. */
+  updateSchedule: async (planId: string, schedule: ScheduledSessionDto[]): Promise<{ plan: TrainingPlanDto; warnings?: { code: string; message: string }[] }> => {
+    const response = await apiClient.put<{ plan: TrainingPlanDto; warnings?: { code: string; message: string }[] }>(`/plans/${planId}/schedule`, { schedule });
     return response.data;
   },
 

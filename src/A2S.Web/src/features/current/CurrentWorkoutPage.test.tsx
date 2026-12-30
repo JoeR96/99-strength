@@ -5,6 +5,10 @@ import { MemoryRouter } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { CurrentWorkoutPage } from './CurrentWorkoutPage';
 import { installPlansHandlers, plansHandlers } from '@/mocks/handlers/plans';
+import { planFixture } from '@/mocks/fixtures/plan';
+import { WALK_TRACK_ID } from '@/mocks/fixtures/cardioTracks';
+import { addTrack } from '@/features/train/weekSchedule';
+import type { DayOfWeek } from '@/types/plan';
 import { installHabitsHandlers, habitsHandlers } from '@/mocks/handlers/habits';
 import { installBodyWeightHandlers, bodyWeightHandlers } from '@/mocks/handlers/bodyWeight';
 import { installWorkoutsHandlers, workoutsHandlers } from '@/mocks/handlers/workouts';
@@ -65,6 +69,18 @@ describe('CurrentWorkoutPage', () => {
     expect(hero).toHaveTextContent('2 more sessions to step up');
     expect(screen.getByTestId('start-workout')).toHaveAttribute('href', '/gym/1');
     expect(screen.queryByText(/rest day/i)).not.toBeInTheDocument();
+  });
+
+  it('leaves out a cardio track the week puts on another day', async () => {
+    const now = new Date();
+    const tomorrow = ((now.getDay() + 1) % 7) as DayOfWeek;
+    installPlansHandlers({
+      ...plansHandlers.default(),
+      getActive: async () => ({ ...planFixture, schedule: addTrack(planFixture.schedule, tomorrow, { id: WALK_TRACK_ID, name: 'Walk builder' }) }),
+    });
+    renderPage();
+    expect(await screen.findByTestId('current-session')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Log Walk builder' })).not.toBeInTheDocument());
   });
 
   it('mid-cycle: the current session is the next one to do, and the one after it opens as a preview', async () => {

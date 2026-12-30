@@ -17,6 +17,7 @@ import type { WorkoutDto } from '@/types/workoutDtos';
 import { routineMinutes } from '@/features/routines/routinePlayer';
 import { ProgramMenu, SwitchProgramSheet } from './ProgramSheets';
 import { WeekSessions } from './WeekSessions';
+import { YourWeekRow } from './YourWeek';
 
 function ProgramCard({ workout, onMenu }: { workout: WorkoutDto; onMenu: () => void }) {
   return (
@@ -91,6 +92,7 @@ export function TrainPage() {
           <>
             <ProgramCard workout={workout} onMenu={() => setSheet('menu')} />
             <WeekSessions workout={workout} cycle={cycle} />
+            <YourWeekRow />
           </>
         ) : (
           <NoProgram onSwitch={() => setSheet('switch')} />
