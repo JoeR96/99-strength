@@ -32,7 +32,10 @@ export interface PlayerOptions {
   secondsPerBreath?: number;
 }
 
+/** Time to get into position before each step. */
 export const PREP_SECONDS = 5;
+/** The countdown between pressing Play and the first step. */
+export const START_SECONDS = 3;
 /** Rough seconds per rep, for the time estimate only. */
 const SECONDS_PER_REP = 3;
 
@@ -131,7 +134,7 @@ export function initialState(steps: PlayerStep[]): PlayerState {
     steps,
     index: 0,
     phase: steps.length === 0 ? 'finished' : 'prep',
-    remaining: steps.length === 0 ? null : PREP_SECONDS,
+    remaining: steps.length === 0 ? null : START_SECONDS,
     paused: false,
     done: steps.map(() => false),
   };

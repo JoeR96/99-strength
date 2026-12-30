@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { Toaster } from 'react-hot-toast';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { RoutineDetailPage } from './RoutineDetailPage';
 import { RoutinePlayerPage } from './RoutinePlayerPage';
 import { mobilityRoutinesApi } from '@/api/mobilityRoutines';
 import { installMobilityRoutinesHandlers, mobilityRoutinesHandlers } from '@/mocks/handlers/mobilityRoutines';
@@ -14,14 +15,16 @@ vi.mock('@/lib/localDate', async (importOriginal) => {
   return { ...actual, todayLocal: vi.fn(() => '2026-11-11') };
 });
 
+vi.mock('@clerk/clerk-react', () => ({ useUser: () => ({ user: null }), UserButton: () => null }));
 vi.mock('./playerEffects', () => ({ beep: vi.fn(), primeAudio: vi.fn(), useWakeLock: vi.fn() }));
 
-function renderPlayer() {
+function renderRoutine(page: '' | '/play' = '') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={[`/routines/${MOBILITY_YOGA_ID}/play`]}>
+      <MemoryRouter initialEntries={[`/routines/${MOBILITY_YOGA_ID}${page}`]}>
         <Routes>
+          <Route path="/routines/:id" element={<RoutineDetailPage />} />
           <Route path="/routines/:id/play" element={<RoutinePlayerPage />} />
         </Routes>
       </MemoryRouter>
@@ -35,11 +38,11 @@ beforeEach(() => {
   installPlansHandlers(plansHandlers.homeYoga());
 });
 
-describe('Routine progress on the Ready screen', () => {
+describe('Routine progress on the routine page', () => {
   beforeEach(() => installMobilityRoutinesHandlers(mobilityRoutinesHandlers.homePending()));
 
   it('lists each drill level and dose, the pending suggestion and recent changes with reasons', async () => {
-    renderPlayer();
+    renderRoutine();
 
     expect(await screen.findByRole('heading', { name: 'Progress' })).toBeInTheDocument();
     expect(screen.getByText('Level 1 · 3 × 30 s')).toBeInTheDocument();
@@ -50,7 +53,7 @@ describe('Routine progress on the Ready screen', () => {
 
   it('Accept moves the drill up a level and the prompt goes', async () => {
     const respond = vi.spyOn(mobilityRoutinesApi, 'respondToSuggestion');
-    renderPlayer();
+    renderRoutine();
 
     fireEvent.click(await screen.findByRole('button', { name: 'Accept' }));
 
@@ -61,7 +64,7 @@ describe('Routine progress on the Ready screen', () => {
 
   it('Not yet declines and keeps the level', async () => {
     const respond = vi.spyOn(mobilityRoutinesApi, 'respondToSuggestion');
-    renderPlayer();
+    renderRoutine();
 
     fireEvent.click(await screen.findByRole('button', { name: 'Not yet' }));
 
@@ -72,7 +75,7 @@ describe('Routine progress on the Ready screen', () => {
 
   it('Undo last change calls the server', async () => {
     const undo = vi.spyOn(mobilityRoutinesApi, 'undoProgression');
-    renderPlayer();
+    renderRoutine();
 
     fireEvent.click(await screen.findByTestId('undo-progression'));
 
@@ -82,7 +85,7 @@ describe('Routine progress on the Ready screen', () => {
   it('says so when answering fails offline', async () => {
     installMobilityRoutinesHandlers({ ...mobilityRoutinesHandlers.homePending(), respondToSuggestion: () => Promise.reject(new Error('Network Error')) });
     const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
-    renderPlayer();
+    renderRoutine();
 
     fireEvent.click(await screen.findByRole('button', { name: 'Accept' }));
 
@@ -96,9 +99,9 @@ describe('Level suggestion on the finish screen', () => {
     installMobilityRoutinesHandlers(mobilityRoutinesHandlers.homeLevelUp());
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const respond = vi.spyOn(mobilityRoutinesApi, 'respondToSuggestion');
-    renderPlayer();
+    renderRoutine('/play');
 
-    fireEvent.click(await screen.findByTestId('start-routine'));
+    await screen.findByTestId('player-clock');
     await act(async () => {
       await vi.advanceTimersByTimeAsync(30000);
     });

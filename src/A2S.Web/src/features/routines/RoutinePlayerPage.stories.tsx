@@ -17,8 +17,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The start screen before Start is tapped. */
-export const Ready: Story = {
+/** Playing: it starts by itself after a three-second countdown. */
+export const Playing: Story = {
   decorators: [
     withApiMocks(() => {
       installMobilityRoutinesHandlers(mobilityRoutinesHandlers.default());
@@ -59,12 +59,12 @@ const byLabel = (root: HTMLElement, label: string) => root.querySelector<HTMLBut
 const byText = (root: HTMLElement, text: string) =>
   Array.from(root.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.trim() === text) ?? null;
 
-/** Mid-routine on a drill with levels: the level name and cues, "Left side first", and the easier version opened. Paused. */
+/** Mid-routine on a drill with levels: the level name and cues, and the easier version opened. Paused. */
 export const WithLevels: Story = {
   decorators: [homeMocks(), withAppProviders(`/routines/${MOBILITY_YOGA_ID}/play`)],
   render: playerRoutes,
   play: async ({ canvasElement }) => {
-    (await waitFor(() => byTestId(canvasElement, 'start-routine')))?.click();
+    await waitFor(() => byLabel(canvasElement, 'Next step'));
     for (let i = 0; i < 3; i++) (await waitFor(() => byLabel(canvasElement, 'Next step')))?.click();
     (await waitFor(() => byTestId(canvasElement, 'pause-resume')))?.click();
     (await waitFor(() => byText(canvasElement, 'Too much? Easier version')))?.click();
@@ -72,10 +72,10 @@ export const WithLevels: Story = {
 };
 
 async function finishLadderAndSave(canvasElement: HTMLElement) {
-  (await waitFor(() => byTestId(canvasElement, 'start-routine')))?.click();
+  await waitFor(() => byLabel(canvasElement, 'Next step'));
   // Skip the get-ready gap, so the first ladder hold is running, then finish it and skip the rest.
   (await waitFor(() => byLabel(canvasElement, 'Next step')))?.click();
-  await waitFor(() => (canvasElement.querySelector('[data-testid="player-clock"]')?.getAttribute('aria-label')?.endsWith('seconds') && canvasElement.textContent?.includes('Go') ? true : null));
+  await waitFor(() => (canvasElement.querySelector('[data-testid="player-clock"]')?.getAttribute('aria-label')?.endsWith('seconds') && canvasElement.textContent?.includes('Hold') ? true : null));
   for (let i = 0; i < 6 && !byTestId(canvasElement, 'save-feedback'); i++) {
     byLabel(canvasElement, 'Next step')?.click();
     await new Promise((resolve) => setTimeout(resolve, 50));
@@ -104,20 +104,8 @@ export const FollowAlong: Story = {
   render: playerRoutes,
 };
 
-/** Back from the video: "I'm back — log it" with the expected minutes filled in. */
+/** Back from the video: the minutes, with the expected minutes filled in. */
 export const FollowAlongLogIt: Story = {
   decorators: [homeMocks(), withAppProviders(`/routines/${MOBILITY_VIDEO_ID}/play`)],
   render: () => <FollowAlongPlayer routine={followAlongFixture} initiallyBack />,
-};
-
-/** Ready screen with Progress: each drill's level and dose, Level 2 waiting for Accept / Not yet, recent changes and Undo. */
-export const ReadyWithProgress: Story = {
-  decorators: [
-    withApiMocks(() => {
-      installMobilityRoutinesHandlers(mobilityRoutinesHandlers.homePending());
-      installPlansHandlers(plansHandlers.homeYoga());
-    }),
-    withAppProviders(`/routines/${MOBILITY_YOGA_ID}/play`),
-  ],
-  render: playerRoutes,
 };

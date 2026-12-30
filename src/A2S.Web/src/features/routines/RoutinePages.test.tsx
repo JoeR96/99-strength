@@ -4,12 +4,10 @@ import { Toaster } from 'react-hot-toast';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import type { ReactNode } from 'react';
-import { RoutinesPage } from './RoutinesPage';
 import { RoutineEditorPage } from './RoutineEditorPage';
 import { RoutinePlayerPage } from './RoutinePlayerPage';
-import { RoutinePreviewPage } from './RoutinePreviewPage';
-import { groupRoutines } from './routineGroups';
-import { homeYogaFixture, followAlongFixture, mobilityRoutinesFixture } from '@/mocks/fixtures/mobility';
+import { RoutineDetailPage } from './RoutineDetailPage';
+import { homeYogaFixture } from '@/mocks/fixtures/mobility';
 import { mobilityRoutinesApi } from '@/api/mobilityRoutines';
 import { plansApi } from '@/api/plans';
 import { installMobilityRoutinesHandlers, mobilityRoutinesHandlers } from '@/mocks/handlers/mobilityRoutines';
@@ -40,8 +38,8 @@ function renderAt(path: string) {
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[path]}>
         <Routes>
-          <Route path="/routines" element={<><p>Routines list</p><RoutinesPage /></>} />
-          <Route path="/routines/:id" element={<RoutinePreviewPage />} />
+          <Route path="/train" element={<p>Train page</p>} />
+          <Route path="/routines/:id" element={<RoutineDetailPage />} />
           <Route path="/routines/new" element={<RoutineEditorPage />} />
           <Route path="/routines/:id/edit" element={<RoutineEditorPage />} />
           <Route path="/routines/:id/play" element={<RoutinePlayerPage />} />
@@ -59,61 +57,33 @@ beforeEach(() => {
   installPlansHandlers(plansHandlers.cardio());
 });
 
-describe('RoutinesPage', () => {
-  it('lists routines with play and edit links', async () => {
-    renderAt('/routines');
-
-    const card = await screen.findByRole('article', { name: 'Mobility B' });
-    expect(within(card).getByText(/2 drills · about \d+ min/)).toBeInTheDocument();
-    expect(within(card).getByRole('link', { name: 'Play Mobility B' })).toHaveAttribute('href', `/routines/${MOBILITY_B_ID}/play`);
-    expect(within(card).getByRole('link', { name: 'Edit Mobility B' })).toHaveAttribute('href', `/routines/${MOBILITY_B_ID}/edit`);
-  });
-
-  it('says when there are none yet', async () => {
-    installMobilityRoutinesHandlers(mobilityRoutinesHandlers.empty());
-    renderAt('/routines');
-
-    expect(await screen.findByText('No routines yet')).toBeInTheDocument();
-  });
-
-  it('groups routines by kind under Mobility, each with Preview', async () => {
-    installMobilityRoutinesHandlers(mobilityRoutinesHandlers.home());
-    renderAt('/routines');
-
-    expect(await screen.findByRole('heading', { level: 1, name: 'Mobility' })).toBeInTheDocument();
-    const yoga = await screen.findByRole('region', { name: 'Yoga flow' });
-    expect(within(yoga).getByRole('article', { name: 'Home yoga' })).toBeInTheDocument();
-    expect(within(yoga).getByRole('link', { name: 'Preview Home yoga' })).toHaveAttribute('href', `/routines/${MOBILITY_YOGA_ID}`);
-    expect(screen.getByRole('region', { name: 'Follow-along' })).toHaveTextContent('Follow-along video');
-  });
-
-  it('orders the groups Warm-ups, Corrective, Stretch, Yoga flow, Follow-along', () => {
-    const routines = [followAlongFixture, homeYogaFixture, ...mobilityRoutinesFixture.map((r) => ({ ...r, kind: MobilityRoutineKind.WarmUp }))];
-    expect(groupRoutines(routines).map((g) => g.heading)).toEqual(['Warm-ups', 'Yoga flow', 'Follow-along']);
-  });
-});
-
-describe('RoutinePreviewPage', () => {
-  it('shows every pose with its dose, cues and the easier and harder versions, then Play', async () => {
+describe('RoutineDetailPage', () => {
+  it('lists every drill with its dose and cues, opens its easier and harder versions, and plays', async () => {
     installMobilityRoutinesHandlers(mobilityRoutinesHandlers.home());
     renderAt(`/routines/${MOBILITY_YOGA_ID}`);
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Home yoga' })).toBeInTheDocument();
-    const poses = within(screen.getByRole('list', { name: 'Poses' })).getAllByRole('listitem');
-    expect(poses).toHaveLength(homeYogaFixture.drills.length);
-    const ladder = screen.getByTestId('preview-drill-0');
-    expect(ladder).toHaveTextContent('Reverse plank ladder');
-    expect(ladder).toHaveTextContent(/Cues: /);
-    expect(ladder).toHaveTextContent(/Harder/);
-    expect(screen.getByTestId('preview-play')).toHaveAttribute('href', `/routines/${MOBILITY_YOGA_ID}/play`);
+    for (const drill of homeYogaFixture.drills) expect(screen.getByRole('button', { name: new RegExp(`^${drill.name}`) })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Play' })).toHaveAttribute('href', `/routines/${MOBILITY_YOGA_ID}/play`);
+    expect(screen.getByRole('link', { name: 'Edit routine' })).toHaveAttribute('href', `/routines/${MOBILITY_YOGA_ID}/edit`);
+
+    fireEvent.click(screen.getByRole('button', { name: /^Reverse plank ladder/ }));
+    expect(within(await screen.findByRole('dialog')).getByText('Harder')).toBeInTheDocument();
   });
 
-  it('says when the routine is not there', async () => {
+  it('goes to Train when the routine is not there', async () => {
     renderAt('/routines/nope');
 
-    expect(await screen.findByText('Routine not found')).toBeInTheDocument();
+    expect(await screen.findByText('Train page')).toBeInTheDocument();
   });
 });
+
+const openDrill = async (name: string) => fireEvent.click(await screen.findByRole('button', { name: new RegExp(`^${name}`) }));
+const addDrill = (name: string) => {
+  fireEvent.click(screen.getByTestId('add-drill'));
+  fireEvent.change(screen.getByLabelText('Drill name'), { target: { value: name } });
+};
+const closeDrill = () => fireEvent.click(screen.getByRole('button', { name: 'Done' }));
 
 describe('RoutineEditorPage', () => {
   it('creates a routine from the form', async () => {
@@ -121,9 +91,10 @@ describe('RoutineEditorPage', () => {
     renderAt('/routines/new');
 
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Evening reset' } });
-    fireEvent.change(screen.getByLabelText('Drill name'), { target: { value: 'Pigeon' } });
+    addDrill('Pigeon');
     fireEvent.click(screen.getByLabelText('Each side'));
     fireEvent.change(screen.getByLabelText('Extra set'), { target: { value: String(SideBias.Left) } });
+    closeDrill();
     fireEvent.click(screen.getByTestId('save-routine'));
 
     await waitFor(() => expect(create).toHaveBeenCalled());
@@ -143,7 +114,7 @@ describe('RoutineEditorPage', () => {
     fireEvent.click(screen.getByTestId('save-routine'));
 
     expect(await screen.findByText('Give the routine a name')).toBeInTheDocument();
-    expect(screen.getByText('Name the drill')).toBeInTheDocument();
+    expect(screen.getByText('Add at least one drill')).toBeInTheDocument();
     expect(create).not.toHaveBeenCalled();
   });
 
@@ -151,7 +122,9 @@ describe('RoutineEditorPage', () => {
     const replace = vi.spyOn(mobilityRoutinesApi, 'replaceDrills');
     renderAt(`/routines/${MOBILITY_A_ID}/edit`);
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Move drill 2 up' }));
+    await openDrill('Open books');
+    fireEvent.click(screen.getByRole('button', { name: 'Move up' }));
+    closeDrill();
     fireEvent.click(screen.getByTestId('save-routine'));
 
     await waitFor(() => expect(replace).toHaveBeenCalled());
@@ -202,12 +175,12 @@ describe('RoutineEditorPage when editing', () => {
     renderAt(`/routines/${MOBILITY_A_ID}/edit`);
 
     fireEvent.change(await screen.findByLabelText('Name'), { target: { value: 'Gym warm-up' } });
-    fireEvent.change(screen.getByLabelText('Target minutes'), { target: { value: '12' } });
+    fireEvent.change(screen.getByLabelText('Length (min)'), { target: { value: '12' } });
     fireEvent.click(screen.getByTestId('save-routine'));
 
     await waitFor(() => expect(replace).toHaveBeenCalled());
     expect(update).toHaveBeenCalledWith(MOBILITY_A_ID, { name: 'Gym warm-up', targetMinutes: 12, kind: MobilityRoutineKind.Stretch, followAlongUrl: null });
-    expect(await screen.findByText('Routines list')).toBeInTheDocument();
+    expect(await screen.findByText('Train page')).toBeInTheDocument();
   });
 
   it('leaves the name and minutes alone when only the drills changed', async () => {
@@ -215,7 +188,9 @@ describe('RoutineEditorPage when editing', () => {
     const replace = vi.spyOn(mobilityRoutinesApi, 'replaceDrills');
     renderAt(`/routines/${MOBILITY_A_ID}/edit`);
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Move drill 2 up' }));
+    await openDrill('Open books');
+    fireEvent.click(screen.getByRole('button', { name: 'Move up' }));
+    closeDrill();
     fireEvent.click(screen.getByTestId('save-routine'));
 
     await waitFor(() => expect(replace).toHaveBeenCalled());
@@ -236,7 +211,7 @@ describe('RoutineEditorPage when editing', () => {
     fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }));
 
     await waitFor(() => expect(remove).toHaveBeenCalledWith(MOBILITY_A_ID));
-    expect(await screen.findByText('Routines list')).toBeInTheDocument();
+    expect(await screen.findByText('Train page')).toBeInTheDocument();
   });
 
   it("shows the server's reason when the routine is still in the week", async () => {
@@ -271,9 +246,8 @@ describe('RoutinePlayerPage', () => {
     const complete = vi.spyOn(plansApi, 'completeSession');
     renderAt(`/routines/${MOBILITY_B_ID}/play`);
 
-    fireEvent.click(await screen.findByTestId('start-routine'));
-    expect(screen.getByRole('heading', { name: 'Half-kneeling hip flexor stretch' })).toBeInTheDocument();
-    expect(screen.getByText(/Left side · Set 1 of 3 · 30 seconds/)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Half-kneeling hip flexor stretch' })).toBeInTheDocument();
+    expect(screen.getByText('Left side · set 1 of 3')).toBeInTheDocument();
 
     // Skip the five hip-flexor steps, then tap Done on the cat-cow rep step once it starts.
     for (let i = 0; i < 5; i++) fireEvent.click(screen.getByRole('button', { name: 'Next step' }));
@@ -284,26 +258,47 @@ describe('RoutinePlayerPage', () => {
     fireEvent.click(screen.getByTestId('step-done'));
 
     expect(screen.getByRole('heading', { name: 'Routine finished' })).toBeInTheDocument();
-    fireEvent.click(await screen.findByTestId('mark-routine-done'));
-
     await waitFor(() => expect(complete).toHaveBeenCalled());
     expect(complete.mock.calls[0][1]).toMatchObject({ kind: SessionKind.Mobility, mobilityRoutineId: MOBILITY_B_ID, drillTicks: [false, true] });
     vi.useRealTimers();
+  });
+
+  it('is marked complete without playing, on a day it is not planned, and goes back', async () => {
+    installPlansHandlers(plansHandlers.default());
+    const complete = vi.spyOn(plansApi, 'completeSession');
+    renderAt(`/routines/${MOBILITY_A_ID}/play`);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Mark as complete' }));
+
+    expect(await screen.findByText('Train page')).toBeInTheDocument();
+    expect(complete.mock.calls[0][1]).toMatchObject({ mobilityRoutineId: MOBILITY_A_ID, drillTicks: [true, true] });
+  });
+
+  it('records nothing when every step was skipped', async () => {
+    const complete = vi.spyOn(plansApi, 'completeSession');
+    complete.mockClear();
+    renderAt(`/routines/${MOBILITY_B_ID}/play`);
+
+    await screen.findByTestId('player-clock');
+    for (let i = 0; i < 6; i++) fireEvent.click(screen.getByRole('button', { name: 'Next step' }));
+
+    expect(await screen.findByText(/Tap Mark as complete/)).toBeInTheDocument();
+    expect(complete).not.toHaveBeenCalled();
   });
 
   it('counts a hold down and moves to the other side by itself', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: false });
     renderAt(`/routines/${MOBILITY_B_ID}/play`);
     await act(async () => {
-      await vi.runOnlyPendingTimersAsync();
+      await vi.advanceTimersByTimeAsync(0);
     });
+    expect(screen.getByTestId('player-clock')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByTestId('start-routine'));
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(5000 + 30000);
+      await vi.advanceTimersByTimeAsync(3000 + 30000 + 1000);
     });
 
-    expect(screen.getByText(/Right side · Set 1 of 2/)).toBeInTheDocument();
+    expect(screen.getByText(/Right side · set 1 of 2/)).toBeInTheDocument();
     vi.useRealTimers();
   });
 });
@@ -316,25 +311,24 @@ describe('RoutinePlayerPage with levels', () => {
 
   it('shows the current level and cues, and the easier version on demand', async () => {
     renderAt(`/routines/${MOBILITY_YOGA_ID}/play`);
-    fireEvent.click(await screen.findByTestId('start-routine'));
+    await screen.findByTestId('player-clock');
     for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole('button', { name: 'Next step' }));
 
     expect(screen.getByRole('heading', { name: 'Low lunge' })).toBeInTheDocument();
     expect(screen.getByTestId('player-level')).toHaveTextContent('Standard: Back knee down, arms up');
     expect(screen.getByText('Tuck the pelvis, ribs down')).toBeInTheDocument();
-    expect(screen.getByText('Left side first')).toBeInTheDocument();
-    expect(screen.getByText(/^Left side · Set 1 of 1/)).toBeInTheDocument();
+    expect(screen.getByText(/^Left side · set 1 of 1/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Too much? Easier version' }));
-    expect(screen.getByTestId('level-alternative')).toHaveTextContent('Easier version: Easier: Back knee padded, hands on blocks');
+    expect(screen.getByTestId('level-alternative')).toHaveTextContent('Easier: Back knee padded, hands on blocks');
   });
 
   it('asks how each drill felt after finishing, then shows next time', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const feedback = vi.spyOn(mobilityRoutinesApi, 'recordFeedback');
     renderAt(`/routines/${MOBILITY_YOGA_ID}/play`);
-    fireEvent.click(await screen.findByTestId('start-routine'));
-    // Let the first ladder hold run out (5 s prep + 25 s), then skip the rest.
+    await screen.findByTestId('player-clock');
+    // Let the first ladder hold run out (3 s countdown + 25 s), then skip the rest.
     await act(async () => {
       await vi.advanceTimersByTimeAsync(30000);
     });
@@ -372,14 +366,14 @@ describe('Follow-along routine', () => {
 
     fireEvent.click(await screen.findByTestId('start-follow-along'));
     expect(open).toHaveBeenCalledWith('https://www.youtube.com/watch?v=example', '_blank', 'noopener,noreferrer');
-    expect(screen.getByRole('heading', { name: "I'm back — log it" })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'How long did you do?' })).toBeInTheDocument();
     expect(screen.getByLabelText('Minutes done')).toHaveValue('25');
     fireEvent.change(screen.getByLabelText('Minutes done'), { target: { value: '32' } });
     fireEvent.click(await screen.findByTestId('log-follow-along'));
 
     await waitFor(() => expect(complete).toHaveBeenCalled());
     expect(complete.mock.calls[0][1]).toMatchObject({ kind: SessionKind.Mobility, mobilityRoutineId: MOBILITY_VIDEO_ID, durationMinutes: 32 });
-    expect(await screen.findByText('Today page')).toBeInTheDocument();
+    expect(await screen.findByText('Train page')).toBeInTheDocument();
   });
 
   it('is created in the editor with a link and no drills', async () => {
@@ -403,7 +397,7 @@ describe('RoutineEditorPage levels', () => {
     renderAt('/routines/new');
 
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Home' } });
-    fireEvent.change(screen.getByLabelText('Drill name'), { target: { value: 'Reverse plank ladder' } });
+    addDrill('Reverse plank ladder');
     const add = screen.getByRole('button', { name: 'Add level to drill 1' });
     fireEvent.click(add);
     fireEvent.click(add);
@@ -413,6 +407,7 @@ describe('RoutineEditorPage levels', () => {
     fireEvent.change(level1.getByLabelText('drill 1 level 1 range step'), { target: { value: '5' } });
     fireEvent.click(screen.getByRole('button', { name: 'Move drill 1 level 2 up' }));
     fireEvent.change(screen.getByLabelText('Starting level'), { target: { value: '1' } });
+    closeDrill();
     fireEvent.click(screen.getByTestId('save-routine'));
 
     await waitFor(() => expect(create).toHaveBeenCalled());
