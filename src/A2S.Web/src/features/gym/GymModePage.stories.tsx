@@ -1,13 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
-import { withAppProviders, phoneParameters } from '@/mocks/storyProviders';
+import { withApiMocks, withAppProviders, phoneParameters } from '@/mocks/storyProviders';
+import { workoutsApi } from '@/api/workouts';
 import { CompletionSummary } from '@/features/workout/CompletionSummary';
 import type { CompleteDayResult, WorkoutDto } from '@/features/workout/workoutSessionTypes';
 import { GymChecklist } from './GymChecklist';
 import { GymHevyStatus } from './GymSections';
 import { GymPreview } from './GymPreview';
 import { stairCardioItem } from '@/mocks/fixtures/cycle';
-import { freshGymSession, midGymSession, planV3GymSession, trackFinisherGymSession } from './gymFixtures';
+import { freshGymSession, midGymSession, mobilityA, planV3GymSession, trackFinisherGymSession } from './gymFixtures';
 import {
   allDrillsDone,
   editSet,
@@ -19,18 +20,26 @@ import {
   updateFinisher,
   type GymSessionState,
 } from './gymSession';
+import { keepReplacement, replaceLift, setLiftNote, undoReplace } from './gymSwap';
 import { SetTrainingMaxDialog } from './SetTrainingMaxDialog';
+
+const lastTime = new Map([
+  ['ex-bench', [5, 5, 5, 5, 8].map((reps, i) => ({ weight: 72.5, reps, wasAmrap: i === 4 }))],
+  ['ex-row', [10, 10, 9].map((reps) => ({ weight: 40, reps, wasAmrap: false }))],
+]);
 
 /** The checklist with working taps (state kept in the story), so each state can be poked at. */
 function Checklist({
   initial,
   online = true,
+  initialReplace = null,
   rest = { remaining: 0, total: 0 },
   initialPrompt = null,
   initialConfirmEarly = false,
 }: {
   initial: GymSessionState;
   online?: boolean;
+  initialReplace?: number | null;
   rest?: { remaining: number; total: number };
   initialPrompt?: { lift: number; set: number } | null;
   initialConfirmEarly?: boolean;
@@ -53,6 +62,12 @@ function Checklist({
         onToggleFixedFinisher={() => setState(toggleFixedFinisher)}
         onToggleLeft={(l, s) => setState((st) => toggleSide(st, l, s, 'Left'))}
         onSetTrainingMax={() => {}}
+        lastTime={lastTime}
+        onReplace={(l, t) => setState((st) => replaceLift(st, l, t))}
+        onUndoReplace={(l) => setState((st) => undoReplace(st, l))}
+        onKeepReplacement={(l) => setState((st) => keepReplacement(st, l, true))}
+        onNote={(l, note) => setState((st) => setLiftNote(st, l, note))}
+        initialReplace={initialReplace}
         initialPrompt={initialPrompt}
         initialConfirmEarly={initialConfirmEarly}
       />
@@ -77,16 +92,16 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The start: warm-up drills to tick, then the lifts with the plan's sets pre-filled, then the finisher. */
+/** The start: the warm-up is open, the lifts and the finisher are one line each. */
 export const Start: Story = {};
 
-/** Warm-up done, two bench sets ticked. */
+/** Warm-up done, two bench sets ticked: only the bench is open, with last time beside today. */
 export const MidSession: Story = { args: { initial: midGymSession() } };
 
 /** Tapping the AMRAP set asks how many reps were done. */
 export const AmrapPrompt: Story = { args: { initial: midGymSession(), initialPrompt: { lift: 0, set: 4 } } };
 
-/** The rest timer runs at the top after a confirmed set (1:35 of 3:00 left). */
+/** The rest timer runs at the bottom after a confirmed set (1:35 of 3:00 left). */
 export const RestTimer: Story = { args: { initial: midGymSession(), rest: { remaining: 95, total: 180 } } };
 
 /** Every lift done; the stair finisher logged with level, floors and effort, so Finish is ready. */
@@ -96,6 +111,27 @@ export const Finisher: Story = {
 
 /** The finisher is the stair track: today's prescription, how far to the next step, and a pain flag. */
 export const TrackFinisher: Story = { args: { initial: trackFinisherGymSession() } };
+
+/** ⋯ → Replace exercise: the same muscles first. */
+export const Replace: Story = {
+  args: { initial: allDrillsDone(freshGymSession()), initialReplace: 0 },
+  decorators: [
+    withApiMocks(() => {
+      workoutsApi.getExerciseLibrary = async () => ({ templates: [
+        { name: 'Bench Press (Barbell)', equipment: 1, description: '', muscleGroup: 'chest' },
+        { name: 'Bench Press (Dumbbell)', equipment: 2, description: '', muscleGroup: 'chest' },
+        { name: 'Incline Bench Press (Barbell)', equipment: 1, description: '', muscleGroup: 'chest' },
+        { name: 'Chest Press (Machine)', equipment: 4, description: '', muscleGroup: 'chest' },
+        { name: 'Push Up', equipment: 5, description: '', muscleGroup: 'chest' },
+      ] });
+    }),
+  ],
+};
+
+/** Replaced for today: undo it, or keep it for good. The first set asks for a weight. */
+export const Replaced: Story = {
+  args: { initial: replaceLift(allDrillsDone(freshGymSession()), 0, { name: 'Bench Press (Dumbbell)', equipment: 2 }) },
+};
 
 /** No signal at the gym: sets keep saving on the phone and Finish waits for the connection. */
 export const Offline: Story = { args: { initial: midGymSession(), online: false } };
@@ -120,19 +156,31 @@ const result = {
   programComplete: false,
   isDeloadWeek: false,
   exercisesPendingWeightConfirmation: [],
-  nextSessionExercises: [],
+  nextSessionExercises: [
+    { exerciseId: 'ex-bench', exerciseName: 'Bench Press (Barbell)', setCount: 5, targetReps: 5, weight: 77.5, weightUnit: 'Kilograms', hasAmrap: true },
+    { exerciseId: 'ex-row', exerciseName: 'Seal Row (Barbell)', setCount: 3, targetReps: 10, weight: 40, weightUnit: 'Kilograms', hasAmrap: false },
+  ],
 } as unknown as CompleteDayResult;
+
+const summary = {
+  result,
+  workout,
+  sessionName: 'Upper A',
+  lifted: [{ exerciseId: 'ex-bench', weight: 75 }, { exerciseId: 'ex-row', weight: 40 }],
+  onContinue: () => {},
+  stats: { minutes: 58, setsDone: 8, best: { headline: 'Bench Press goes up.', detail: '9 reps, 4 over target.' } },
+};
+
+/** After Finish: what changed, next time's weights, and the mobility routine that goes with the session. */
+export const Finished: StoryObj = {
+  render: () => <CompletionSummary {...summary} pairedRoutine={{ id: 'mob-b', name: 'Mobility B', targetMinutes: 4, drills: mobilityA.drills }} />,
+};
 
 /** After Finish with Hevy unreachable: progression changes as usual, plus "Not in Hevy yet" and Retry. */
 export const FinishedNotInHevy: StoryObj = {
   render: () => (
     <CompletionSummary
-      result={result}
-      workout={workout}
-      dayNumber={1}
-      dayName="Monday"
-      exerciseEntries={[]}
-      onContinue={() => {}}
+      {...summary}
       hevyNotice={<GymHevyStatus status="Pending" onRetry={() => {}} />}
     />
   ),

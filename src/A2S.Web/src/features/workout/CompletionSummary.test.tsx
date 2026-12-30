@@ -1,19 +1,9 @@
+import type { ComponentProps } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { CompletionSummary } from './CompletionSummary';
-import type { CompleteDayResult, WorkoutDto, ExerciseEntry } from './workoutSessionTypes';
-
-vi.mock('@/components/layout/Navbar', () => ({
-  Navbar: () => null,
-}));
-
-vi.mock('@/contexts/HevyContext', () => ({
-  useHevy: () => ({ isConfigured: false, isValid: false }),
-}));
-
-vi.mock('@/services/hevySyncService', () => ({
-  createCompletedWorkoutInHevy: vi.fn(),
-}));
+import type { CompleteDayResult, WorkoutDto } from './workoutSessionTypes';
 
 const workout = {
   id: 'w-1',
@@ -21,19 +11,6 @@ const workout = {
   daysPerWeek: 4,
   exercises: [],
 } as unknown as WorkoutDto;
-
-// The session the user just finished: lifted 20 kg for 5x12
-const exerciseEntries = [
-  {
-    exercise: { id: 'ex-1', name: 'Lateral Raise (Cable)' },
-    sets: [],
-    targetSets: 5,
-    targetReps: 12,
-    targetWeight: 20,
-    weightUnit: 'kg',
-    isAmrapExercise: false,
-  },
-] as unknown as ExerciseEntry[];
 
 function makeResult(overrides: Partial<CompleteDayResult> = {}): CompleteDayResult {
   return {
@@ -66,40 +43,51 @@ function makeResult(overrides: Partial<CompleteDayResult> = {}): CompleteDayResu
   } as CompleteDayResult;
 }
 
-function renderSummary(result: CompleteDayResult) {
+function renderSummary(result: CompleteDayResult, props: Partial<ComponentProps<typeof CompletionSummary>> = {}) {
   return render(
-    <CompletionSummary
-      result={result}
-      workout={workout}
-      dayNumber={1}
-      dayName="Day 1"
-      exerciseEntries={exerciseEntries}
-      onContinue={vi.fn()}
-    />
+    <CompletionSummary result={result} workout={workout} sessionName="Upper A" lifted={[{ exerciseId: 'ex-1', weight: 20 }]} onContinue={vi.fn()} {...props} />,
+    { wrapper: MemoryRouter }
   );
 }
 
-describe('CompletionSummary next-session preview', () => {
-  it('shows the backend-computed next-session plan, not the just-completed weights', () => {
+describe('CompletionSummary', () => {
+  it('shows the step from today to the server-computed next session', () => {
     renderSummary(makeResult());
 
-    expect(screen.getByTestId('next-session-title')).toHaveTextContent('Next Day 1 Session (Week 2)');
-    expect(screen.getByTestId('next-weight-0')).toHaveTextContent('22.5 kg');
-    expect(screen.getByTestId('next-weight-0')).not.toHaveTextContent('20');
-    expect(screen.getByTestId('next-sets-0')).toHaveTextContent('5 sets');
-    expect(screen.getByTestId('next-reps-0')).toHaveTextContent('12 reps');
+    expect(screen.getByRole('heading', { name: 'Next Upper A' })).toBeInTheDocument();
+    expect(screen.getByTestId('next-weight-0')).toHaveTextContent('20 kg →22.5 kg');
+    expect(screen.getByText('5 × 12')).toBeInTheDocument();
   });
 
-  it('hides the next-session card when there is no next session and the program continues', () => {
+  it('leads with the best result', () => {
+    renderSummary(makeResult(), { stats: { minutes: 58, setsDone: 8, best: { headline: 'Bench Press goes up.', detail: '9 reps, 4 over target.' } } });
+
+    expect(screen.getByTestId('completion-title')).toHaveTextContent('Bench Press goes up.');
+    expect(screen.getByText('9 reps, 4 over target.')).toBeInTheDocument();
+  });
+
+  it('says a weight stays the same', () => {
+    renderSummary(makeResult({ progressionChanges: [] }), { lifted: [{ exerciseId: 'ex-1', weight: 22.5 }] });
+
+    expect(screen.getByTestId('next-weight-0')).toHaveTextContent('22.5 kg, same');
+  });
+
+  it('offers the routine paired with the session', () => {
+    renderSummary(makeResult(), { pairedRoutine: { id: 'mob-b', name: 'Mobility B', targetMinutes: 4, drills: [] } });
+
+    expect(screen.getByRole('link', { name: 'Play' })).toHaveAttribute('href', '/routines/mob-b/play');
+  });
+
+  it('hides the next session when there is none', () => {
     renderSummary(makeResult({ nextSessionExercises: [] }));
 
-    expect(screen.queryByTestId('next-session-title')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('next-session')).not.toBeInTheDocument();
   });
 
-  it('shows the final session summary when the program is complete', () => {
+  it('says so when the program is complete', () => {
     renderSummary(makeResult({ programComplete: true, nextSessionExercises: [] }));
 
-    expect(screen.getByTestId('next-session-title')).toHaveTextContent('Final Session Summary');
-    expect(screen.getByTestId('completion-title')).toHaveTextContent('Program Complete!');
+    expect(screen.getByTestId('completion-title')).toHaveTextContent('Program complete.');
+    expect(screen.getByText('All 21 weeks done.')).toBeInTheDocument();
   });
 });

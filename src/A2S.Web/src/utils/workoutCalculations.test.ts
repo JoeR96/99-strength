@@ -12,7 +12,7 @@ function makeLinearExercise(overrides?: Partial<LinearProgressionDto>): Exercise
     id: 'ex-1',
     name: 'Squat',
     category: 1,
-    equipment: 0,
+    equipment: 1,
     assignedDay: 1,
     orderInDay: 1,
     hevyExerciseTemplateId: 'ABCD1234',

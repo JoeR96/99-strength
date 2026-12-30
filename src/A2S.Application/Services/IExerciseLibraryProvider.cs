@@ -16,7 +16,8 @@ public record ExerciseTemplate(
     int? DefaultSets = null,
     string Description = "",
     string MuscleGroup = "",
-    IReadOnlyList<string>? SecondaryMuscleGroups = null)
+    IReadOnlyList<string>? SecondaryMuscleGroups = null,
+    string? HevyTemplateId = null)
 {
     public IReadOnlyList<string> SecondaryMuscleGroups { get; init; } = SecondaryMuscleGroups ?? [];
 }

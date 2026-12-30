@@ -1,87 +1,108 @@
-/** The AMRAP reps prompt and the Finish early confirmation for gym mode. */
+/** Gym mode's sheets: the AMRAP reps prompt, an exercise's menu and note, and the Finish early confirmation. */
 
 import { useState } from 'react';
-import { Minus, Plus } from 'lucide-react';
+import { Dumbbell, NotebookPen, RefreshCw, Undo2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-
-const SHEET = 'sheet-surface bottom-0 top-auto w-full translate-y-0 overflow-y-auto rounded-b-none rounded-t-2xl p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:bottom-auto sm:top-1/2 sm:w-[calc(100%-2rem)] sm:-translate-y-1/2 sm:rounded-2xl sm:pb-6 max-h-[92dvh]';
+import { ListGroup, ListRow } from '@/components/ui/list-group';
+import { NumberStepper } from '@/components/ui/number-stepper';
+import { Sheet } from '@/components/ui/sheet';
+import { shortExerciseName } from '@/lib/exerciseNames';
+import { canReplace } from './gymSwap';
+import type { GymLift } from './gymSession';
 
 export interface AmrapPromptProps {
-  open: boolean;
   exerciseName: string;
   weightLabel: string;
   targetReps: number;
+  /** Reps on last time's AMRAP set. */
+  lastReps?: number | null;
   onSubmit: (reps: number) => void;
   onCancel: () => void;
 }
 
-export function AmrapPrompt({ open, exerciseName, weightLabel, targetReps, onSubmit, onCancel }: AmrapPromptProps) {
+/** "How many reps?": the last set decides the training max, so the answer says which way it goes. */
+export function AmrapPrompt({ exerciseName, weightLabel, targetReps, lastReps, onSubmit, onCancel }: AmrapPromptProps) {
   const [reps, setReps] = useState(targetReps);
-  const clamp = (value: number) => Math.min(Math.max(0, Math.round(value) || 0), 200);
+  const name = shortExerciseName(exerciseName);
+  const delta = reps - targetReps;
 
   return (
-    <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onCancel()}>
-      <DialogContent className={SHEET}>
-        <form
-          className="space-y-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            onSubmit(clamp(reps));
+    <Sheet title="How many reps?" description={`${name}, last set at ${weightLabel}.${lastReps ? ` Last time: ${lastReps}.` : ''}`} onClose={onCancel}>
+      <NumberStepper label="reps" value={reps} onChange={setReps} max={200} className="justify-between px-6 py-2" />
+      <p className={`text-center font-semibold ${delta > 0 ? 'text-success' : delta === 0 ? 'text-foreground' : 'text-warning'}`} aria-live="polite" data-testid="amrap-verdict">
+        {delta > 0 ? `${delta} over target. ${name} goes up.` : delta === 0 ? `On target. ${name} stays the same.` : `${-delta} under target. ${name} comes down a little.`}
+      </p>
+      <Button type="button" size="lg" className="w-full" onClick={() => onSubmit(reps)} data-testid="amrap-save">
+        Save {reps} reps
+      </Button>
+    </Sheet>
+  );
+}
+
+export interface LiftMenuProps {
+  lift: GymLift;
+  onReplace: () => void;
+  onUndoReplace: () => void;
+  onTrainingMax?: () => void;
+  onNote: (note: string) => void;
+  onClose: () => void;
+}
+
+/** The ⋯ of one exercise. */
+export function LiftMenu({ lift, onReplace, onUndoReplace, onTrainingMax, onNote, onClose }: LiftMenuProps) {
+  const [writing, setWriting] = useState(false);
+  const [note, setNote] = useState(lift.note ?? '');
+  const original = lift.substitution && !lift.substitution.kept ? lift.substitution.original : null;
+  const replaceable = canReplace(lift);
+
+  if (writing) {
+    return (
+      <Sheet title={`Note for ${shortExerciseName(lift.name)}`} description="Goes to Hevy with this workout." onClose={onClose}>
+        <Label htmlFor="lift-note" className="sr-only">
+          Note
+        </Label>
+        <textarea
+          id="lift-note"
+          className="min-h-28 w-full rounded-md border border-input bg-foreground/[0.04] p-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          maxLength={500}
+          autoFocus
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+        />
+        <Button
+          type="button"
+          size="lg"
+          className="w-full"
+          onClick={() => {
+            onNote(note);
+            onClose();
           }}
         >
-          <DialogHeader>
-            <DialogTitle>How many reps?</DialogTitle>
-            <DialogDescription>
-              {exerciseName}, last set at {weightLabel}. The target was {targetReps}; beating it raises your training max.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex items-end gap-2">
-            <Button type="button" variant="outline" size="icon" className="h-14 w-14 shrink-0" aria-label="One rep fewer" onClick={() => setReps((r) => clamp(r - 1))}>
-              <Minus aria-hidden="true" />
-            </Button>
-            <div className="min-w-0 flex-1">
-              <Label htmlFor="amrap-reps">Reps done</Label>
-              <Input
-                id="amrap-reps"
-                type="number"
-                inputMode="numeric"
-                min={0}
-                className="mt-1 h-14 text-center text-2xl font-semibold"
-                value={reps}
-                onChange={(e) => setReps(clamp(Number(e.target.value)))}
-                autoFocus
-              />
-            </div>
-            <Button type="button" variant="outline" size="icon" className="h-14 w-14 shrink-0" aria-label="One rep more" onClick={() => setReps((r) => clamp(r + 1))}>
-              <Plus aria-hidden="true" />
-            </Button>
-          </div>
-          <p
-            className={`rounded-md p-3 text-center text-sm font-semibold ${reps > targetReps ? 'bg-success/15 text-success' : reps === targetReps ? 'bg-foreground/[0.06] text-foreground' : 'bg-warning/15 text-warning'}`}
-            aria-live="polite"
-            data-testid="amrap-verdict"
-          >
-            {reps > targetReps ? `${reps - targetReps} over target` : reps === targetReps ? 'On target' : `${targetReps - reps} under target`}
-          </p>
-          <DialogFooter className="gap-2">
-            <Button type="button" variant="outline" className="h-12" onClick={onCancel}>
-              Cancel
-            </Button>
-            <Button type="submit" className="h-12" data-testid="amrap-save">
-              Save {reps} reps
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+          Save note
+        </Button>
+      </Sheet>
+    );
+  }
+
+  return (
+    <Sheet title={lift.name} onClose={onClose} testId="lift-menu">
+      <ListGroup>
+        <ListRow
+          icon={<RefreshCw />}
+          label="Replace exercise"
+          description={replaceable ? undefined : 'Untick its sets first'}
+          onClick={replaceable ? onReplace : undefined}
+        />
+        {original && replaceable && <ListRow icon={<Undo2 />} label={`Go back to ${shortExerciseName(original.name)}`} onClick={onUndoReplace} />}
+        {onTrainingMax && <ListRow icon={<Dumbbell />} label="Training max" onClick={onTrainingMax} />}
+        <ListRow icon={<NotebookPen />} label={lift.note ? 'Edit note' : 'Add a note'} onClick={() => setWriting(true)} />
+      </ListGroup>
+    </Sheet>
   );
 }
 
 export interface FinishEarlyDialogProps {
-  open: boolean;
   /** Lifts with nothing confirmed: left out, progression untouched. */
   skipped: string[];
   setsLeft: number;
@@ -89,35 +110,31 @@ export interface FinishEarlyDialogProps {
   onCancel: () => void;
 }
 
-export function FinishEarlyDialog({ open, skipped, setsLeft, onConfirm, onCancel }: FinishEarlyDialogProps) {
+export function FinishEarlyDialog({ skipped, setsLeft, onConfirm, onCancel }: FinishEarlyDialogProps) {
   return (
-    <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onCancel()}>
-      <DialogContent className={SHEET}>
-        <DialogHeader>
-          <DialogTitle>Finish early?</DialogTitle>
-          <DialogDescription>
-            Only what you ticked is saved and sent to Hevy. {setsLeft} {setsLeft === 1 ? 'set is' : 'sets are'} left unticked.
-          </DialogDescription>
-        </DialogHeader>
-        {skipped.length > 0 && (
-          <div className="text-sm text-foreground">
-            <p className="font-medium">Left out (progression waits for next time):</p>
-            <ul className="mt-1 list-disc pl-5 text-muted-foreground">
-              {skipped.map((name) => (
-                <li key={name}>{name}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-        <DialogFooter className="gap-2">
-          <Button type="button" variant="outline" className="h-12" onClick={onCancel}>
-            Keep going
-          </Button>
-          <Button type="button" className="h-12" onClick={onConfirm} data-testid="confirm-finish-early">
-            Finish early
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <Sheet
+      title="Finish early?"
+      description={setsLeft > 0 ? `${setsLeft} ${setsLeft === 1 ? 'set is' : 'sets are'} not ticked. Only what you ticked is saved.` : 'Only what you logged is saved.'}
+      onClose={onCancel}
+    >
+      {skipped.length > 0 && (
+        <div className="px-1 text-sm">
+          <p className="font-medium">Left out, nothing changes for next time:</p>
+          <ul className="mt-1 list-disc pl-5 text-muted-foreground">
+            {skipped.map((name) => (
+              <li key={name}>{name}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <div className="space-y-2">
+        <Button type="button" size="lg" className="w-full" onClick={onConfirm} data-testid="confirm-finish-early">
+          Finish workout
+        </Button>
+        <Button type="button" size="lg" variant="outline" className="w-full" onClick={onCancel}>
+          Keep going
+        </Button>
+      </div>
+    </Sheet>
   );
 }

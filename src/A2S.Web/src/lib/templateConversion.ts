@@ -16,7 +16,7 @@ export function convertTemplateToSelectedExercises(
       hevyExerciseTemplateId: ex.externalTemplateId || '', // Use template's ID or empty string
       template: templateData || {
         name: ex.templateName,
-        equipment: 0,
+        equipment: 1,
         description: '',
       } as ExerciseTemplate,
       category: ex.category,

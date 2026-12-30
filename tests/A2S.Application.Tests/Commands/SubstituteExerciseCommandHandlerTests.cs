@@ -32,7 +32,7 @@ public class SubstituteExerciseCommandHandlerTests
         _library = Substitute.For<IExerciseLibraryProvider>();
         _library.GetAllTemplatesAsync(Arg.Any<CancellationToken>()).Returns(Array.Empty<ExerciseTemplate>());
         var budget = new DayBudgetCalculator(new VolumeBudgetService(new A2SProgramProvider()), _library);
-        _handler = new SubstituteExerciseCommandHandler(_workoutRepository, _unitOfWork, _currentUserService, budget);
+        _handler = new SubstituteExerciseCommandHandler(_workoutRepository, _unitOfWork, _currentUserService, budget, _library);
     }
 
     [Fact]
@@ -225,6 +225,26 @@ public class SubstituteExerciseCommandHandlerTests
         result.Value.Warnings[0].Cap.Should().Be(10);
         result.Value.OverTimeBudget.Should().BeFalse("1100 s + 780 s is 42 minutes with the warm-up");
         await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Theory]
+    [InlineData("Cable Fly", "651F844C")]
+    [InlineData("Garage Fly", "custom:garage-fly")]
+    public async Task Handle_WithoutATemplateId_TakesItFromTheLibrary(string name, string expected)
+    {
+        SetupAuthenticatedUser(TestUserId);
+        _library.GetAllTemplatesAsync(Arg.Any<CancellationToken>()).Returns(new[]
+        {
+            new ExerciseTemplate("Cable Fly", EquipmentType.Cable, MuscleGroup: "chest", HevyTemplateId: "651F844C")
+        });
+        var workout = CreateActiveWorkout(TestUserId);
+        _workoutRepository.GetByIdAsync(Arg.Any<WorkoutId>(), Arg.Any<CancellationToken>()).Returns(workout);
+        var exercise = workout.Exercises.First();
+
+        var result = await _handler.Handle(new SubstituteExerciseCommand(workout.Id.Value, exercise.Id.Value, name), CancellationToken.None);
+
+        result.IsSuccess.Should().BeTrue();
+        exercise.ExternalTemplateId.Should().Be(expected);
     }
 
     private static Workout CreateActiveWorkout(UserId userId)

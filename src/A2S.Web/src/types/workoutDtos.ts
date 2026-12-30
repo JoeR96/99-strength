@@ -245,6 +245,10 @@ export interface ExercisePerformanceRequest {
   extraSet?: CompletedSetRequest | null;
   /** When true, progression rules are skipped for this exercise (used for temporary substitutions) */
   wasTemporarySubstitution?: boolean;
+  /** With `wasTemporarySubstitution`: the exercise done instead (its library name), for Hevy. */
+  substituteName?: string;
+  /** Posted to Hevy with the exercise. */
+  note?: string;
 }
 
 export interface CompleteDayRequest {
@@ -429,6 +433,8 @@ export interface ExercisePerformanceHistoryDto {
   completedSets: CompletedSetHistoryDto[];
   /** A cardio exercise's session in one line ("7 min @ level 6 · Easy"); null for lifts. */
   cardioSummary?: string | null;
+  /** Another exercise was done in its place that day. */
+  wasSubstituted?: boolean;
 }
 
 export interface CompletedSetHistoryDto {

@@ -100,17 +100,33 @@ public sealed class HevyTemplateCatalogue
     public Task<HevyResult<string>> ForExerciseAsync(string apiKey, UserId userId, Exercise exercise, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(exercise);
-        if (!IsCustom(exercise.ExternalTemplateId))
-        {
-            return Task.FromResult(HevyResult<string>.Success(exercise.ExternalTemplateId));
-        }
+        return IsCustom(exercise.ExternalTemplateId)
+            ? CustomAsync(apiKey, userId, exercise.ExternalTemplateId, exercise.Name, exercise.Equipment, ct)
+            : Task.FromResult(HevyResult<string>.Success(exercise.ExternalTemplateId));
+    }
 
-        var muscleGroup = _library.GetByName(exercise.Name)?.MuscleGroup;
+    /// <summary>The template for a library exercise by name (one swapped in for a session): Hevy's own, or a custom one.</summary>
+    public Task<HevyResult<string>> ForNameAsync(string apiKey, UserId userId, string name, EquipmentType fallbackEquipment, CancellationToken ct = default)
+    {
+        var template = _library.GetByName(name);
+        var externalId = ExternalIdFor(name, template);
+        return IsCustom(externalId)
+            ? CustomAsync(apiKey, userId, externalId, name, template?.Equipment ?? fallbackEquipment, ct)
+            : Task.FromResult(HevyResult<string>.Success(externalId));
+    }
+
+    /// <summary>What <c>Exercise.ExternalTemplateId</c> should be for a library name: Hevy's id, or <c>custom:&lt;slug&gt;</c>.</summary>
+    public static string ExternalIdFor(string name, ExerciseTemplate? template) =>
+        string.IsNullOrEmpty(template?.HevyTemplateId) ? CustomPrefix + HevyLocalKeys.Slug(name) : template.HevyTemplateId;
+
+    private Task<HevyResult<string>> CustomAsync(string apiKey, UserId userId, string externalId, string name, EquipmentType equipment, CancellationToken ct)
+    {
+        var muscleGroup = _library.GetByName(name)?.MuscleGroup;
         var draft = new HevyExerciseTemplateDraft
         {
-            Title = exercise.Name,
-            ExerciseType = exercise.Equipment == EquipmentType.Bodyweight ? HevyExerciseTypes.BodyweightReps : HevyExerciseTypes.WeightReps,
-            EquipmentCategory = exercise.Equipment switch
+            Title = name,
+            ExerciseType = equipment == EquipmentType.Bodyweight ? HevyExerciseTypes.BodyweightReps : HevyExerciseTypes.WeightReps,
+            EquipmentCategory = equipment switch
             {
                 EquipmentType.Barbell => "barbell",
                 EquipmentType.Dumbbell => "dumbbell",
@@ -120,7 +136,7 @@ public sealed class HevyTemplateCatalogue
             PrimaryMuscleGroup = HevyMuscleGroups.Contains(muscleGroup ?? string.Empty) ? muscleGroup!.ToLowerInvariant() : FallbackMuscleGroup
         };
 
-        return EnsureAsync(apiKey, userId, ExerciseTemplateKey(exercise.ExternalTemplateId), draft, ct);
+        return EnsureAsync(apiKey, userId, ExerciseTemplateKey(externalId), draft, ct);
     }
 
     /// <summary>A drill's template: <c>duration</c> for timed doses, <c>reps_only</c> for reps and breaths.</summary>

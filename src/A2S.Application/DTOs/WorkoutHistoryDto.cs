@@ -59,6 +59,9 @@ public sealed record ExercisePerformanceDto
 
     /// <summary>A cardio exercise's session in one line, e.g. "7 min @ level 6 · Easy" (null for lifts, which have sets).</summary>
     public string? CardioSummary { get; init; }
+
+    /// <summary>Another exercise was done in its place that day, so these sets are not this exercise's.</summary>
+    public bool WasSubstituted { get; init; }
 }
 
 /// <summary>

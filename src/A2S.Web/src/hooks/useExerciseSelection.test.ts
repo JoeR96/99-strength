@@ -3,7 +3,7 @@
  * Tests for exercise selection state management
  */
 
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useExerciseSelection } from './useExerciseSelection';
 import type { ExerciseTemplate, SelectedExercise, DayNumber } from '../types/workout';
@@ -12,7 +12,7 @@ import { ExerciseCategory } from '../types/workout';
 // Helper to create mock exercise templates
 function createTemplate(
   name: string,
-  equipment: number = 0 // 0 = Barbell
+  equipment: ExerciseTemplate["equipment"] = 1 // Barbell
 ): ExerciseTemplate {
   return {
     name,
@@ -148,7 +148,7 @@ describe('useExerciseSelection', () => {
         const { result } = renderHook(() => useExerciseSelection());
 
         act(() => {
-          result.current.addExercise(createTemplate('Barbell Row', 0));
+          result.current.addExercise(createTemplate('Barbell Row', 1));
         });
 
         const exercise = result.current.selectedExercises[0];
@@ -160,7 +160,7 @@ describe('useExerciseSelection', () => {
         const { result } = renderHook(() => useExerciseSelection());
 
         act(() => {
-          result.current.addExercise(createTemplate('Romanian Deadlift', 0));
+          result.current.addExercise(createTemplate('Romanian Deadlift', 1));
         });
 
         const exercise = result.current.selectedExercises[0];
@@ -172,7 +172,7 @@ describe('useExerciseSelection', () => {
         const { result } = renderHook(() => useExerciseSelection());
 
         act(() => {
-          result.current.addExercise(createTemplate('Front Squat', 0));
+          result.current.addExercise(createTemplate('Front Squat', 1));
         });
 
         const exercise = result.current.selectedExercises[0];
@@ -184,7 +184,7 @@ describe('useExerciseSelection', () => {
         const { result } = renderHook(() => useExerciseSelection());
 
         act(() => {
-          result.current.addExercise(createTemplate('Pause Bench Press', 0));
+          result.current.addExercise(createTemplate('Pause Bench Press', 1));
         });
 
         const exercise = result.current.selectedExercises[0];
@@ -198,7 +198,7 @@ describe('useExerciseSelection', () => {
         const { result } = renderHook(() => useExerciseSelection());
 
         act(() => {
-          result.current.addExercise(createTemplate('Dumbbell Curl', 1)); // 1 = Dumbbell
+          result.current.addExercise(createTemplate('Dumbbell Curl', 2)); // Dumbbell
         });
 
         const exercise = result.current.selectedExercises[0];
@@ -210,7 +210,7 @@ describe('useExerciseSelection', () => {
         const { result } = renderHook(() => useExerciseSelection());
 
         act(() => {
-          result.current.addExercise(createTemplate('Cable Fly', 2)); // 2 = Cable
+          result.current.addExercise(createTemplate('Cable Fly', 3)); // Cable
         });
 
         const exercise = result.current.selectedExercises[0];
@@ -241,7 +241,7 @@ describe('useExerciseSelection', () => {
         // Add accessory in separate act
         let legPressId: string;
         act(() => {
-          legPressId = result.current.addExercise(createTemplate('Leg Press', 3)); // Machine
+          legPressId = result.current.addExercise(createTemplate('Leg Press', 4)); // Machine
         });
 
         // Move to Day 1 in separate act
@@ -380,7 +380,7 @@ describe('useExerciseSelection', () => {
       let exerciseId: string;
       act(() => {
         result.current.addExercise(createTemplate('Barbell Squat')); // Day 1, order 1
-        exerciseId = result.current.addExercise(createTemplate('Leg Press', 3));
+        exerciseId = result.current.addExercise(createTemplate('Leg Press', 4));
       });
 
       // Move second exercise to Day 1
@@ -426,10 +426,10 @@ describe('useExerciseSelection', () => {
         result.current.addExercise(createTemplate('Barbell Squat'));
       });
       act(() => {
-        id2 = result.current.addExercise(createTemplate('Leg Press', 3));
+        id2 = result.current.addExercise(createTemplate('Leg Press', 4));
       });
       act(() => {
-        id3 = result.current.addExercise(createTemplate('Leg Curl', 3));
+        id3 = result.current.addExercise(createTemplate('Leg Curl', 4));
       });
       // Move all to Day 1 in separate acts
       act(() => {
@@ -488,7 +488,7 @@ describe('useExerciseSelection', () => {
       let moveId: string;
       act(() => {
         result.current.addExercise(createTemplate('Barbell Squat')); // Day 1
-        moveId = result.current.addExercise(createTemplate('Leg Press', 3));
+        moveId = result.current.addExercise(createTemplate('Leg Press', 4));
         result.current.updateExercise(moveId, { assignedDay: 1 }); // Day 1
         result.current.addExercise(createTemplate('Bench Press')); // Day 2
       });
@@ -602,7 +602,7 @@ describe('useExerciseSelection', () => {
 
       // Add leg press and move to Day 1
       act(() => {
-        const id = result.current.addExercise(createTemplate('Leg Press', 3));
+        const id = result.current.addExercise(createTemplate('Leg Press', 4));
         result.current.updateExercise(id, { assignedDay: 1 }); // Day 1, order 2
       });
 

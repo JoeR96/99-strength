@@ -13,6 +13,8 @@ import { OfflineProvider } from '@/offline/OfflineProvider';
 import { createQueue, type OfflineQueue } from '@/offline/queue';
 import { createSyncManager, type SyncManager } from '@/offline/syncManager';
 import type { WorkoutDto } from '@/features/workout/workoutSessionTypes';
+import { EquipmentType, type ExerciseTemplate } from '@/types/workout';
+import type { WorkoutHistoryResponse } from '@/types/workoutDtos';
 import type { FinishGymSessionResult } from '@/types/gym';
 import { mobilityA, planV3GymSession, planV3UpperA, planV3WithCardio, stairFinisher, stairStage1Block, upperAPlan, walkExercise, walkPendingBlock } from './gymFixtures';
 import { finisherSessionsApi } from '@/api/finisherSessions';
@@ -25,6 +27,17 @@ vi.mock('@/components/layout/Navbar', () => ({ Navbar: () => null }));
 vi.mock('react-hot-toast', () => ({ default: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 
 const workout = { id: 'w-1', name: 'Cut to 85', currentWeek: 3, totalWeeks: 21, daysPerWeek: 4, exercises: [] } as unknown as WorkoutDto;
+
+const history = {
+  completedActivities: [
+    { weekNumber: 2, dayNumber: 1, completedAt: '2026-11-09T18:00:00Z', performances: [{ exerciseId: 'ex-bench', completedSets: [1, 2, 3, 4, 5].map((n) => ({ setNumber: n, weight: 72.5, weightUnit: 'Kilograms', actualReps: n === 5 ? 8 : 5, wasAmrap: n === 5 })) }] },
+  ],
+} as unknown as WorkoutHistoryResponse;
+const library: ExerciseTemplate[] = [
+  { name: 'Bench Press (Barbell)', equipment: EquipmentType.Barbell, description: '', muscleGroup: 'chest' },
+  { name: 'Bench Press (Dumbbell)', equipment: EquipmentType.Dumbbell, description: '', muscleGroup: 'chest' },
+  { name: 'Squat (Barbell)', equipment: EquipmentType.Barbell, description: '', muscleGroup: 'quadriceps' },
+];
 
 const finished: FinishGymSessionResult = {
   clientSessionId: 'x',
@@ -79,10 +92,20 @@ describe('GymModePage', () => {
     vi.spyOn(workoutsApi, 'getWeekPlan').mockResolvedValue(upperAPlan);
     vi.spyOn(mobilityRoutinesApi, 'list').mockResolvedValue([mobilityA]);
     vi.spyOn(cardioProtocolsApi, 'list').mockResolvedValue([]);
+    vi.spyOn(workoutsApi, 'getWorkoutHistory').mockResolvedValue(history);
+    vi.spyOn(workoutsApi, 'getExerciseLibrary').mockResolvedValue({ templates: library });
   });
 
+  /** Opens a cardio exercise's card by its Hevy name. */
+  async function openCardio(which: 'stairs' | 'walk') {
+    const row = (await screen.findAllByTestId(/^open-cardio-/)).find((r) => r.textContent?.includes(which === 'stairs' ? 'Stair Machine' : 'Treadmill'));
+    if (row) fireEvent.click(row);
+    return screen.getByTestId(`cardio-v3-${which}`);
+  }
+
   async function tickOneSetAndFinishEarly() {
-    fireEvent.click(await screen.findByTestId('set-0-0'));
+    fireEvent.click(await screen.findByTestId('open-lift-0'));
+    fireEvent.click(screen.getByTestId('set-0-0'));
     fireEvent.click(screen.getByTestId('gym-finish-early'));
     fireEvent.click(within(screen.getByRole('dialog')).getByTestId('confirm-finish-early'));
   }
@@ -121,7 +144,7 @@ describe('GymModePage', () => {
       renderPage();
 
       expect(await screen.findByText('Open Books')).toBeInTheDocument();
-      expect(screen.getByText(/Finisher: Stair finisher/)).toBeInTheDocument();
+      expect(screen.getByText('Stair finisher')).toBeInTheDocument();
     });
 
     it('hides the finisher on a red day while it is skipped for recovery', async () => {
@@ -129,7 +152,7 @@ describe('GymModePage', () => {
       renderPage();
 
       expect(await screen.findByText('Open Books')).toBeInTheDocument();
-      expect(screen.queryByText(/Finisher: Stair finisher/)).not.toBeInTheDocument();
+      expect(screen.queryByText('Stair finisher')).not.toBeInTheDocument();
     });
 
     it('keeps the finisher on a red day when the person tapped Undo', async () => {
@@ -137,7 +160,7 @@ describe('GymModePage', () => {
       renderPage();
 
       expect(await screen.findByText('Open Books')).toBeInTheDocument();
-      expect(screen.getByText(/Finisher: Stair finisher/)).toBeInTheDocument();
+      expect(screen.getByText('Stair finisher')).toBeInTheDocument();
     });
   });
 
@@ -146,12 +169,12 @@ describe('GymModePage', () => {
     installReadinessHandlers(readinessHandlers.red());
     renderPage();
 
-    const stairs = await screen.findByTestId('cardio-v3-stairs');
+    const stairs = await openCardio('stairs');
     expect(stairs).toHaveTextContent('Skipped for recovery today');
-    expect(screen.getByTestId('cardio-v3-walk')).not.toHaveTextContent('Skipped for recovery today');
+    expect(await openCardio('walk')).not.toHaveTextContent('Skipped for recovery today');
     expect(screen.getByTestId('cardio-tick-v3-walk')).toBeInTheDocument();
 
-    fireEvent.click(within(stairs).getByRole('button', { name: 'Do it anyway' }));
+    fireEvent.click(within(await openCardio('stairs')).getByRole('button', { name: 'Do it anyway' }));
 
     expect(await screen.findByTestId('cardio-start-v3-stairs')).toBeInTheDocument();
   });
@@ -168,13 +191,13 @@ describe('GymModePage', () => {
     const finish = vi.spyOn(gymSessionsApi, 'finish').mockResolvedValue(finished);
     const first = renderPage();
 
-    fireEvent.click(within(await screen.findByTestId('cardio-v3-stairs')).getByRole('button', { name: 'Do it anyway' }));
+    fireEvent.click(within(await openCardio('stairs')).getByRole('button', { name: 'Do it anyway' }));
     expect(await screen.findByTestId('cardio-start-v3-stairs')).toBeInTheDocument();
     await waitFor(() => expect(toast.error).toHaveBeenCalled());
     first.unmount();
 
     renderPage();
-    const stairs = await screen.findByTestId('cardio-v3-stairs');
+    const stairs = await openCardio('stairs');
     expect(stairs).not.toHaveTextContent('Skipped for recovery today');
     fireEvent.click(within(stairs).getByRole('button', { name: /Solid/ }));
     fireEvent.click(screen.getByTestId('gym-finish-early'));
@@ -222,7 +245,7 @@ describe('GymModePage', () => {
     const finish = vi.spyOn(gymSessionsApi, 'finish').mockResolvedValue(finished);
     renderPage();
 
-    const walk = await screen.findByTestId('cardio-v3-walk');
+    const walk = await openCardio('walk');
     expect(screen.queryByText(/Easy incline/i)).not.toBeInTheDocument();
     fireEvent.click(within(walk).getByTestId('cardio-tick-v3-walk'));
     fireEvent.click(within(walk).getByRole('button', { name: /Easy/ }));
@@ -246,7 +269,8 @@ describe('GymModePage', () => {
     try {
       renderPage();
 
-      fireEvent.click(await screen.findByTestId('cardio-tick-v3-walk'));
+      await openCardio('walk');
+      fireEvent.click(screen.getByTestId('cardio-tick-v3-walk'));
       const dialog = await screen.findByRole('dialog');
       fireEvent.change(within(dialog).getByLabelText('Speed (km/h)'), { target: { value: '5.5' } });
       fireEvent.click(within(dialog).getByTestId('cardio-settings-save'));
@@ -277,7 +301,8 @@ describe('GymModePage', () => {
     installReadinessHandlers(readinessHandlers.default());
     const first = renderPage();
 
-    fireEvent.click(await screen.findByTestId('cardio-start-v3-stairs'));
+    await openCardio('stairs');
+    fireEvent.click(screen.getByTestId('cardio-start-v3-stairs'));
     await waitFor(() => expect(replace).toHaveBeenCalled());
     const engineKey = [...store.keys()].find((k) => k.startsWith('a2s.finisher.'));
     expect(engineKey).toBeDefined();
@@ -287,7 +312,7 @@ describe('GymModePage', () => {
     installReadinessHandlers(readinessHandlers.red());
     renderPage();
 
-    expect(await screen.findByTestId('cardio-v3-stairs')).toHaveTextContent('Skipped for recovery today');
+    expect(await openCardio('stairs')).toHaveTextContent('Skipped for recovery today');
     await waitFor(() => expect(remove).toHaveBeenCalledTimes(1));
     expect(store.has(engineKey!)).toBe(false);
     store.clear();
@@ -379,8 +404,35 @@ describe('GymModePage', () => {
     await tickOneSetAndFinishEarly();
 
     const outcome = await screen.findByTestId('finisher-outcome');
-    expect(outcome).toHaveTextContent('Stair finisher: 5 min continuous @ level 6 → 6 min continuous @ level 6');
-    expect(outcome).toHaveTextContent('Next time: 6 min continuous @ level 6');
+    expect(outcome).toHaveTextContent('6 min continuous @ level 6');
+  });
+
+  it('replaces a lift for today: asks for the weight, skips progression and tells Hevy what was lifted', async () => {
+    const finish = vi.spyOn(gymSessionsApi, 'finish').mockResolvedValue(finished);
+    renderPage();
+
+    fireEvent.click(await screen.findByTestId('open-lift-0'));
+    await waitFor(() => expect(screen.getByTestId('gym-lift-0')).toHaveTextContent('72.5 × 8'));
+    fireEvent.click(screen.getByRole('button', { name: 'More for Bench Press (Barbell)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Replace exercise' }));
+    const sheet = screen.getByTestId('replace-sheet');
+    expect(await within(sheet).findByText('Bench Press (Dumbbell)')).toBeInTheDocument();
+    expect(within(sheet).queryByText('Squat (Barbell)')).not.toBeInTheDocument();
+    fireEvent.click(within(sheet).getByText('Bench Press (Dumbbell)'));
+
+    expect(screen.getByTestId('replaced-banner')).toHaveTextContent('Replaced for today');
+    fireEvent.click(screen.getByTestId('set-0-0'));
+    fireEvent.change(screen.getByLabelText('Weight (kg)'), { target: { value: '30' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.getByTestId('set-0-4')).toHaveAccessibleName('Set 5: 30 kg × 5');
+    fireEvent.click(screen.getByTestId('set-0-0'));
+    fireEvent.click(screen.getByTestId('gym-finish-early'));
+    fireEvent.click(screen.getByTestId('confirm-finish-early'));
+
+    await waitFor(() => expect(finish).toHaveBeenCalledTimes(1));
+    expect(finish.mock.calls[0][0].performances).toEqual([
+      expect.objectContaining({ exerciseId: 'ex-bench', wasTemporarySubstitution: true, substituteName: 'Bench Press (Dumbbell)', completedSets: [expect.objectContaining({ weight: 30, wasAmrap: false })] }),
+    ]);
   });
 
   it('preview of today offers Start into gym mode', async () => {

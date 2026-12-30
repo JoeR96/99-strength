@@ -91,10 +91,12 @@ export const workoutsApi = {
    * Get the exercise library
    */
   getExerciseLibrary: async (): Promise<ExerciseLibrary> => {
-    const response = await apiClient.get<ExerciseLibrary>(
-      "/workouts/exercises/library"
-    );
-    return response.data;
+    // The server caps a page at 100; the library is a few hundred exercises.
+    const page = async (n: number) => (await apiClient.get<ExerciseLibrary>(`/workouts/exercises/library?page=${n}&pageSize=100`)).data;
+    const first = await page(1);
+    const pages = Math.ceil((first.totalCount ?? 0) / 100);
+    const rest = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, (_, i) => page(i + 2)));
+    return { ...first, templates: [first, ...rest].flatMap((p) => p.templates) };
   },
 
   /**

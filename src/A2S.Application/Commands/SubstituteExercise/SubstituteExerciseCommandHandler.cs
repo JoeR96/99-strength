@@ -1,5 +1,6 @@
 using System.Text.Json;
 using A2S.Application.Common;
+using A2S.Application.Hevy;
 using A2S.Application.Services;
 using A2S.Domain.Aggregates.Workout;
 using A2S.Domain.Common;
@@ -21,17 +22,20 @@ public sealed class SubstituteExerciseCommandHandler : IRequestHandler<Substitut
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserService _currentUserService;
     private readonly DayBudgetCalculator _budget;
+    private readonly IExerciseLibraryProvider _library;
 
     public SubstituteExerciseCommandHandler(
         IWorkoutRepository workoutRepository,
         IUnitOfWork unitOfWork,
         ICurrentUserService currentUserService,
-        DayBudgetCalculator budget)
+        DayBudgetCalculator budget,
+        IExerciseLibraryProvider library)
     {
         _workoutRepository = workoutRepository ?? throw new ArgumentNullException(nameof(workoutRepository));
         _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
         _currentUserService = currentUserService ?? throw new ArgumentNullException(nameof(currentUserService));
         _budget = budget ?? throw new ArgumentNullException(nameof(budget));
+        _library = library ?? throw new ArgumentNullException(nameof(library));
     }
 
     public async Task<Result<SubstituteExerciseResult>> Handle(SubstituteExerciseCommand request, CancellationToken cancellationToken)
@@ -73,10 +77,20 @@ public sealed class SubstituteExerciseCommandHandler : IRequestHandler<Substitut
                 State = oldProgressionSnapshot.ProgressionStateJson
             });
 
+            // Without an id from the caller the library decides, so Hevy never keeps the old exercise's template.
+            var externalTemplateId = request.NewExternalTemplateId;
+            if (string.IsNullOrWhiteSpace(externalTemplateId))
+            {
+                var library = await _library.GetAllTemplatesAsync(cancellationToken);
+                externalTemplateId = HevyTemplateCatalogue.ExternalIdFor(
+                    request.NewExerciseName,
+                    library.FirstOrDefault(t => t.Name.Equals(request.NewExerciseName, StringComparison.OrdinalIgnoreCase)));
+            }
+
             var originalName = workout.SubstituteExercise(
                 exerciseId,
                 request.NewExerciseName,
-                request.NewExternalTemplateId);
+                externalTemplateId);
 
             var progressionTypeChanged = false;
             string? newProgressionType = null;

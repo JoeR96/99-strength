@@ -24,13 +24,15 @@ export const A2SProgressionType = {
 } as const;
 export type A2SProgressionType = typeof A2SProgressionType[keyof typeof A2SProgressionType];
 
+/** The server's `EquipmentType` values. */
 export const EquipmentType = {
-  Barbell: 0,
-  Dumbbell: 1,
-  Cable: 2,
-  Machine: 3,
-  Bodyweight: 4,
-  SmithMachine: 5,
+  Barbell: 1,
+  Dumbbell: 2,
+  Cable: 3,
+  Machine: 4,
+  Bodyweight: 5,
+  SmithMachine: 6,
+  PlateLoadedMachine: 7,
 } as const;
 export type EquipmentType = typeof EquipmentType[keyof typeof EquipmentType];
 
@@ -71,11 +73,14 @@ export interface ExerciseTemplate {
   defaultRepRange?: RepRange;
   defaultSets?: number;
   description: string;
+  /** Hevy's name for the main muscle ("chest", "upper_back"). */
+  muscleGroup?: string;
 }
 
 // Exercise library response
 export interface ExerciseLibrary {
   templates: ExerciseTemplate[];
+  totalCount?: number;
 }
 
 // User's configured exercise (template + configuration)

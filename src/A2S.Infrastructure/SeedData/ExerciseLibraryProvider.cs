@@ -57,7 +57,8 @@ public sealed class ExerciseLibraryProvider : IExerciseLibraryProvider
             DefaultSets: d.DefaultSets,
             Description: d.Description,
             MuscleGroup: d.MuscleGroup,
-            SecondaryMuscleGroups: d.SecondaryMuscleGroups
+            SecondaryMuscleGroups: d.SecondaryMuscleGroups,
+            HevyTemplateId: HevyBuiltInTemplates.IdFor(d.Name)
         )).ToArray();
     }
 }

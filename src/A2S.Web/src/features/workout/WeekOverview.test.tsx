@@ -27,7 +27,7 @@ function exercise(day: number): ExerciseDto {
     id: `ex-${day}`,
     name: `Squat ${day}`,
     category: 1,
-    equipment: 0,
+    equipment: 1,
     assignedDay: day,
     orderInDay: 1,
     hevyExerciseTemplateId: 'ABCD1234',

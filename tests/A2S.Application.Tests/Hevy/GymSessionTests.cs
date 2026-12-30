@@ -520,6 +520,25 @@ public class GymSessionTests
     }
 
     [Fact]
+    public async Task SwappedForToday_PostsWhatWasLifted_AndLeavesTheProgressionAlone()
+    {
+        var trainingMax = Bench.Progression.GetTrainingMax();
+        var performances = AsPlanned(amrapReps: 14, includeSealRow: false)
+            .Select(p => p with { WasTemporarySubstitution = true, SubstituteName = "Garage Press", Note = " bench was taken " })
+            .ToList();
+        _hevy.CreateExerciseTemplateAsync(Key, Arg.Is<HevyExerciseTemplateDraft>(d => d.Title == "Garage Press"), Arg.Any<CancellationToken>())
+            .Returns(HevyResult<HevyExerciseTemplate>.Success(new HevyExerciseTemplate { Id = "T-garage", Title = "Garage Press" }));
+
+        var result = await _finish.Handle(Finish(performances), CancellationToken.None);
+
+        result.IsSuccess.Should().BeTrue(result.Error);
+        Bench.Progression.GetTrainingMax().Should().Be(trainingMax);
+        var posted = _posted.Single().Exercises.Should().ContainSingle().Subject;
+        posted.ExerciseTemplateId.Should().Be("T-garage");
+        posted.Notes.Should().Be("bench was taken");
+    }
+
+    [Fact]
     public async Task FinishGymSession_WithCardioPerformance_CompletesAndStagesPost()
     {
         var performances = AsPlanned(amrapReps: 10);

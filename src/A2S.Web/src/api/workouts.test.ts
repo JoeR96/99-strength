@@ -159,15 +159,25 @@ describe('workoutsApi', () => {
     it('should fetch exercise library', async () => {
       const mockLibrary = {
         templates: [
-          { name: 'Squat', equipment: 0, description: 'Barbell squat' },
+          { name: 'Squat', equipment: 1, description: 'Barbell squat' },
         ],
       };
       vi.mocked(apiClient.get).mockResolvedValue({ data: mockLibrary });
 
       const result = await workoutsApi.getExerciseLibrary();
 
-      expect(apiClient.get).toHaveBeenCalledWith('/workouts/exercises/library');
+      expect(apiClient.get).toHaveBeenCalledWith('/workouts/exercises/library?page=1&pageSize=100');
       expect(result).toEqual(mockLibrary);
+    });
+
+    it('fetches every page, so exercises past the first 100 can be found', async () => {
+      vi.mocked(apiClient.get).mockImplementation(async (url: string) => ({
+        data: { totalCount: 201, templates: [{ name: url.match(/page=(\d)/)![1], equipment: 1, description: '' }] },
+      }));
+
+      const result = await workoutsApi.getExerciseLibrary();
+
+      expect(result.templates.map((t) => t.name)).toEqual(['1', '2', '3']);
     });
   });
 

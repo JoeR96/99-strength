@@ -95,7 +95,8 @@ public sealed class GetWorkoutHistoryQueryHandler : IRequestHandler<GetWorkoutHi
                         ActualReps = s.ActualReps,
                         WasAmrap = s.WasAmrap
                     }).ToList() ?? new List<CompletedSetDto>(),
-                    CardioSummary = CardioSummaryFormatter.For(p)
+                    CardioSummary = CardioSummaryFormatter.For(p),
+                    WasSubstituted = p.SkipProgression
                 }).ToList() ?? new List<ExercisePerformanceDto>()
             })
             .ToList();
@@ -227,7 +228,7 @@ public sealed class GetWorkoutHistoryQueryHandler : IRequestHandler<GetWorkoutHi
         {
             var activity = weekGroup.First();
             var performance = activity.Performances
-                ?.FirstOrDefault(p => p.ExerciseId == exercise.Id);
+                ?.FirstOrDefault(p => p.ExerciseId == exercise.Id && !p.SkipProgression);
 
             if (performance == null || ((performance.CompletedSets == null || performance.CompletedSets.Count == 0) && performance.Cardio is null))
                 continue;
