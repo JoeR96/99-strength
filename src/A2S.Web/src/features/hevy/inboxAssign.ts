@@ -3,6 +3,7 @@
  * summarised on its card. Kept apart from the components so the choices can be tested directly.
  */
 
+import { shortExerciseName } from '@/lib/exerciseNames';
 import { SessionKind, type PlanDayNumber, type TodaySessionDto, type TrainingPlanDto } from '@/types/plan';
 import type { AssignHevyWorkoutRequest, HevyInboxItemDto } from '@/types/hevySync';
 
@@ -26,9 +27,9 @@ export function extraKindFor(item: HevyInboxItemDto): SessionKind {
 /**
  * Records the workout as an additional session on its own date: it counts towards the week but
  * leaves A2S2 progression alone. The API wants a lift day for a lift, so the one whose label is
- * in the workout's title is used ("Lower A"), else the plan's first lift day.
+ * in the workout's title is used ("Lower A"), else the one with the same exercises, else the plan's first.
  */
-export function extraRequestFor(item: HevyInboxItemDto, plan: TrainingPlanDto | null | undefined): AssignHevyWorkoutRequest {
+export function extraRequestFor(item: HevyInboxItemDto, plan: TrainingPlanDto | null | undefined, likelyDay: PlanDayNumber | null = null): AssignHevyWorkoutRequest {
   const kind = extraKindFor(item);
   if (kind !== SessionKind.Lift) {
     return { date: item.localDate, kind, liftDay: null, extra: true };
@@ -38,7 +39,35 @@ export function extraRequestFor(item: HevyInboxItemDto, plan: TrainingPlanDto | 
   const title = item.title.toLowerCase();
   const named = lifts.find((s) => title.includes(s.label.toLowerCase()));
   const first = lifts.map((s) => s.liftDay as PlanDayNumber).sort((a, b) => a - b)[0];
-  return { date: item.localDate, kind, liftDay: named?.liftDay ?? first ?? 1, extra: true };
+  return { date: item.localDate, kind, liftDay: named?.liftDay ?? likelyDay ?? first ?? 1, extra: true };
+}
+
+/** "Squat (Barbell)" and "squat" are the same exercise here. */
+const exerciseKey = (name: string) => shortExerciseName(name).toLowerCase();
+
+/** The lift day that shares the most exercises with the workout, or null when none does. */
+export function likelyLiftDay(item: HevyInboxItemDto, exercises: { name: string; assignedDay: number }[]): PlanDayNumber | null {
+  const done = new Set(item.exercises.map((e) => exerciseKey(e.title)));
+  const shared = new Map<number, number>();
+  for (const e of exercises) {
+    if (done.has(exerciseKey(e.name))) shared.set(e.assignedDay, (shared.get(e.assignedDay) ?? 0) + 1);
+  }
+  const best = [...shared].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
+  return best ? (best[0] as PlanDayNumber) : null;
+}
+
+/**
+ * Which of the day's sessions to offer first: the one named in the title, else (for a lift) the one with the
+ * same exercises, else the first of the same kind. -1 when none is the same kind: better an extra than a
+ * squat workout counted as a yoga flow.
+ */
+export function suggestedSession(item: HevyInboxItemDto, sessions: TodaySessionDto[], likelyDay: PlanDayNumber | null): number {
+  const title = item.title.toLowerCase();
+  const named = sessions.findIndex((s) => title.includes(s.label.toLowerCase()));
+  if (named >= 0) return named;
+  const kind = extraKindFor(item);
+  const sameLifts = kind === SessionKind.Lift && likelyDay !== null ? sessions.findIndex((s) => s.kind === kind && s.liftDay === likelyDay) : -1;
+  return sameLifts >= 0 ? sameLifts : sessions.findIndex((s) => s.kind === kind);
 }
 
 const SUMMARY_NAMES = 3;

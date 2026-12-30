@@ -10,6 +10,11 @@ function kg(value: number): string {
   return `${Number.isInteger(value) ? value : value.toFixed(1)} kg`;
 }
 
+/** "8–12", or "10" when both ends are the same. */
+export function repRangeText(min: number, max: number): string {
+  return min === max ? String(min) : `${min}–${max}`;
+}
+
 /** "4 × 5, 1 × 10+ · 80 kg", "3 × 8–12 · 20 kg", "5 × 5 · set TM". */
 export function setSummary(exercise: PlannedExerciseDto): string {
   if (exercise.cardioBlock) return cardioBlockLine(exercise.cardioBlock);
@@ -23,7 +28,7 @@ export function setSummary(exercise: PlannedExerciseDto): string {
   }
   const range =
     exercise.metadata.repRangeMinimum && exercise.metadata.repRangeMaximum && !sets.some((s) => s.isAmrap)
-      ? `${sets.length} × ${exercise.metadata.repRangeMinimum}–${exercise.metadata.repRangeMaximum}`
+      ? `${sets.length} × ${repRangeText(exercise.metadata.repRangeMinimum, exercise.metadata.repRangeMaximum)}`
       : null;
   const reps = range ?? groups.map((g) => `${g.count} × ${g.reps}${g.amrap ? '+' : ''}`).join(', ');
   if (exercise.metadata.isTrainingMaxPending) return `${reps} · set TM`;

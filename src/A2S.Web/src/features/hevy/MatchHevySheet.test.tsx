@@ -49,6 +49,10 @@ describe('MatchHevySheet', () => {
     expect(await within(wednesday).findByRole('option', { name: 'Norwegian 4×4' })).toBeInTheDocument();
     expect(within(wednesday).getByRole('option', { name: 'Mobility B' })).toBeInTheDocument();
 
+    // A lifting workout is not offered as the day's cardio, but it can be picked.
+    const select = within(wednesday).getByRole('combobox');
+    expect(select).toHaveValue('extra');
+    fireEvent.change(select, { target: { value: '0' } });
     fireEvent.click(within(wednesday).getByRole('button', { name: 'Match Push day' }));
 
     await waitFor(() => expect(assign).toHaveBeenCalledWith(INBOX_WEDNESDAY_UPPER_ID, { date: '2026-11-11', kind: SessionKind.Cardio, liftDay: null, extra: false }));

@@ -11,31 +11,34 @@ import { Label } from '@/components/ui/label';
 import { Sheet } from '@/components/ui/sheet';
 import { hevyErrorMessage, useAssignHevyWorkout, useIgnoreHevyWorkout } from '@/hooks/useHevySync';
 import { useActivePlan, useToday } from '@/hooks/usePlan';
+import { useCurrentWorkout } from '@/hooks/useWorkouts';
 import { formatDayLabel } from '@/lib/localDate';
 import { useOnlineStatus } from '@/offline/useOnlineStatus';
 import type { HevyInboxItemDto } from '@/types/hevySync';
 import { SessionKind, SessionStatus, sessionKindLabel } from '@/types/plan';
-import { assignRequestFor, exerciseCounts, exerciseNames, extraKindFor, extraRequestFor, workoutMinutes } from './inboxAssign';
+import { assignRequestFor, exerciseCounts, exerciseNames, extraKindFor, extraRequestFor, likelyLiftDay, suggestedSession, workoutMinutes } from './inboxAssign';
 
 const EXTRA = 'extra';
 
 function MatchCard({ item, online }: { item: HevyInboxItemDto; online: boolean }) {
   const day = useToday(item.localDate);
   const plan = useActivePlan();
+  const workout = useCurrentWorkout();
   const assign = useAssignHevyWorkout();
   const ignore = useIgnoreHevyWorkout();
   const [picked, setPicked] = useState<string | null>(null);
 
   const sessions = (day.data?.sessions ?? []).filter((s) => s.kind !== SessionKind.Rest && s.status !== SessionStatus.Done);
-  const named = sessions.findIndex((s) => item.title.toLowerCase().includes(s.label.toLowerCase()));
-  const choice = picked ?? (sessions.length > 0 ? String(Math.max(0, named)) : EXTRA);
+  const likelyDay = likelyLiftDay(item, workout.data?.exercises ?? []);
+  const suggested = suggestedSession(item, sessions, likelyDay);
+  const choice = picked ?? (suggested >= 0 ? String(suggested) : EXTRA);
   const session = choice === EXTRA ? null : sessions[Number(choice)];
   const minutes = workoutMinutes(item);
   const busy = assign.isPending || ignore.isPending || !online;
 
   const match = () =>
     assign.mutate(
-      { hevyWorkoutId: item.hevyWorkoutId, request: session ? assignRequestFor(item, session) : extraRequestFor(item, plan.data) },
+      { hevyWorkoutId: item.hevyWorkoutId, request: session ? assignRequestFor(item, session) : extraRequestFor(item, plan.data, likelyDay) },
       { onSuccess: () => toast.success(session ? `${item.title} counts as ${session.label}` : `${item.title} saved as an extra session`) }
     );
   const skip = () =>

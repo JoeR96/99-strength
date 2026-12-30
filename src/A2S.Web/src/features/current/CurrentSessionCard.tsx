@@ -17,6 +17,7 @@ import { PlannedCardioItem } from '@/features/gym/PlannedCardioItem';
 import type { MobilityRoutineDto } from '@/types/mobility';
 import { useSetTrainingMax, useStartingNumberSuggestions } from '@/hooks/useWorkouts';
 import { itemFor, suggestionLine } from '@/features/suggestions/startingNumbers';
+import { routineMinutes } from '@/features/routines/routinePlayer';
 import { estimateMinutes, setSummary } from './cycle';
 
 export interface CurrentSessionCardProps {
@@ -28,7 +29,7 @@ export interface CurrentSessionCardProps {
 export function CurrentSessionCard({ session, daysPerWeek, warmUp }: CurrentSessionCardProps) {
   const [tmFor, setTmFor] = useState<string | null>(null);
   const plan = session.plan;
-  const minutes = estimateMinutes(plan, warmUp?.targetMinutes ?? 0);
+  const minutes = estimateMinutes(plan, warmUp ? routineMinutes(warmUp) : 0);
   const tmExercise = plan.exercises.find((e) => e.exerciseId === tmFor) ?? null;
   const pending = plan.exercises.filter((e) => e.metadata.isTrainingMaxPending);
   const suggestions = useStartingNumberSuggestions(plan.workoutId, pending.length > 0);
@@ -62,7 +63,7 @@ export function CurrentSessionCard({ session, daysPerWeek, warmUp }: CurrentSess
       </p>
       <div className="mt-2.5 flex gap-1.5" aria-hidden="true">
         {Array.from({ length: daysPerWeek }, (_, i) => i + 1).map((n) => (
-          <span key={n} className={cn('h-1.5 flex-1 rounded-full', n < session.position ? 'bg-success' : n === session.position ? 'bg-primary' : 'bg-foreground/15')} />
+          <span key={n} className={cn('h-1.5 flex-1 rounded-full', n < session.position ? 'bg-success' : n === session.position ? 'bg-primary/50' : 'bg-foreground/15')} />
         ))}
       </div>
       <h2 id="current-session-heading" className="mt-3 text-[1.75rem] font-bold leading-tight tracking-tight text-foreground">
@@ -94,7 +95,7 @@ export function CurrentSessionCard({ session, daysPerWeek, warmUp }: CurrentSess
                 Set TM
               </Button>
             ) : (
-              <span className="shrink-0 text-muted-foreground">{setSummary(exercise)}</span>
+              <span className="min-w-0 text-muted-foreground">{setSummary(exercise)}</span>
             )}
             {exercise.metadata.isTrainingMaxPending && itemFor(suggestions.data, exercise.exerciseId)?.suggestion && (
               <span className="w-full text-xs text-muted-foreground" data-testid="tm-suggestion">

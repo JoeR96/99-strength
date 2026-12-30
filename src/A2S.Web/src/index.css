@@ -214,8 +214,8 @@
   /* Frosted bar: nav, tab bar, sticky timers. Content scrolls underneath. */
   .surface-bar {
     background-color: color-mix(in srgb, var(--color-background) 72%, transparent);
+    /* The build adds the -webkit- twin; writing both here makes it drop this one. */
     backdrop-filter: saturate(180%) blur(20px);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
   }
 
   .text-body {

@@ -5,6 +5,8 @@ import { RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ListGroup, ListRow } from '@/components/ui/list-group';
 import { Sheet } from '@/components/ui/sheet';
+import { WeighInSheet } from '@/features/today/WeighInSheet';
+import { useWeighIn } from '@/features/today/useWeighIn';
 import { useWeightTrend } from '@/hooks/useBodyWeight';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import { useActivePlan } from '@/hooks/usePlan';
@@ -18,7 +20,8 @@ export function BodyView() {
   const date = useLocalToday();
   const trend = useWeightTrend(addDays(date, -(TREND_DAYS - 1)), date);
   const plan = useActivePlan().data ?? null;
-  const [open, setOpen] = useState<'checkpoints' | 'weighIns' | null>(null);
+  const weighIn = useWeighIn(date);
+  const [open, setOpen] = useState<'checkpoints' | 'weighIns' | 'log' | null>(null);
 
   if (trend.isLoading) return <div className="h-72 animate-pulse rounded-xl bg-muted" aria-hidden="true" />;
   if (!trend.data) {
@@ -42,6 +45,9 @@ export function BodyView() {
   return (
     <>
       <WeightTrendChart trend={trend.data} checkpoints={checkpoints} startDate={plan?.startDate} startKg={plan?.startWeightKg} today={date} />
+      <Button type="button" variant="tinted" className="w-full" onClick={() => setOpen('log')}>
+        {weighIn.kg === null ? 'Log today’s weight' : 'Change today’s weight'}
+      </Button>
       {(checkpoints.length > 0 || last) && (
         <ListGroup>
           {checkpoints.length > 0 && <ListRow label="Checkpoints" description={`${passed} passed, ${checkpoints.length - passed} to come`} onClick={() => setOpen('checkpoints')} />}
@@ -54,6 +60,7 @@ export function BodyView() {
           )}
         </ListGroup>
       )}
+      {open === 'log' && <WeighInSheet valueKg={weighIn.kg} onSave={(kg) => weighIn.save(kg, close)} onClose={close} saving={weighIn.saving} />}
       {open === 'checkpoints' && (
         <Sheet title="Checkpoints" description="Your trend on each date against the plan" onClose={close}>
           <CheckpointsList checkpoints={checkpoints} points={trend.data.points} today={date} />

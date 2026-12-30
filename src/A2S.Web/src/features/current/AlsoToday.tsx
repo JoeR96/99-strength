@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Check, Footprints, Play, StretchHorizontal } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { routineMinutes } from '@/features/routines/routinePlayer';
 import { ListGroup } from '@/components/ui/list-group';
 import type { CardioTrackDto } from '@/types/cardioTracks';
 import type { MobilityRoutineDto } from '@/types/mobility';
@@ -48,7 +49,7 @@ export function AlsoToday({ tracks, routines, onLog }: AlsoTodayProps) {
         </Row>
       ))}
       {routines.map(({ routine, done }) => (
-        <Row key={routine.id} icon={<StretchHorizontal />} name={routine.name} detail={`${routine.targetMinutes} min`} done={done}>
+        <Row key={routine.id} icon={<StretchHorizontal />} name={routine.name} detail={`${routineMinutes(routine)} min`} done={done}>
           <Button asChild variant="tinted" size="sm" className="shrink-0 rounded-full">
             <Link to={`/routines/${routine.id}/play`}>
               <Play aria-hidden="true" />

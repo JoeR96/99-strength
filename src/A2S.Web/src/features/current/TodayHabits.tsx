@@ -2,49 +2,25 @@
 
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import toast from 'react-hot-toast';
 import { RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ListGroup } from '@/components/ui/list-group';
 import type { LocalDate } from '@/lib/localDate';
 import { useHabitsToday, useIncrementHabit, useSetHabitValue } from '@/hooks/useHabits';
-import { useRecordWeight, useWeightTrend } from '@/hooks/useBodyWeight';
 import type { HabitTodayDto } from '@/types/habits';
 import { CounterRow, TickRow, WeighInRow } from '@/features/today/HabitRow';
 import { WeighInSheet } from '@/features/today/WeighInSheet';
-
-function isWeighInHabit(habit: HabitTodayDto): boolean {
-  return habit.type === 'Numeric' && (habit.unit ?? '').toLowerCase() === 'kg';
-}
+import { useWeighIn } from '@/features/today/useWeighIn';
 
 export function TodayHabits({ date }: { date: LocalDate }) {
   const habitsQuery = useHabitsToday(date);
-  const trendQuery = useWeightTrend(date, date);
   const increment = useIncrementHabit();
   const setValue = useSetHabitValue();
-  const recordWeight = useRecordWeight();
+  const { habit: weighInHabit, kg: weighInKg, save: saveWeight, saving } = useWeighIn(date);
   const [weighing, setWeighing] = useState(false);
   const habits = habitsQuery.data;
 
-  const weighInHabit = habits?.habits.find(isWeighInHabit) ?? null;
-  const todayPoint = trendQuery.data?.points.find((p) => p.date === date);
-  const weighInKg = todayPoint?.kg ?? (weighInHabit && weighInHabit.value > 0 ? weighInHabit.value : null);
-
-  const saveWeight = (kg: number) => {
-    recordWeight.mutate(
-      { date, kg },
-      {
-        onSuccess: () => {
-          if (weighInHabit) setValue.set(weighInHabit.id, kg, date);
-          setWeighing(false);
-          toast.success(`Logged ${kg.toFixed(1)} kg`);
-        },
-        onError: () => toast.error("Couldn't save your weigh-in. Try again."),
-      }
-    );
-  };
-
-  const isDone = (h: HabitTodayDto) => (h === weighInHabit ? weighInKg !== null : h.metTarget);
+  const isDone = (h: HabitTodayDto) => (h.id === weighInHabit?.id ? weighInKg !== null : h.metTarget);
 
   if (habitsQuery.isLoading) return <div className="h-48 animate-pulse rounded-xl bg-muted" aria-hidden="true" />;
   if (!habits) {
@@ -81,7 +57,7 @@ export function TodayHabits({ date }: { date: LocalDate }) {
         }
       >
         {habits.habits.map((habit) =>
-          habit === weighInHabit ? (
+          habit.id === weighInHabit?.id ? (
             <WeighInRow key={habit.id} habit={habit} valueKg={weighInKg} onOpen={() => setWeighing(true)} />
           ) : habit.type === 'Checkbox' ? (
             <TickRow key={habit.id} habit={habit} onToggle={(id, done) => setValue.set(id, done ? 1 : 0, date)} />
@@ -90,7 +66,7 @@ export function TodayHabits({ date }: { date: LocalDate }) {
           )
         )}
       </ListGroup>
-      {weighing && <WeighInSheet valueKg={weighInKg} onSave={saveWeight} onClose={() => setWeighing(false)} saving={recordWeight.isPending} />}
+      {weighing && <WeighInSheet valueKg={weighInKg} onSave={(kg) => saveWeight(kg, () => setWeighing(false))} onClose={() => setWeighing(false)} saving={saving} />}
     </>
   );
 }

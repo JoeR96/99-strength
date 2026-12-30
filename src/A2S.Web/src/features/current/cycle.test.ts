@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { estimateMinutes, needsTrainingMax, setSummary, splitCycle } from './cycle';
+import { estimateMinutes, needsTrainingMax, repRangeText, setSummary, splitCycle } from './cycle';
 import { cycleFixture, sessionPlan } from '@/mocks/fixtures/cycle';
 import { stairExercise, stairStage2PendingBlock, walkExercise, walkPendingBlock } from '@/features/gym/gymFixtures';
 
@@ -12,6 +12,7 @@ describe('cycle helpers', () => {
 
   it('summarises reps-per-set work as its rep range', () => {
     expect(setSummary(sessionPlan(1, 1).exercises[1])).toBe('3 × 8–12 · 50 kg');
+    expect(repRangeText(10, 10)).toBe('10');
   });
 
   it('summarises a cardio exercise as its block text, or what to set first', () => {

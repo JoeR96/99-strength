@@ -52,6 +52,6 @@ export function setsAndWeight(exercise: PlannedExerciseDto): { sets: string; wei
   if (exercise.cardioBlock) return { sets: setSummary(exercise), weight: null };
   const [sets, weight] = setSummary(exercise).split(' · ');
   if (exercise.metadata.isTrainingMaxPending) return { sets, weight: 'Set weight' };
-  if (exercise.metadata.isWeightPending) return { sets, weight: 'First session' };
+  if (exercise.metadata.isWeightPending) return { sets, weight: 'Weight to set' };
   return { sets, weight: weight ?? null };
 }

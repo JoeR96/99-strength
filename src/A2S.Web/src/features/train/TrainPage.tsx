@@ -14,7 +14,7 @@ import { useCurrentCycle, useCurrentWorkout } from '@/hooks/useWorkouts';
 import { useMobilityRoutines } from '@/hooks/useMobilityRoutines';
 import { MobilityRoutineKind, routineKindLabel, type MobilityRoutineDto } from '@/types/mobility';
 import type { WorkoutDto } from '@/types/workoutDtos';
-import { estimateMinutes } from '@/features/routines/routinePlayer';
+import { routineMinutes } from '@/features/routines/routinePlayer';
 import { ProgramMenu, SwitchProgramSheet } from './ProgramSheets';
 import { WeekSessions } from './WeekSessions';
 
@@ -56,7 +56,7 @@ function NoProgram({ onSwitch }: { onSwitch: () => void }) {
 
 function routineLine(r: MobilityRoutineDto): string {
   const video = r.kind === MobilityRoutineKind.FollowAlong;
-  return `${r.kind == null ? 'Routine' : video ? 'Follow-along' : routineKindLabel[r.kind]} · ${video ? r.targetMinutes : estimateMinutes(r)} min`;
+  return `${r.kind == null ? 'Routine' : video ? 'Follow-along' : routineKindLabel[r.kind]} · ${routineMinutes(r)} min`;
 }
 
 export function TrainPage() {
@@ -72,7 +72,7 @@ export function TrainPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-[calc(100dvh-3.5rem-env(safe-area-inset-bottom))] lg:min-h-dvh bg-background">
       <Navbar />
       <main className="container-page space-y-6 py-4">
         <header className="flex items-center justify-between gap-3">

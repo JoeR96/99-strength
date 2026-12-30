@@ -7,6 +7,7 @@
  * sets that were confirmed are sent, and a lift with none is left out (its progression waits).
  */
 
+import { repRangeText } from '@/features/current/cycle';
 import { VolumeUnit, type CardioTrackDto, type TrackSegmentDto } from '@/types/cardioTracks';
 import type { FinisherIntervals } from './finisher/finisherPlan';
 import { stepUpText } from '@/features/cardio/trackText';
@@ -55,6 +56,8 @@ export interface GymLift {
   unilateral?: boolean;
   /** "Linear" lifts have a training max and an AMRAP set that moves it. */
   progressionType?: string;
+  /** "10–12" for a rep-range lift: what the sets aim for. */
+  repRange?: string | null;
   /** Goes to Hevy with the exercise. */
   note?: string | null;
   /** This lift stands in for the planned one (`gymSwap.ts`). */
@@ -176,6 +179,7 @@ function liftFromPlan(e: PlannedExercise): GymLift {
     intensity: e.metadata?.intensityPercentage ?? null,
     unilateral: e.metadata?.isUnilateral ?? false,
     progressionType: e.progressionType,
+    repRange: e.metadata?.repRangeMinimum && e.metadata.repRangeMaximum ? repRangeText(e.metadata.repRangeMinimum, e.metadata.repRangeMaximum) : null,
   };
 }
 

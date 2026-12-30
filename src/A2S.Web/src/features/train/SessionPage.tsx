@@ -13,6 +13,7 @@ import { ListGroup, ListRow } from '@/components/ui/list-group';
 import { Sheet } from '@/components/ui/sheet';
 import { useMobilityRoutines } from '@/hooks/useMobilityRoutines';
 import { useAddExercise, useCurrentCycle, useCurrentWorkout, useWeekPlan } from '@/hooks/useWorkouts';
+import { routineMinutes } from '@/features/routines/routinePlayer';
 import { estimateMinutes } from '@/features/current/cycle';
 import { ReplaceExerciseSheet } from '@/features/exercises/ReplaceExerciseSheet';
 import { ExerciseGroupingEditor } from '@/features/workout/ExerciseGroupingEditor';
@@ -86,7 +87,7 @@ export function SessionPage() {
     >
       <p className="px-1 text-sm text-muted-foreground">
         {week ? `Week ${week} · ` : ''}Session {day} of {workout?.daysPerWeek ?? '…'}
-        {plan ? ` · about ${estimateMinutes(plan, warmUp?.targetMinutes ?? 0)} min` : ''}
+        {plan ? ` · about ${estimateMinutes(plan, warmUp ? routineMinutes(warmUp) : 0)} min` : ''}
         {plan?.isDeloadWeek ? ' · Deload' : ''}
         {done ? ' · Done' : ''}
       </p>

@@ -9,6 +9,8 @@ import {
   exerciseNames,
   extraKindFor,
   extraRequestFor,
+  likelyLiftDay,
+  suggestedSession,
   workoutMinutes,
 } from './inboxAssign';
 
@@ -53,6 +55,28 @@ describe('inboxAssign', () => {
   it('an extra cardio or mobility session has no lift day', () => {
     const run = item({ title: 'Evening run', reason: 'cardio workout with no cardio session that day' });
     expect(extraRequestFor(run, planFixture)).toEqual({ date: '2026-11-11', kind: SessionKind.Cardio, liftDay: null, extra: true });
+  });
+
+  it('offers the session with the same exercises first', () => {
+    const plan = [
+      { name: 'Bench Press (Barbell)', assignedDay: 1 },
+      { name: 'Squat (Barbell)', assignedDay: 2 },
+      { name: 'Leg Press', assignedDay: 2 },
+      { name: 'Leg Press', assignedDay: 4 },
+    ];
+    expect(likelyLiftDay(sundayLower, plan)).toBe(2);
+    expect(likelyLiftDay(sundayLower, [{ name: 'Bench Press', assignedDay: 1 }])).toBeNull();
+
+    const lift = dayFromSchedule('2026-11-10').sessions[0];
+    const upper = { ...lift, label: 'Upper X', liftDay: 1 as const };
+    const lower = { ...lift, label: 'Lower X', liftDay: 2 as const };
+    const squats = item({ title: 'Evening', reason: null });
+    expect(suggestedSession(squats, [upper, lower], 2)).toBe(1);
+    expect(suggestedSession(squats, [upper, lower], null)).toBe(0);
+    expect(suggestedSession(item({ title: 'lower x', reason: null }), [upper, lower], 1)).toBe(1);
+    // Only a 4×4 and a mobility routine that day: neither is a lift.
+    expect(suggestedSession(squats, dayFromSchedule('2026-11-11').sessions, 2)).toBe(-1);
+    expect(extraRequestFor(squats, null, 2).liftDay).toBe(2);
   });
 
   it('summarises the exercises', () => {
