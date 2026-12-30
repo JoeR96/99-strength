@@ -4,8 +4,7 @@ import { draftFromRoutine, emptyDrill, emptyRoutine, hasErrors, moveDrill, toDri
 
 describe('validateRoutine', () => {
   it('accepts a filled-in routine', () => {
-    const draft = { ...emptyRoutine(), name: 'Evening reset' };
-    draft.drills[0].name = 'Cat-cow';
+    const draft = { ...emptyRoutine(), name: 'Evening reset', drills: [{ ...emptyDrill(), name: 'Cat-cow' }] };
 
     expect(hasErrors(validateRoutine(draft))).toBe(false);
   });

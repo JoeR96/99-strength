@@ -1,9 +1,10 @@
 /** One step of starting a plan: back, how far along you are, close; a question, its answers and one button. */
 
 import type { ReactNode } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { ChevronLeft, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useGoBack } from '@/hooks/useGoBack';
 import { cn } from '@/lib/utils';
 
 const STEPS = 4;
@@ -19,15 +20,14 @@ interface StepPageProps {
 }
 
 export function StepPage({ step, title, description, backTo, footer, children }: StepPageProps) {
-  const navigate = useNavigate();
-  const { key } = useLocation();
+  const back = useGoBack(backTo);
   const round = 'size-11 shrink-0 rounded-full text-foreground';
 
   return (
     <div className="flex min-h-[calc(100dvh-3.5rem-env(safe-area-inset-bottom))] flex-col bg-background lg:min-h-dvh">
       <header className="sticky top-0 z-30 surface-bar" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
         <div className="mx-auto flex h-14 max-w-2xl items-center gap-2 px-2 sm:px-4">
-          <Button type="button" variant="ghost" size="icon" className={round} onClick={() => (key === 'default' ? navigate(backTo, { replace: true }) : navigate(-1))} aria-label="Back">
+          <Button type="button" variant="ghost" size="icon" className={round} onClick={back} aria-label="Back">
             <ChevronLeft className="size-6" aria-hidden="true" />
           </Button>
           <div role="progressbar" aria-label="Start a plan" aria-valuemin={0} aria-valuemax={STEPS} aria-valuenow={step} className="flex flex-1 gap-1.5">

@@ -5,9 +5,9 @@
  */
 
 import type { ReactNode } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useGoBack } from '@/hooks/useGoBack';
 import { Navbar } from './Navbar';
 
 interface SubPageProps {
@@ -20,10 +20,7 @@ interface SubPageProps {
 }
 
 export function SubPage({ title, backTo, action, footer, children }: SubPageProps) {
-  const navigate = useNavigate();
-  const { key } = useLocation();
-  // The first entry of a visit has the key "default": there is nothing of ours to go back to.
-  const back = () => (key === 'default' ? navigate(backTo, { replace: true }) : navigate(-1));
+  const back = useGoBack(backTo);
 
   return (
     <div className="flex min-h-[calc(100dvh-3.5rem-env(safe-area-inset-bottom))] flex-col bg-background lg:min-h-dvh">

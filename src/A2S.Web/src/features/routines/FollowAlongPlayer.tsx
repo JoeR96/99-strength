@@ -1,30 +1,22 @@
 /**
  * A follow-along routine (a video or another app's session): Start opens the link in a new tab, and the
- * "I'm back — log it" screen records the minutes actually done (default: the expected minutes). Completion
+ * "How long did you do?" screen records the minutes actually done (default: the expected minutes). Completion
  * goes through the offline-safe session completion and posts to Hevy as Yoga on the server.
  */
 
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
 import { ExternalLink, X } from 'lucide-react';
-import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { useActivePlan, useCompleteSession, useToday } from '@/hooks/usePlan';
-import { useLocalToday } from '@/hooks/useLocalToday';
-import { SessionKind, SessionStatus } from '@/types/plan';
+import { useGoBack } from '@/hooks/useGoBack';
 import type { MobilityRoutineDto } from '@/types/mobility';
+import { useMarkRoutineDone } from './useMarkRoutineDone';
 
 export function FollowAlongPlayer({ routine, initiallyBack = false }: { routine: MobilityRoutineDto; initiallyBack?: boolean }) {
-  const navigate = useNavigate();
+  const leave = useGoBack('/train');
+  const { mark, ready, hasPlan, done, saving } = useMarkRoutineDone(routine);
   const [back, setBack] = useState(initiallyBack);
   const [minutes, setMinutes] = useState(String(routine.targetMinutes));
-  const date = useLocalToday();
-  const { data: plan } = useActivePlan();
-  const { data: today } = useToday(date);
-  const completeSession = useCompleteSession();
-  const todaysSession = today?.sessions.find((s) => s.kind === SessionKind.Mobility && s.mobilityRoutineId === routine.id);
-  const alreadyDone = todaysSession?.status === SessionStatus.Done;
   const parsed = /^\d+$/.test(minutes.trim()) ? Number(minutes) : NaN;
   const minutesValid = parsed >= 1 && parsed <= 600;
 
@@ -33,32 +25,12 @@ export function FollowAlongPlayer({ routine, initiallyBack = false }: { routine:
     setBack(true);
   };
 
-  const log = () => {
-    if (!plan || !todaysSession || !minutesValid) return;
-    completeSession.mutate(
-      {
-        planId: plan.id,
-        request: { date, kind: SessionKind.Mobility, mobilityRoutineId: routine.id, durationMinutes: parsed },
-        label: todaysSession.label,
-      },
-      {
-        onSuccess: (outcome) => {
-          toast.success(outcome.queued ? `${routine.name} logged — will sync when you're back online` : `${routine.name} logged`);
-          navigate('/today');
-        },
-        onError: () => toast.error("Couldn't log that. Try again."),
-      }
-    );
-  };
-
   return (
     <div className="flex min-h-dvh flex-col bg-background pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)]">
       <header className="flex items-center px-4">
-        <Button asChild variant="ghost" className="h-11 px-2">
-          <Link to="/routines" aria-label={`${routine.name}: leave`}>
-            <X aria-hidden="true" />
-            {routine.name}
-          </Link>
+        <Button type="button" variant="ghost" className="h-11 px-2 text-foreground" onClick={leave} aria-label={`Close ${routine.name}`}>
+          <X aria-hidden="true" />
+          {routine.name}
         </Button>
       </header>
       <main className="flex flex-1 flex-col items-center justify-center px-6 text-center">
@@ -73,7 +45,7 @@ export function FollowAlongPlayer({ routine, initiallyBack = false }: { routine:
           </div>
         ) : (
           <div className="w-full max-w-md space-y-5 text-left">
-            <h1 className="text-center text-3xl font-black text-foreground">I'm back — log it</h1>
+            <h1 className="text-center text-3xl font-black text-foreground">How long did you do?</h1>
             <div>
               <label htmlFor="follow-minutes" className="mb-1 block text-sm font-medium text-foreground">
                 Minutes done
@@ -90,13 +62,13 @@ export function FollowAlongPlayer({ routine, initiallyBack = false }: { routine:
                 {minutesValid ? 'Logged in Hevy as Yoga.' : 'Between 1 and 600 minutes'}
               </p>
             </div>
-            {todaysSession && !alreadyDone && (
-              <Button size="lg" className="h-14 w-full text-lg" onClick={log} disabled={completeSession.isPending || !minutesValid} data-testid="log-follow-along">
-                {completeSession.isPending ? 'Saving…' : `Log ${minutesValid ? parsed : ''} min`}
+            {hasPlan && !done && (
+              <Button size="lg" className="w-full" onClick={() => mark({ durationMinutes: parsed }, leave)} disabled={saving || !ready || !minutesValid} data-testid="log-follow-along">
+                {saving ? 'Saving…' : `Log ${minutesValid ? parsed : ''} min`}
               </Button>
             )}
-            {alreadyDone && <p className="text-muted-foreground">Today's {todaysSession?.label} is already logged.</p>}
-            {!todaysSession && <p className="text-muted-foreground">This routine isn't on today's plan, so nothing to log against.</p>}
+            {done && <p className="text-muted-foreground">Logged for today.</p>}
+            {ready && !hasPlan && <p className="text-muted-foreground">Start a plan to keep a record of your sessions.</p>}
             {routine.followAlongUrl && (
               <Button asChild variant="outline" size="lg" className="h-12 w-full">
                 <a href={routine.followAlongUrl} target="_blank" rel="noopener noreferrer">

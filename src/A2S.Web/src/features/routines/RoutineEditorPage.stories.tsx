@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { Route, Routes } from 'react-router-dom';
+import { userEvent, within } from 'storybook/test';
 import { RoutineEditorPage } from './RoutineEditorPage';
 import { withAppProviders, withApiMocks, phoneParameters } from '@/mocks/storyProviders';
 import { installMobilityRoutinesHandlers, mobilityRoutinesHandlers } from '@/mocks/handlers/mobilityRoutines';
 import { MOBILITY_A_ID, MOBILITY_VIDEO_ID, MOBILITY_YOGA_ID } from '@/mocks/fixtures/plan';
-import { emptyRoutine } from './routineForm';
+import { emptyDrill, emptyRoutine } from './routineForm';
 
 const meta = {
   title: 'Features/Routines/RoutineEditorPage',
@@ -38,7 +39,7 @@ export const WithUnsavedDraft: Story = {
     withApiMocks(() => {
       installMobilityRoutinesHandlers(mobilityRoutinesHandlers.default());
       const base = emptyRoutine();
-      const value = { ...base, name: 'Evening reset', targetMinutes: '12', drills: base.drills.map((d) => ({ ...d, key: '', name: 'Cat-cow' })) };
+      const value = { ...base, name: 'Evening reset', targetMinutes: '12', drills: [{ ...emptyDrill(), key: '', name: 'Cat-cow' }] };
       try {
         localStorage.setItem('a2s-draft:routine:new', JSON.stringify({ version: 2, savedAt: '2026-11-22T19:30:00.000Z', value }));
       } catch {
@@ -54,6 +55,7 @@ export const WithUnsavedDraft: Story = {
 export const EditingLevels: Story = {
   decorators: [withApiMocks(() => installMobilityRoutinesHandlers(mobilityRoutinesHandlers.home())), withAppProviders(`/routines/${MOBILITY_YOGA_ID}/edit`)],
   render: routes,
+  play: async ({ canvasElement }) => userEvent.click(await within(canvasElement).findByRole('button', { name: /^Reverse plank ladder/ })),
 };
 
 /** A follow-along video: kind, link and minutes, no drills. */

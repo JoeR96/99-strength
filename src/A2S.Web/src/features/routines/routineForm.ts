@@ -91,7 +91,7 @@ export function emptyLevel(drill: DrillDraft): LevelDraft {
 }
 
 export function emptyRoutine(): RoutineDraft {
-  return { name: '', targetMinutes: '15', kind: MobilityRoutineKind.Stretch, followAlongUrl: '', drills: [emptyDrill()] };
+  return { name: '', targetMinutes: '15', kind: MobilityRoutineKind.Stretch, followAlongUrl: '', drills: [] };
 }
 
 function levelDraft(level: DrillLevelDto): LevelDraft {

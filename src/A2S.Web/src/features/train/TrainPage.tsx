@@ -62,7 +62,7 @@ function routineLine(r: MobilityRoutineDto): string {
 export function TrainPage() {
   const { data: workout, isLoading: loadingWorkout } = useCurrentWorkout();
   const { data: cycle } = useCurrentCycle();
-  const { data: routines, isLoading: loadingRoutines, isError: routinesError } = useMobilityRoutines();
+  const { data: routines, isLoading: loadingRoutines, isError: routinesError, refetch: refetchRoutines } = useMobilityRoutines();
   // The old Programs page links here with `?switch=1`.
   const [params, setParams] = useSearchParams();
   const [sheet, setSheet] = useState<'menu' | 'switch' | null>(params.get('switch') ? 'switch' : null);
@@ -106,7 +106,7 @@ export function TrainPage() {
           }
         >
           {loadingRoutines && <ListRow label="Loading routines…" />}
-          {routinesError && <ListRow label="Couldn't load your routines" to="/routines" />}
+          {routinesError && <ListRow label="Couldn't load your routines" description="Tap to try again" onClick={() => void refetchRoutines()} />}
           {routines?.length === 0 && <ListRow label={<span className="text-muted-foreground">No routines yet</span>} />}
           {routines?.map((r) => (
             <li key={r.id} className="flex items-center">

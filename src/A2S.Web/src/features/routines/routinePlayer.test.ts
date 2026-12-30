@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { DoseUnit, SideBias, type MobilityDrillDto, type MobilityRoutineDto } from '@/types/mobility';
 import {
   PREP_SECONDS,
+  START_SECONDS,
   buildSteps,
   describeDrill,
   drillTicks,
@@ -84,9 +85,9 @@ describe('playerReducer', () => {
 
   it('counts down the get-ready gap, then the hold, then moves on by itself', () => {
     let state = initialState(buildSteps(timed));
-    expect(state).toMatchObject({ index: 0, phase: 'prep', remaining: PREP_SECONDS });
+    expect(state).toMatchObject({ index: 0, phase: 'prep', remaining: START_SECONDS });
 
-    state = run(state, ...ticks(PREP_SECONDS));
+    state = run(state, ...ticks(START_SECONDS));
     expect(state).toMatchObject({ index: 0, phase: 'work', remaining: 3 });
 
     state = run(state, ...ticks(3));
@@ -108,7 +109,7 @@ describe('playerReducer', () => {
   it('does not count while paused', () => {
     const state = run(initialState(buildSteps(timed)), { type: 'pause' }, ...ticks(10));
 
-    expect(state).toMatchObject({ phase: 'prep', remaining: PREP_SECONDS, paused: true });
+    expect(state).toMatchObject({ phase: 'prep', remaining: START_SECONDS, paused: true });
   });
 
   it('goes back to the previous step and never before the first', () => {

@@ -15,9 +15,8 @@ import { ProgressPage } from './features/progress/ProgressPage';
 import { HistoryPage } from './features/history/HistoryPage';
 import { LiftPage } from './features/progress/LiftPage';
 import { SimulationPage } from './features/workout/SimulationPage';
-import { RoutinesPage } from './features/routines/RoutinesPage';
 import { TrainPage } from './features/train/TrainPage';
-import { RoutinePreviewPage } from './features/routines/RoutinePreviewPage';
+import { RoutineDetailPage } from './features/routines/RoutineDetailPage';
 import { RoutineEditorPage } from './features/routines/RoutineEditorPage';
 import { RoutinePlayerPage } from './features/routines/RoutinePlayerPage';
 import { GymModePage } from './features/gym/GymModePage';
@@ -103,8 +102,8 @@ function AppContent() {
         <Route path="/train" element={<ProtectedRoute><TrainPage /></ProtectedRoute>} />
         <Route path="/train/session/:day" element={<ProtectedRoute><SessionPage /></ProtectedRoute>} />
         <Route path="/train/exercise/:id" element={<ProtectedRoute><ExercisePage /></ProtectedRoute>} />
-        <Route path="/routines" element={<ProtectedRoute><RoutinesPage /></ProtectedRoute>} />
-        <Route path="/routines/:id" element={<ProtectedRoute><RoutinePreviewPage /></ProtectedRoute>} />
+        <Route path="/routines" element={<Navigate to="/train" replace />} />
+        <Route path="/routines/:id" element={<ProtectedRoute><RoutineDetailPage /></ProtectedRoute>} />
         <Route path="/routines/new" element={<ProtectedRoute><RoutineEditorPage /></ProtectedRoute>} />
         <Route path="/routines/:id/edit" element={<ProtectedRoute><RoutineEditorPage /></ProtectedRoute>} />
         <Route path="/routines/:id/play" element={<ProtectedRoute><RoutinePlayerPage /></ProtectedRoute>} />
