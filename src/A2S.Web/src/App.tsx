@@ -8,7 +8,6 @@ import { SignUpPage } from './features/auth/SignUpPage';
 import { SetupWizard } from './features/workout/SetupWizard';
 import { SessionPage } from './features/train/SessionPage';
 import { ExercisePage } from './features/train/ExercisePage';
-import { HevyInboxPage } from './features/hevy/HevyInboxPage';
 import { SettingsPage } from './features/settings/SettingsPage';
 import { HabitsPage } from './features/habits/HabitsPage';
 import { CurrentWorkoutPage } from './features/current/CurrentWorkoutPage';
@@ -89,7 +88,7 @@ function AppContent() {
         <Route path="/exercises" element={<Navigate to="/settings" replace />} />
         <Route path="/hevy" element={<Navigate to="/settings" replace />} />
         <Route path="/hevy/data" element={<Navigate to="/progress" replace />} />
-        <Route path="/hevy/inbox" element={<ProtectedRoute><HevyInboxPage /></ProtectedRoute>} />
+        <Route path="/hevy/inbox" element={<Navigate to="/today?match=1" replace />} />
         <Route path="/progression" element={<ProtectedRoute><ProgressionGuidePage /></ProtectedRoute>} />
         <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
         <Route path="/history" element={<ProtectedRoute><WorkoutHistoryPage /></ProtectedRoute>} />

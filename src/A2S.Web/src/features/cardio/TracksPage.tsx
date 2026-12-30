@@ -15,7 +15,6 @@ import {
   useCardioTracks,
   useCardioTrackTemplates,
   useDecideSuggestion,
-  useLogTrackSession,
   useSetTrackPaused,
   useStartCardioTrack,
   useUndoTrack,
@@ -23,10 +22,12 @@ import {
   useApplyDefaultGate,
   useUpdateCardioTrack,
 } from '@/hooks/useCardioTracks';
-import type { CardioTrackDto, LogTrackSessionRequest, UpdateCardioTrackRequest } from '@/types/cardioTracks';
+import type { CardioTrackDto, UpdateCardioTrackRequest } from '@/types/cardioTracks';
 import { TrackCard } from './TrackCard';
 import { CardioThisWeek } from './CardioThisWeek';
 import { TrackLogSheet } from './TrackLogSheet';
+import { LoggedBanner } from './LoggedBanner';
+import { useTrackLog } from './useTrackLog';
 import { TrackInfoSheet } from './TrackInfoSheet';
 import { clearTrackInfoDraft } from './trackInfoDraft';
 
@@ -34,35 +35,18 @@ export function TracksPage() {
   const tracksQuery = useCardioTracks();
   const templatesQuery = useCardioTrackTemplates();
   const start = useStartCardioTrack();
-  const log = useLogTrackSession();
+  const log = useTrackLog();
   const decide = useDecideSuggestion();
   const undo = useUndoTrack();
   const startGated = useStartGatedTrack();
   const applyGate = useApplyDefaultGate();
   const setPaused = useSetTrackPaused();
   const update = useUpdateCardioTrack();
-  const [logging, setLogging] = useState<CardioTrackDto | null>(null);
   const [info, setInfo] = useState<CardioTrackDto | null>(null);
 
   const tracks = tracksQuery.data;
-  const busy = log.isPending || decide.isPending || undo.isPending || setPaused.isPending;
+  const busy = log.saving || decide.isPending || undo.isPending || setPaused.isPending;
   const fail = () => toast.error("Couldn't save that. Try again.");
-
-  const submitLog = (track: CardioTrackDto, request: LogTrackSessionRequest) =>
-    log.mutate(
-      { id: track.id, request, label: track.name },
-      {
-        onSuccess: (outcome) => {
-          setLogging(null);
-          toast.success(
-            outcome.queued
-              ? 'Saved on this phone. It will sync when you are back online.'
-              : `${outcome.data.reason}. Next: ${outcome.data.track.prescription.title}`
-          );
-        },
-        onError: fail,
-      }
-    );
 
   const save = (track: CardioTrackDto, request: UpdateCardioTrackRequest) =>
     update.mutate(
@@ -88,6 +72,7 @@ export function TracksPage() {
           </p>
         </header>
 
+        {log.logged && <LoggedBanner logged={log.logged} onUndo={log.undoLogged} undoing={log.undoing} />}
         <CardioThisWeek />
 
         {tracksQuery.isLoading && <div className="h-40 animate-pulse rounded-lg bg-muted" aria-hidden="true" />}
@@ -115,7 +100,7 @@ export function TracksPage() {
                 key={track.id}
                 track={track}
                 busy={busy}
-                onLog={setLogging}
+                onLog={log.setOpen}
                 onInfo={setInfo}
                 onDecide={(t, accept) => decide.mutate({ id: t.id, accept }, { onError: fail })}
                 onUndo={(t) => undo.mutate(t.id, { onSuccess: () => toast.success('Undone'), onError: fail })}
@@ -159,7 +144,7 @@ export function TracksPage() {
         </Link>
       </main>
 
-      <TrackLogSheet key={logging?.id ?? 'none'} track={logging} onClose={() => setLogging(null)} onSubmit={submitLog} saving={log.isPending} />
+      {log.open && <TrackLogSheet key={log.open.id} track={log.open} onClose={() => log.setOpen(null)} onSubmit={log.submit} saving={log.saving} />}
       {info && <TrackInfoSheet key={info.id} track={info} onClose={() => setInfo(null)} onSave={save} saving={update.isPending} />}
     </div>
   );

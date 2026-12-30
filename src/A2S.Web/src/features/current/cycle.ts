@@ -64,8 +64,3 @@ export function splitCycle(cycle: CycleDto): CycleSplit {
     nextWeek: rest.filter((s) => s.week === cycle.currentWeek + 1),
   };
 }
-
-/** The read-only gym preview for a cycle position. */
-export function previewHref(session: Pick<CycleSessionDto, 'week' | 'day'>): string {
-  return `/gym/${session.day}?preview=1&week=${session.week}`;
-}

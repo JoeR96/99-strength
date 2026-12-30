@@ -9,6 +9,8 @@ import { installHabitsHandlers, habitsHandlers } from '@/mocks/handlers/habits';
 import { installBodyWeightHandlers, bodyWeightHandlers } from '@/mocks/handlers/bodyWeight';
 import { installWorkoutsHandlers, workoutsHandlers } from '@/mocks/handlers/workouts';
 import { installSuggestedPlansHandlers, suggestedPlansHandlers } from '@/mocks/handlers/suggestedPlans';
+import { cardioTracksHandlers, installCardioTracksHandlers } from '@/mocks/handlers/cardioTracks';
+import { cardioTracksApi } from '@/api/cardioTracks';
 import { installMobilityRoutinesHandlers } from '@/mocks/handlers/mobilityRoutines';
 import { HevyStatusStub } from '@/mocks/HevyStatusStub';
 import { todayDoneNotInHevy } from '@/mocks/fixtures/plan';
@@ -48,6 +50,7 @@ describe('CurrentWorkoutPage', () => {
     installBodyWeightHandlers(bodyWeightHandlers.empty());
     installWorkoutsHandlers(workoutsHandlers.cycle());
     installMobilityRoutinesHandlers();
+    installCardioTracksHandlers(cardioTracksHandlers.default());
   });
 
   it('shows the current session of the cycle with its exercises, the cardio finisher and Start', async () => {
@@ -65,20 +68,33 @@ describe('CurrentWorkoutPage', () => {
     expect(screen.queryByText(/rest day/i)).not.toBeInTheDocument();
   });
 
-  it('mid-cycle: the current session is the next one to do, and the rest of the cycle previews by week and day', async () => {
+  it('mid-cycle: the current session is the next one to do, and the one after it opens as a preview', async () => {
     installWorkoutsHandlers(workoutsHandlers.cycle({ week: 3, day: 2 }));
     renderPage();
 
     expect(await screen.findByTestId('cycle-position')).toHaveTextContent('Week 3 · Session 2 of 4');
     expect(screen.getByRole('heading', { name: 'Lower A' })).toBeInTheDocument();
     expect(screen.getByTestId('start-workout')).toHaveAttribute('href', '/gym/2');
-    expect(screen.getByTestId('cycle-row-3-3')).toHaveAttribute('href', '/gym/3?preview=1&week=3');
-    expect(screen.getByTestId('cycle-row-3-4')).toBeInTheDocument();
-    expect(screen.queryByTestId('cycle-row-4-1')).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByTestId('preview-next-week'));
+    fireEvent.click(screen.getByTestId('next-session'));
 
-    expect(screen.getByTestId('cycle-row-4-1')).toHaveAttribute('href', '/gym/1?preview=1&week=4');
+    const sheet = screen.getByTestId('session-preview');
+    expect(within(sheet).getByRole('heading', { name: 'Upper B' })).toBeInTheDocument();
+    expect(sheet).toHaveTextContent('Weights can still change when you finish Lower A.');
+    fireEvent.click(within(sheet).getAllByRole('button', { name: 'Close' })[0]);
+    await waitFor(() => expect(screen.queryByTestId('session-preview')).not.toBeInTheDocument());
+  });
+
+  it('logs a walk in two taps and says what it did', async () => {
+    const logSession = vi.spyOn(cardioTracksApi, 'logSession');
+    renderPage();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Log Walk builder' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Easy/ }));
+
+    expect(await screen.findByTestId('track-logged')).toHaveTextContent('Walk builder logged.');
+    expect(logSession).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('log-track')).not.toBeInTheDocument();
   });
 
   it('marks a deload week', async () => {
@@ -132,10 +148,9 @@ describe('CurrentWorkoutPage', () => {
   it('links the paired home routine with Play', async () => {
     renderPage();
 
-    const paired = await screen.findByTestId('paired-routine');
-    expect(paired).toHaveTextContent('After this workoutMobility B');
+    const play = await screen.findByRole('link', { name: 'Play Mobility B' });
     expect(screen.getByTestId('warm-up-count')).toHaveTextContent('Warm-up: 2 drills');
-    expect(within(paired).getByRole('link', { name: /^Play / })).toHaveAttribute('href', expect.stringMatching(/^\/routines\/.+\/play$/));
+    expect(play).toHaveAttribute('href', expect.stringMatching(/^\/routines\/.+\/play$/));
   });
 
   it('with no active workout shows the plan picker', async () => {

@@ -82,7 +82,6 @@ describe('TracksPage', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Log session: Walk builder' }));
     fireEvent.click(await screen.findByRole('button', { name: /^Easy/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Log session' }));
 
     await waitFor(() => expect(logSession).toHaveBeenCalled());
     const [id, request] = logSession.mock.calls[0];
@@ -115,13 +114,25 @@ describe('TracksPage', () => {
 });
 
 describe('TrackLogSheet', () => {
-  it('needs an effort before logging', () => {
+  it('saves on the effort tap; fewer minutes than planned is not as prescribed', () => {
     const onSubmit = vi.fn();
     renderWithProviders(<TrackLogSheet track={walkTrack} onClose={vi.fn()} onSubmit={onSubmit} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Log session' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Decrease minutes' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Solid/ }));
 
-    expect(screen.getByRole('alert')).toHaveTextContent('Pick Easy, Solid or Brutal');
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit.mock.calls[0][1]).toMatchObject({ completedAsPrescribed: false, log: { durationSeconds: 24 * 60, effort: EffortRating.Solid } });
+  });
+
+  it('will not save an impossible RPE', () => {
+    const onSubmit = vi.fn();
+    renderWithProviders(<TrackLogSheet track={walkTrack} onClose={vi.fn()} onSubmit={onSubmit} initiallyExpanded />);
+
+    fireEvent.change(screen.getByLabelText('Exact RPE'), { target: { value: '12' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Easy/ }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent('RPE is 1 to 10');
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
@@ -129,15 +140,13 @@ describe('TrackLogSheet', () => {
     const onSubmit = vi.fn();
     renderWithProviders(<TrackLogSheet track={stairTrack} onClose={vi.fn()} onSubmit={onSubmit} initiallyExpanded />);
 
-    fireEvent.click(screen.getByRole('button', { name: /^Brutal/ }));
-    fireEvent.change(screen.getByLabelText('Total minutes'), { target: { value: '13' } });
-    fireEvent.change(screen.getByLabelText('Work minutes'), { target: { value: '7' } });
+    fireEvent.change(screen.getByLabelText('Hard minutes'), { target: { value: '7' } });
     fireEvent.change(screen.getByLabelText('Level'), { target: { value: '7' } });
     fireEvent.change(screen.getByLabelText('Floors'), { target: { value: '40' } });
-    fireEvent.change(screen.getByLabelText('Zone 4–5 min'), { target: { value: '5' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Had to stop' }));
+    fireEvent.change(screen.getByLabelText('Zone 4–5 minutes'), { target: { value: '5' } });
+    fireEvent.click(screen.getByRole('radio', { name: 'Had to stop' }));
     fireEvent.change(screen.getByLabelText('Where?'), { target: { value: 'Left knee' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Log session' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Brutal/ }));
 
     const request = onSubmit.mock.calls[0][1];
     expect(request.completedAsPrescribed).toBe(false);
@@ -187,7 +196,6 @@ describe('offline and drafts', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Log session: Walk builder' }));
     fireEvent.click(await screen.findByRole('button', { name: /^Easy/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Log session' }));
 
     const walk = await screen.findByRole('article', { name: 'Walk builder' });
     await waitFor(() => expect(within(walk).getByText('Waiting to sync')).toBeInTheDocument());

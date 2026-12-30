@@ -70,7 +70,7 @@ describe('CurrentWorkoutPage offline', () => {
     const incrementSpy = vi.spyOn(habitsApi, 'increment');
     render(<CurrentWorkoutPage />, { wrapper });
     const water = await screen.findByTestId(`habit-counter-${WATER_ID}`);
-    expect(within(water).getByText('2')).toBeInTheDocument();
+    expect(within(water).getByText(/^2 of/)).toBeInTheDocument();
     expect(screen.queryByTestId('pending-sync')).not.toBeInTheDocument();
 
     online = false;
@@ -78,7 +78,7 @@ describe('CurrentWorkoutPage offline', () => {
     fireEvent.click(within(water).getByRole('button', { name: /add one water/i }));
 
     await waitFor(() => expect(screen.getByTestId('pending-sync')).toHaveTextContent('2 pending'));
-    expect(within(water).getByText('4')).toBeInTheDocument();
+    expect(within(water).getByText(/^4 of/)).toBeInTheDocument();
     expect(incrementSpy).not.toHaveBeenCalled();
     expect(await queue.count()).toBe(2);
     const ops = await queue.all();
@@ -93,7 +93,7 @@ describe('CurrentWorkoutPage offline', () => {
     await waitFor(() => expect(incrementSpy).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(screen.queryByTestId('pending-sync')).not.toBeInTheDocument());
     expect(incrementSpy.mock.calls[0]).toEqual([WATER_ID, DATE, expect.objectContaining({ delta: 1 }), ops[0].id]);
-    await waitFor(() => expect(within(water).getByText('4')).toBeInTheDocument());
+    await waitFor(() => expect(within(water).getByText(/^4 of/)).toBeInTheDocument());
   });
 
   it('a request that dies on the wire while "online" is queued too, with no rollback or error toast', async () => {
@@ -108,7 +108,7 @@ describe('CurrentWorkoutPage offline', () => {
     fireEvent.click(within(water).getByRole('button', { name: /add one water/i }));
 
     await waitFor(() => expect(screen.getByTestId('pending-sync')).toHaveTextContent('1 pending'));
-    expect(within(water).getByText('3')).toBeInTheDocument();
+    expect(within(water).getByText(/^3 of/)).toBeInTheDocument();
   });
 
   it('two devices: an older offline set loses to a newer online value and the cache reconciles', async () => {

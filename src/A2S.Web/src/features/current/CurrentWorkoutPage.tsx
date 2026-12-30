@@ -1,17 +1,15 @@
 /**
- * Current workout (`/today`, also `/current`): the training cycle, not the calendar. It always shows
- * the next session to do in the A2S2 cycle (the workout's current week and day, whatever the date):
- * exercises, the cardio finisher, warm-up, estimated time and Start → gym mode. After a finish the
- * cycle advances and the next session shows straight away. Below: the home routine the plan pairs
- * with this session, the rest of the cycle (tap to preview read-only, "Preview next week"), and the
- * day's habits. Only "no active workout" shows the empty state with the plan templates.
+ * Today (`/today`, also `/current`): the training cycle, not the calendar. The next session to do with Start,
+ * then "Also today" (cardio outside the lifts, mobility), the habits, and the session after this one. Only
+ * "no active workout" shows the plan picker.
  *
  * With a Hevy key stored it pulls in the background on mount, on resume and on Refresh / pull-to-refresh.
  */
 
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Play, RefreshCw } from 'lucide-react';
+import { ChevronRight, RefreshCw } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Button } from '@/components/ui/button';
 import { useLocalToday } from '@/hooks/useLocalToday';
@@ -31,10 +29,19 @@ import { HevySyncNotice } from '@/features/today/HevySyncNotice';
 import { StartSuggestedPlanCard } from '@/features/today/StartSuggestedPlanCard';
 import { TodayPhaseHeadsUp } from '@/features/today/PhaseHeadsUpCard';
 import { CurrentSessionCard } from './CurrentSessionCard';
-import { CycleList } from './CycleList';
 import { LastSessionStrip } from './LastSessionStrip';
 import { TodayHabits } from './TodayHabits';
 import { splitCycle } from './cycle';
+import { AlsoToday } from './AlsoToday';
+import { SessionPreviewSheet } from './SessionPreviewSheet';
+import { useTodayCardio } from '@/hooks/useCardioTracks';
+import { LoggedBanner } from '@/features/cardio/LoggedBanner';
+import { TrackLogSheet } from '@/features/cardio/TrackLogSheet';
+import { useTrackLog } from '@/features/cardio/useTrackLog';
+import { MatchHevySheet } from '@/features/hevy/MatchHevySheet';
+import { CardioTrackStatus } from '@/types/cardioTracks';
+import { SessionKind, SessionStatus } from '@/types/plan';
+import { shortExerciseName } from '@/lib/exerciseNames';
 
 /** "Sunday 20 December" for a local YYYY-MM-DD date. */
 function longDate(date: string): string {
@@ -52,6 +59,7 @@ export function CurrentWorkoutPage({ pendingSyncCount }: CurrentWorkoutPageProps
   const date = useLocalToday();
   const cycleQuery = useCurrentCycle();
   const todayQuery = useToday(date);
+  const cardioQuery = useTodayCardio();
   const habitsQuery = useHabitsToday(date);
   const routines = useMobilityRoutines();
   const queuedCount = usePendingSyncCount();
@@ -72,6 +80,7 @@ export function CurrentWorkoutPage({ pendingSyncCount }: CurrentWorkoutPageProps
     if (hevyConfigured) pull.mutate({ manual: true, announce: 'always' });
     void cycleQuery.refetch();
     void todayQuery.refetch();
+    void cardioQuery.refetch();
   };
   const pullGesture = usePullToRefresh(refresh);
   const refreshing = pull.isPending || (cycleQuery.isRefetching && !cycleQuery.isLoading);
@@ -81,7 +90,29 @@ export function CurrentWorkoutPage({ pendingSyncCount }: CurrentWorkoutPageProps
   const current = split?.current ?? null;
   const routineList = routines.data ?? [];
   const warmUp = current?.plan.warmUpRoutineId ? routineList.find((r) => r.id === current.plan.warmUpRoutineId) ?? null : null;
-  const paired = current?.plan.pairedRoutineId ? routineList.find((r) => r.id === current.plan.pairedRoutineId) ?? null : null;
+  const next = split?.thisWeek[0] ?? split?.nextWeek[0] ?? null;
+
+  const trackLog = useTrackLog();
+  const [previewing, setPreviewing] = useState(false);
+  // The old inbox page links here with `?match=1`.
+  const [params, setParams] = useSearchParams();
+  const [matching, setMatching] = useState(params.get('match') !== null);
+  const closeMatching = () => {
+    setMatching(false);
+    if (params.has('match')) setParams({}, { replace: true });
+  };
+
+  // A track that finishes a lift is part of that session, so it is not listed on its own.
+  const finishers = new Set(cycle?.sessions.map((s) => s.plan.cardio?.cardioTrackId).filter(Boolean));
+  const tracks = (cardioQuery.data?.tracks ?? [])
+    .filter((t) => t.status === CardioTrackStatus.Active && !finishers.has(t.id))
+    .map((track) => ({ track, done: track.lastSessionOn === date || (track.pendingSessions ?? 0) > 0 }));
+  const mobility = (todayQuery.data?.sessions ?? []).filter((s) => s.kind === SessionKind.Mobility && s.mobilityRoutineId);
+  const routineIds = [...new Set([...mobility.map((s) => s.mobilityRoutineId!), ...(current?.plan.pairedRoutineId ? [current.plan.pairedRoutineId] : [])])];
+  const toPlay = routineIds.flatMap((id) => {
+    const routine = routineList.find((r) => r.id === id);
+    return routine ? [{ routine, done: mobility.some((s) => s.mobilityRoutineId === id && s.status === SessionStatus.Done) }] : [];
+  });
 
   return (
     <div className="min-h-screen bg-background">
@@ -124,12 +155,14 @@ export function CurrentWorkoutPage({ pendingSyncCount }: CurrentWorkoutPageProps
           <HevySyncNotice
             inboxCount={inboxQuery.data?.length ?? 0}
             pullError={pull.isError ? hevyErrorMessage(pull.error, "Couldn't pull from Hevy.") : null}
+            onOpenInbox={() => setMatching(true)}
             onRetry={refresh}
             retrying={pull.isPending}
             offline={!online}
           />
         )}
 
+        {trackLog.logged && <LoggedBanner logged={trackLog.logged} onUndo={trackLog.undoLogged} undoing={trackLog.undoing} />}
 
         {cycleQuery.isLoading && <div className="h-64 animate-pulse rounded-lg bg-muted" aria-hidden="true" />}
 
@@ -181,34 +214,44 @@ export function CurrentWorkoutPage({ pendingSyncCount }: CurrentWorkoutPageProps
           />
         )}
 
-        {paired && (
-          <section className="flex items-center gap-3 rounded-xl border border-border bg-card p-4" data-testid="paired-routine">
-            <div className="min-w-0 flex-1">
-              <p className="text-sm text-muted-foreground">After this workout</p>
-              <p className="truncate font-semibold text-foreground">
-                {paired.name} ({paired.targetMinutes} min)
-              </p>
-            </div>
-            <Button asChild variant="tinted" className="h-11" aria-label={`Play ${paired.name}`}>
-              <Link to={`/routines/${paired.id}/play`}>
-                <Play aria-hidden="true" />
-                Play
-              </Link>
-            </Button>
-          </section>
-        )}
-
         <TodayPhaseHeadsUp date={date} />
 
-        {split && <CycleList thisWeek={split.thisWeek} nextWeek={split.nextWeek} />}
+        <AlsoToday tracks={tracks} routines={toPlay} onLog={trackLog.setOpen} />
           </div>
 
           <div className="space-y-4">
         <TodayHabits date={date} />
-
+        {next && (
+          <button
+            type="button"
+            onClick={() => setPreviewing(true)}
+            className="flex min-h-16 w-full items-center gap-3 rounded-xl border border-border bg-card px-4 py-2 text-left transition-colors hover:bg-foreground/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            data-testid="next-session"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block truncate">Next: {next.label}</span>
+              <span className="block truncate text-sm text-muted-foreground">
+                {[...next.plan.exercises.slice(0, 2).map((e) => shortExerciseName(e.name)), next.plan.cardio?.name].filter(Boolean).join(' · ')}
+              </span>
+            </span>
+            <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          </button>
+        )}
           </div>
         </div>
       </main>
+      {trackLog.open && (
+        <TrackLogSheet key={trackLog.open.id} track={trackLog.open} onClose={() => trackLog.setOpen(null)} onSubmit={trackLog.submit} saving={trackLog.saving} />
+      )}
+      {previewing && next && (
+        <SessionPreviewSheet
+          session={next}
+          warmUp={routineList.find((r) => r.id === next.plan.warmUpRoutineId) ?? null}
+          before={current?.label ?? null}
+          onClose={() => setPreviewing(false)}
+        />
+      )}
+      {matching && hevyConfigured && inboxQuery.isSuccess && <MatchHevySheet items={inboxQuery.data} onClose={closeMatching} />}
     </div>
   );
 }

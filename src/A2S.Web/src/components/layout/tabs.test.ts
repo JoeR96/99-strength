@@ -25,13 +25,11 @@ describe('tabs', () => {
     expect(activeFor('/habits')).toEqual(['You']);
   });
 
-  it('the Hevy inbox belongs to Today and other Hevy paths to You', () => {
-    expect(activeFor('/hevy/inbox')).toEqual(['Today']);
+  it('Hevy settings belong to You', () => {
     expect(activeFor('/hevy')).toEqual(['You']);
   });
 
   it('matches whole path segments only', () => {
     expect(activeFor('/todayish')).toEqual([]);
-    expect(activeFor('/hevy/inboxes')).toEqual(['You']);
   });
 });

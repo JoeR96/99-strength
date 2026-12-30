@@ -19,7 +19,7 @@ export const TABS: TabDefinition[] = [
     to: '/today',
     label: 'Today',
     icon: House,
-    matches: ['/today', '/current', '/dashboard', '/hevy/inbox', '/gym'],
+    matches: ['/today', '/current', '/dashboard', '/gym'],
     badge: 'pendingSync',
   },
   {
@@ -34,7 +34,6 @@ export const TABS: TabDefinition[] = [
     label: 'You',
     icon: CircleUser,
     matches: ['/settings', '/progression', '/hevy', '/simulate', '/habits'],
-    excludes: ['/hevy/inbox'],
   },
 ];
 

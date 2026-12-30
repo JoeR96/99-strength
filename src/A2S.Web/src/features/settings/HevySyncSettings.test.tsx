@@ -118,7 +118,7 @@ describe('HevySyncSettings', () => {
     expect(pull).toHaveBeenCalledWith(false);
     expect(result).toHaveTextContent('Matched 2 workouts from Hevy, 1 in the inbox.');
     expect(result).toHaveTextContent('3 pulled, 2 matched, 1 unmatched');
-    expect(within(result).getByRole('link', { name: 'Open the inbox' })).toHaveAttribute('href', '/hevy/inbox');
+    expect(within(result).getByRole('link', { name: 'Open the inbox' })).toHaveAttribute('href', '/today?match=1');
     expect(toast.success).not.toHaveBeenCalled();
   });
 

@@ -194,13 +194,14 @@ describe('CurrentWorkoutPage with Hevy', () => {
     expect(screen.getByTestId('start-workout')).toBeInTheDocument();
   });
 
-  it('shows how many workouts wait in the inbox and links to it', async () => {
+  it('shows how many workouts wait in the inbox and opens the matching sheet', async () => {
     installHevySyncHandlers(hevySyncHandlers.twoItems());
     renderToday({ hevyKey: true });
 
     const chip = await screen.findByTestId('hevy-inbox-chip');
-    expect(chip).toHaveTextContent('2 unmatched Hevy workouts');
-    expect(chip).toHaveAttribute('href', '/hevy/inbox');
+    expect(chip).toHaveTextContent('2 Hevy workouts to match');
+    fireEvent.click(chip);
+    expect(screen.getByRole('heading', { name: 'Match your Hevy workouts' })).toBeInTheDocument();
   });
 
   it('offline with a key: no pull, a note, and Refresh explains instead of failing', async () => {
