@@ -58,16 +58,16 @@ export function likelyLiftDay(item: HevyInboxItemDto, exercises: { name: string;
 
 /**
  * Which of the day's sessions to offer first: the one named in the title, else (for a lift) the one with the
- * same exercises, else the first of the same kind. -1 when none is the same kind: better an extra than a
- * squat workout counted as a yoga flow.
+ * same exercises, or the first of the same kind when the exercises say nothing. -1 when none fits: better an
+ * extra than squats counted as an upper day or a yoga flow.
  */
 export function suggestedSession(item: HevyInboxItemDto, sessions: TodaySessionDto[], likelyDay: PlanDayNumber | null): number {
   const title = item.title.toLowerCase();
   const named = sessions.findIndex((s) => title.includes(s.label.toLowerCase()));
   if (named >= 0) return named;
   const kind = extraKindFor(item);
-  const sameLifts = kind === SessionKind.Lift && likelyDay !== null ? sessions.findIndex((s) => s.kind === kind && s.liftDay === likelyDay) : -1;
-  return sameLifts >= 0 ? sameLifts : sessions.findIndex((s) => s.kind === kind);
+  const sameLifts = kind === SessionKind.Lift && likelyDay !== null;
+  return sessions.findIndex((s) => s.kind === kind && (!sameLifts || s.liftDay === likelyDay));
 }
 
 const SUMMARY_NAMES = 3;

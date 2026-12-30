@@ -73,6 +73,8 @@ describe('inboxAssign', () => {
     const squats = item({ title: 'Evening', reason: null });
     expect(suggestedSession(squats, [upper, lower], 2)).toBe(1);
     expect(suggestedSession(squats, [upper, lower], null)).toBe(0);
+    // Squats on a day that only has the upper session.
+    expect(suggestedSession(squats, [upper], 2)).toBe(-1);
     expect(suggestedSession(item({ title: 'lower x', reason: null }), [upper, lower], 1)).toBe(1);
     // Only a 4×4 and a mobility routine that day: neither is a lift.
     expect(suggestedSession(squats, dayFromSchedule('2026-11-11').sessions, 2)).toBe(-1);
