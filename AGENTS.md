@@ -479,6 +479,7 @@ cd src/A2S.Web && npm run storybook  # Port 6006
 |---------|-------|------|-------|
 | `api` | Multi-stage Dockerfile (.NET 10) | 8080 | Depends on `db` healthy |
 | `db` | `postgres:16-alpine` | 5432 | Health-checked, `pgdata` volume |
+| `backup` | `postgres:16-alpine` | – | Nightly `pg_dump` to the `backups` volume; see docs/development.md "Backups" |
 
 ```bash
 docker-compose up -d      # Start PostgreSQL + API
