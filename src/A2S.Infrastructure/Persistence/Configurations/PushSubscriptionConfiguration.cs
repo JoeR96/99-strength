@@ -28,6 +28,9 @@ public class PushSubscriptionConfiguration : IEntityTypeConfiguration<PushSubscr
         builder.Property(s => s.Auth).HasMaxLength(PushSubscription.MaxKeyLength).IsRequired();
         builder.Property(s => s.UserAgent).HasMaxLength(PushSubscription.MaxUserAgentLength);
         builder.Property(s => s.SessionStartTime).IsRequired();
+        // No database default in the model: EF would treat an explicit false as unset. The migration backfills true.
+        builder.Property(s => s.SessionNudgeEnabled).IsRequired();
+        builder.Property(s => s.HabitNudgeEnabled).IsRequired();
         builder.Property(s => s.CreatedAtUtc).IsRequired();
 
         builder.HasIndex(s => new { s.UserId, s.Endpoint }).IsUnique();

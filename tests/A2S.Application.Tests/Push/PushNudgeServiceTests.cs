@@ -111,6 +111,35 @@ public class PushNudgeServiceTests
     }
 
     [Fact]
+    public async Task ADeviceWithTheSessionNudgeOff_IsLeftOut_AndItsTimeIsIgnored()
+    {
+        _time.SetUtcNow(MondaySessionStart);
+        var phone = Subscribe("https://push.example.com/phone");
+        var laptop = Subscribe("https://push.example.com/laptop", new TimeOnly(6, 0));
+        laptop.SetNudges(session: false, habits: null);
+        PlanWithMondayLift();
+
+        var sent = await Service().RunOnceAsync();
+
+        sent.Should().Be(1);
+        await _sender.Received(1).SendAsync(Arg.Is<PushTarget>(t => t.Endpoint == phone.Endpoint), Arg.Any<PushMessage>(), Arg.Any<CancellationToken>());
+        await _sender.DidNotReceive().SendAsync(Arg.Is<PushTarget>(t => t.Endpoint == laptop.Endpoint), Arg.Any<PushMessage>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task HabitNudgeOffOnEveryDevice_SendsAndLogsNothing()
+    {
+        _time.SetUtcNow(new DateTimeOffset(2026, 11, 9, 20, 0, 0, TimeSpan.Zero));
+        Subscribe("https://push.example.com/phone").SetNudges(session: null, habits: false);
+
+        var sent = await Service().RunOnceAsync();
+
+        sent.Should().Be(0);
+        await _habits.DidNotReceive().ListForUserAsync(Joe, false, Arg.Any<CancellationToken>());
+        await _pushes.DidNotReceive().AddNudgeAsync(Arg.Any<PushNudgeLog>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task AlreadySentToday_IsNotSentAgain()
     {
         _time.SetUtcNow(MondaySessionStart);

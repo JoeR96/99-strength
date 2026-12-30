@@ -12,7 +12,8 @@ namespace A2S.Application.Push;
 /// <summary>
 /// One tick of the nudge loop (the hosted service calls <see cref="RunOnceAsync"/> every minute inside a
 /// scope). For every user with a subscription: the "time to train" nudge at their session start time
-/// when a planned session is still waiting, and the "still under minimum" nudge at 20:00 local. Each
+/// when a planned session is still waiting, and the "still under minimum" nudge at 20:00 local, each
+/// only to the devices that want it. Each
 /// goes out once per user per day (<see cref="PushNudgeLog"/>); a dead subscription (404/410) is
 /// removed. With no VAPID keys configured the tick is a no-op.
 /// </summary>
@@ -75,24 +76,26 @@ public sealed class PushNudgeService
                 continue;
             }
 
-            var nudges = new List<(PushNudge Nudge, DateOnly LogDate)>(3);
+            var nudges = new List<(PushNudge Nudge, DateOnly LogDate, IReadOnlyList<Domain.Aggregates.Push.PushSubscription> Devices)>(3);
+            var sessionDevices = subscriptions.Where(s => s.SessionNudgeEnabled).ToList();
+            var habitDevices = subscriptions.Where(s => s.HabitNudgeEnabled).ToList();
 
-            var session = await SessionNudgeAsync(userId, subscriptions, today, nowLocal, ct);
+            var session = sessionDevices.Count == 0 ? null : await SessionNudgeAsync(userId, sessionDevices, today, nowLocal, ct);
             if (session is not null)
             {
-                nudges.Add((session, today));
+                nudges.Add((session, today, sessionDevices));
             }
 
-            var habits = await HabitsNudgeAsync(userId, today, nowLocal, ct);
+            var habits = habitDevices.Count == 0 ? null : await HabitsNudgeAsync(userId, today, nowLocal, ct);
             if (habits is not null)
             {
-                nudges.Add((habits, today));
+                nudges.Add((habits, today, habitDevices));
             }
 
             var phase = await PhaseChangeNudgeAsync(userId, today, nowLocal, ct);
             if (phase is not null)
             {
-                nudges.Add(phase.Value);
+                nudges.Add((phase.Value.Nudge, phase.Value.LogDate, subscriptions));
             }
 
             if (nudges.Count == 0)
@@ -100,9 +103,9 @@ public sealed class PushNudgeService
                 continue;
             }
 
-            foreach (var (nudge, logDate) in nudges)
+            foreach (var (nudge, logDate, devices) in nudges)
             {
-                await SendAsync(userId, subscriptions, nudge, ct);
+                await SendAsync(userId, devices, nudge, ct);
                 await _pushes.AddNudgeAsync(PushNudgeLog.Create(userId, logDate, nudge.Kind, nowUtc), ct);
                 sent++;
             }
@@ -120,7 +123,7 @@ public sealed class PushNudgeService
         TimeOnly nowLocal,
         CancellationToken ct)
     {
-        // Devices may ask for different times; the earliest wins and every device gets the nudge.
+        // Devices may ask for different times; the earliest wins and every device that wants it gets the nudge.
         var sessionStart = subscriptions.Min(s => s.SessionStartTime);
         if (!PushNudgePlanner.IsDue(nowLocal, sessionStart))
         {
@@ -173,7 +176,7 @@ public sealed class PushNudgeService
     /// The phase heads-up, once per phase: logged against the phase's start date (the PushNudgeLog key), so it is sent on the
     /// first tick inside the window and never again for that phase.
     /// </summary>
-    private async Task<(PushNudge, DateOnly)?> PhaseChangeNudgeAsync(UserId userId, DateOnly today, TimeOnly nowLocal, CancellationToken ct)
+    private async Task<(PushNudge Nudge, DateOnly LogDate)?> PhaseChangeNudgeAsync(UserId userId, DateOnly today, TimeOnly nowLocal, CancellationToken ct)
     {
         if (nowLocal < PushNudgePlanner.PhaseChangeFrom || nowLocal >= PushNudgePlanner.PhaseChangeUntil)
         {

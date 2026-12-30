@@ -48,6 +48,7 @@ public sealed class SubscribePushCommandHandler : IRequestHandler<SubscribePushC
                     request.UserAgent,
                     _clock.NowUtc(),
                     request.SessionStartTime);
+                subscription.SetNudges(request.SessionNudgeEnabled, request.HabitNudgeEnabled);
                 await _pushes.AddAsync(subscription, cancellationToken);
             }
             else
@@ -59,6 +60,7 @@ public sealed class SubscribePushCommandHandler : IRequestHandler<SubscribePushC
                     subscription.SetSessionStartTime(time);
                 }
 
+                subscription.SetNudges(request.SessionNudgeEnabled, request.HabitNudgeEnabled);
                 _pushes.Update(subscription);
             }
 

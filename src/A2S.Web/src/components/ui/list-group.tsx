@@ -35,11 +35,13 @@ interface ListRowProps {
   /** A route to open. Adds a chevron. */
   to?: string;
   onClick?: () => void;
+  /** Replaces the chevron, for a row that does something in place rather than opening. */
+  trailing?: React.ReactNode;
   destructive?: boolean;
 }
 
 /** One row of a ListGroup. With `to` or `onClick` the whole row is the tap target (at least 44px tall). */
-export function ListRow({ label, description, value, icon, to, onClick, destructive }: ListRowProps) {
+export function ListRow({ label, description, value, icon, to, onClick, trailing, destructive }: ListRowProps) {
   const body = (
     <>
       {icon && <span className="text-muted-foreground [&_svg]:size-5">{icon}</span>}
@@ -48,7 +50,8 @@ export function ListRow({ label, description, value, icon, to, onClick, destruct
         {description && <span className="block text-sm text-muted-foreground">{description}</span>}
       </span>
       {value !== undefined && <span className="shrink-0 text-sm text-muted-foreground">{value}</span>}
-      {(to || onClick) && !destructive && <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />}
+      {trailing}
+      {(to || onClick) && !trailing && !destructive && <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />}
     </>
   );
   const rowClass = 'flex min-h-12 w-full items-center gap-3 px-4 py-3 text-left';
@@ -66,6 +69,49 @@ export function ListRow({ label, description, value, icon, to, onClick, destruct
       ) : (
         <div className={rowClass}>{body}</div>
       )}
+    </li>
+  );
+}
+
+interface SwitchRowProps {
+  label: string;
+  description?: React.ReactNode;
+  checked: boolean;
+  disabled?: boolean;
+  onChange: (checked: boolean) => void;
+}
+
+/** A ListGroup row that is one on/off setting. The whole row toggles it. */
+export function SwitchRow({ label, description, checked, disabled, onChange }: SwitchRowProps) {
+  const id = React.useId();
+  return (
+    <li>
+      <label className={cn('flex min-h-12 w-full items-center gap-3 px-4 py-3 transition-colors hover:bg-foreground/[0.04]', disabled ? 'opacity-60' : 'cursor-pointer')}>
+        <span className="min-w-0 flex-1">
+          <span id={id} className="block">
+            {label}
+          </span>
+          {description && (
+            <span id={`${id}-d`} className="block text-sm text-muted-foreground">
+              {description}
+            </span>
+          )}
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          aria-labelledby={id}
+          aria-describedby={description ? `${id}-d` : undefined}
+          className="peer sr-only"
+          checked={checked}
+          disabled={disabled}
+          onChange={(e) => onChange(e.target.checked)}
+        />
+        <span
+          aria-hidden="true"
+          className="relative h-7 w-12 shrink-0 rounded-full bg-muted-foreground/40 transition-colors after:absolute after:left-0.5 after:top-0.5 after:size-6 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-primary peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background"
+        />
+      </label>
     </li>
   );
 }

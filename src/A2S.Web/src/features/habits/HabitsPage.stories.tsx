@@ -6,7 +6,7 @@ import { installHabitsHandlers, habitsHandlers } from '@/mocks/handlers/habits';
 import { habitDefinitions } from '@/mocks/fixtures/habits';
 
 const meta = {
-  title: 'Features/Habits/HabitsPage',
+  title: 'Pages/Habits',
   component: HabitsPage,
   parameters: phoneParameters,
   decorators: [withAppProviders('/habits')],

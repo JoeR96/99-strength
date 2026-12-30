@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { pushApi } from '@/api/push';
 import { fakePushClient, installPushHandlers, pushHandlers, STORY_ENDPOINT } from '@/mocks/handlers/push';
-import { PushSettings } from './PushSettings';
+import { PushRows } from './PushRows';
 import { toTimeInput } from './pushKeys';
 import { detectPushSupport, readSupportEnv, urlBase64ToUint8Array, type SupportEnv } from './pushSupport';
 
@@ -54,26 +54,35 @@ describe('push support matrix', () => {
   });
 });
 
-describe('PushSettings', () => {
-  beforeEach(() => installPushHandlers(pushHandlers.default()));
+const session = () => screen.findByRole('switch', { name: 'Session reminder' });
+const habits = () => screen.getByRole('switch', { name: 'Habit nudge at 20:00' });
 
-  it('iOS Safari in a tab shows the install steps and no subscribe button', () => {
-    render(<PushSettings env={iosSafariTab} client={fakePushClient()} />, { wrapper });
+describe('PushRows', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    installPushHandlers(pushHandlers.default());
+  });
+
+  it('iOS Safari in a tab opens the install steps and has no switches', () => {
+    render(<PushRows env={iosSafariTab} client={fakePushClient()} />, { wrapper });
+    fireEvent.click(screen.getByRole('button', { name: /Notifications/ }));
     expect(screen.getByTestId('push-install-steps')).toHaveTextContent(/add to home screen/i);
-    expect(screen.queryByTestId('push-enable')).not.toBeInTheDocument();
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
   });
 
   it('an unsupported browser says so', () => {
-    render(<PushSettings env={oldBrowser} client={fakePushClient()} />, { wrapper });
-    expect(screen.getByTestId('push-unsupported')).toBeInTheDocument();
+    render(<PushRows env={oldBrowser} client={fakePushClient()} />, { wrapper });
+    expect(screen.getByText('Not in this browser')).toBeInTheDocument();
   });
 
-  it('desktop Chrome: turning on asks permission, subscribes with the server key and stores it', async () => {
-    const client = fakePushClient();
+  it('turning one on asks permission, subscribes with the server key and leaves the other off', async () => {
     const subscribeSpy = vi.spyOn(pushApi, 'subscribe');
-    render(<PushSettings env={desktopChrome} client={client} />, { wrapper });
+    render(<PushRows env={desktopChrome} client={fakePushClient()} />, { wrapper });
 
-    fireEvent.click(await screen.findByTestId('push-enable'));
+    const toggle = await session();
+    await waitFor(() => expect(toggle).toBeEnabled());
+    expect(toggle).not.toBeChecked();
+    fireEvent.click(toggle);
 
     await waitFor(() => expect(subscribeSpy).toHaveBeenCalledTimes(1));
     expect(subscribeSpy.mock.calls[0][0]).toMatchObject({
@@ -81,44 +90,54 @@ describe('PushSettings', () => {
       p256dh: 'story-p256dh',
       auth: 'story-auth',
       sessionStartTime: '17:30',
+      sessionNudgeEnabled: true,
+      habitNudgeEnabled: false,
     });
-    expect(await screen.findByTestId('push-enabled')).toBeInTheDocument();
-    expect(screen.getByLabelText(/training nudge time/i)).toHaveValue('17:30');
+    await waitFor(() => expect(habits()).toBeEnabled());
+    expect(await session()).toBeChecked();
+    expect(habits()).not.toBeChecked();
+    expect(screen.getByRole('button', { name: /Reminder time/ })).toHaveTextContent('17:30');
   });
 
-  it('permission refused: nothing is stored and the button stays', async () => {
-    const client = fakePushClient({ grant: 'denied' });
+  it('permission refused: nothing is stored and the row says it is blocked', async () => {
     const subscribeSpy = vi.spyOn(pushApi, 'subscribe');
-    render(<PushSettings env={desktopChrome} client={client} />, { wrapper });
+    render(<PushRows env={desktopChrome} client={fakePushClient({ grant: 'denied' })} />, { wrapper });
 
-    fireEvent.click(await screen.findByTestId('push-enable'));
+    const toggle = await session();
+    await waitFor(() => expect(toggle).toBeEnabled());
+    fireEvent.click(toggle);
 
-    await waitFor(() => expect(screen.getByTestId('push-denied')).toBeInTheDocument());
+    expect(await screen.findByText('Blocked')).toBeInTheDocument();
     expect(subscribeSpy).not.toHaveBeenCalled();
   });
 
-  it('already subscribed: shows the stored time, saves a new one, and can turn off', async () => {
+  it('already on: saves a new time, and turning both off unsubscribes the device', async () => {
     installPushHandlers(pushHandlers.subscribed());
     const client = fakePushClient({ permission: 'granted', subscribed: true });
     const subscribeSpy = vi.spyOn(pushApi, 'subscribe');
     const unsubscribeSpy = vi.spyOn(pushApi, 'unsubscribe');
-    render(<PushSettings env={iosStandalone} client={client} />, { wrapper });
+    render(<PushRows env={iosStandalone} client={client} />, { wrapper });
 
-    expect(await screen.findByTestId('push-enabled')).toBeInTheDocument();
-    const time = screen.getByLabelText(/training nudge time/i);
-    fireEvent.change(time, { target: { value: '06:45' } });
-    fireEvent.click(screen.getByRole('button', { name: /save time/i }));
-    await waitFor(() => expect(subscribeSpy).toHaveBeenCalledWith(expect.objectContaining({ endpoint: STORY_ENDPOINT, sessionStartTime: '06:45' })));
+    fireEvent.click(await screen.findByRole('button', { name: /Reminder time/ }));
+    fireEvent.change(screen.getByLabelText('Time'), { target: { value: '06:45' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(subscribeSpy).toHaveBeenCalledWith(expect.objectContaining({ sessionStartTime: '06:45', sessionNudgeEnabled: true, habitNudgeEnabled: true })));
+    await waitFor(() => expect(screen.queryByLabelText('Time')).not.toBeInTheDocument());
 
-    fireEvent.click(screen.getByTestId('push-disable'));
+    await waitFor(() => expect(habits()).toBeEnabled());
+    fireEvent.click(habits());
+    await waitFor(() => expect(subscribeSpy).toHaveBeenLastCalledWith(expect.objectContaining({ sessionStartTime: '06:45', sessionNudgeEnabled: true, habitNudgeEnabled: false })));
+    expect(unsubscribeSpy).not.toHaveBeenCalled();
+
+    await waitFor(() => expect(habits()).toBeEnabled());
+    fireEvent.click(await session());
     await waitFor(() => expect(unsubscribeSpy).toHaveBeenCalledWith(STORY_ENDPOINT));
-    expect(await screen.findByTestId('push-enable')).toBeInTheDocument();
-    expect(client.subscription).toBeNull();
+    await waitFor(() => expect(client.subscription).toBeNull());
   });
 
   it('a server without VAPID keys says notifications are not set up', async () => {
     installPushHandlers(pushHandlers.unconfigured());
-    render(<PushSettings env={desktopChrome} client={fakePushClient()} />, { wrapper });
-    expect(await screen.findByTestId('push-not-configured')).toBeInTheDocument();
+    render(<PushRows env={desktopChrome} client={fakePushClient()} />, { wrapper });
+    expect(await screen.findByText('Not set up')).toBeInTheDocument();
   });
 });

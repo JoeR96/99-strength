@@ -23,7 +23,6 @@ import { GymModePage } from './features/gym/GymModePage';
 import { ChoosePlanPage } from './features/plans/ChoosePlanPage';
 import { PlanDetailsPage } from './features/plans/PlanDetailsPage';
 import { StartPlanPage } from './features/plans/StartPlanPage';
-import { ProgressionGuidePage } from './features/guide/ProgressionGuidePage';
 import { useSyncEvents } from './sync/useSyncEvents';
 
 function AppContent() {
@@ -91,7 +90,7 @@ function AppContent() {
         <Route path="/hevy" element={<Navigate to="/settings" replace />} />
         <Route path="/hevy/data" element={<Navigate to="/progress" replace />} />
         <Route path="/hevy/inbox" element={<Navigate to="/today?match=1" replace />} />
-        <Route path="/progression" element={<ProtectedRoute><ProgressionGuidePage /></ProtectedRoute>} />
+        <Route path="/progression" element={<Navigate to="/train" replace />} />
         <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
         <Route path="/history" element={<ProtectedRoute><HistoryPage /></ProtectedRoute>} />
         <Route path="/simulate" element={<ProtectedRoute><SimulationPage /></ProtectedRoute>} />

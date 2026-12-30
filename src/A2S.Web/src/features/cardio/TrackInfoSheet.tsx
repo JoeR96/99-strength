@@ -5,6 +5,7 @@
  */
 
 import { useState, type FormEvent } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,6 +17,13 @@ import { TRACK_DRAFT_VERSION, trackDraftKey } from './trackInfoDraft';
 import { DraftRestorePrompt } from '@/components/shared/DraftRestorePrompt';
 import { UnsavedChangesGuard } from '@/components/shared/UnsavedChangesGuard';
 
+/** The rules every track follows; what a stage does is described in its own section below. */
+const TRACK_RULES = [
+  'A good session is done as prescribed with no pain: easy ones at or under the heart-rate ceiling, hard ones with enough time in zones 4 and 5.',
+  'Enough good sessions in a row take the next step: longer first, then harder with the time reset. Weekly plans move to the next week.',
+  'A session that was not good keeps you where you are. Two missed in a row take one step back.',
+  'Finishing a stage suggests the next one. Nothing moves until you accept, and the last change can be undone.',
+];
 
 interface TrackInfoForm {
   name: string;
@@ -156,10 +164,18 @@ export function TrackInfoSheet({ track, onClose, onSave, saving = false }: Track
           <DialogHeader>
             <DialogTitle>{track?.name ?? 'Track'}</DialogTitle>
             <DialogDescription>{track?.safetyNote}</DialogDescription>
-            <a href="/progression#tracks" target="_blank" rel="noreferrer" className="text-sm text-primary underline underline-offset-2">
-              How do track stages progress?
-            </a>
           </DialogHeader>
+          <details className="group rounded-xl border border-border bg-card">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 [&::-webkit-details-marker]:hidden">
+              How it moves on
+              <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+            </summary>
+            <ul className="list-disc space-y-1.5 pb-4 pl-8 pr-4 text-sm text-muted-foreground">
+              {TRACK_RULES.map((rule) => (
+                <li key={rule}>{rule}</li>
+              ))}
+            </ul>
+          </details>
           <UnsavedChangesGuard when={unsaved.isDirty} />
           {unsaved.pendingDraft && <DraftRestorePrompt savedAt={unsaved.pendingDraft.savedAt} onRestore={restore} onDiscard={unsaved.discard} />}
 

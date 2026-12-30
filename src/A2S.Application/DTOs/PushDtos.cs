@@ -8,6 +8,8 @@ public sealed record PushSubscriptionDto(
     string Endpoint,
     string? UserAgent,
     TimeOnly SessionStartTime,
+    bool SessionNudgeEnabled,
+    bool HabitNudgeEnabled,
     DateTimeOffset CreatedAtUtc)
 {
     public static PushSubscriptionDto From(PushSubscription subscription) => new(
@@ -15,6 +17,8 @@ public sealed record PushSubscriptionDto(
         subscription.Endpoint,
         subscription.UserAgent,
         subscription.SessionStartTime,
+        subscription.SessionNudgeEnabled,
+        subscription.HabitNudgeEnabled,
         subscription.CreatedAtUtc);
 }
 

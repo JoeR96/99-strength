@@ -31,11 +31,11 @@ export function HabitHeatmap({ habit, history, to }: HabitHeatmapProps) {
   const summary = heatmapSummary(cells);
 
   return (
-    <section aria-label={`${habit.name}, last 12 weeks`} className="rounded-lg border border-border bg-card p-4" data-testid="habit-heatmap">
+    <section aria-label={`${habit.name}, last 12 weeks`} className="rounded-xl border border-border bg-card p-4" data-testid="habit-heatmap">
       <div className="mb-3 flex items-baseline justify-between gap-2">
         <h3 className="text-sm font-medium text-foreground">{habit.name}</h3>
         <p className="text-xs text-muted-foreground">
-          Target {summary.target} · minimum {summary.minimum} of {summary.days} days
+          Target on {summary.target} of {summary.days} days
         </p>
       </div>
       <div className="flex gap-1" role="img" aria-label={`${summary.target} days met the target and ${summary.minimum} the minimum, of ${summary.days}`}>

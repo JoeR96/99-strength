@@ -53,7 +53,14 @@ public class PushController : ControllerBase
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Subscribe([FromBody] SubscribePushRequest request, CancellationToken cancellationToken)
     {
-        var command = new SubscribePushCommand(request.Endpoint, request.P256dh, request.Auth, request.UserAgent, request.SessionStartTime);
+        var command = new SubscribePushCommand(
+            request.Endpoint,
+            request.P256dh,
+            request.Auth,
+            request.UserAgent,
+            request.SessionStartTime,
+            request.SessionNudgeEnabled,
+            request.HabitNudgeEnabled);
         var result = await _mediator.Send(command, cancellationToken);
         return result.IsFailure ? result.ToProblemResult() : Ok(result.Value);
     }

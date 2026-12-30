@@ -1,13 +1,14 @@
 /**
- * Habits: today's values with quick controls, the streak, twelve weeks of
- * history per habit, and create / edit / archive.
+ * Habits: one row per habit opening its settings, and twelve weeks of history.
+ * Logging happens on Today.
  */
 
 import { useMemo, useState } from 'react';
-import { RefreshCw } from 'lucide-react';
+import { Plus, RefreshCw } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { Navbar } from '@/components/layout/Navbar';
+import { SubPage } from '@/components/layout/SubPage';
 import { Button } from '@/components/ui/button';
+import { ListGroup, ListRow } from '@/components/ui/list-group';
 import { cn } from '@/lib/utils';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import {
@@ -15,30 +16,22 @@ import {
   useCreateHabit,
   useHabitHistory,
   useHabits,
-  useHabitsToday,
-  useIncrementHabit,
-  useSetHabitValue,
   useUpdateHabit,
 } from '@/hooks/useHabits';
 import type { CreateHabitRequest, HabitDto } from '@/types/habits';
-import { StreakChip } from '@/features/today/StreakChip';
-import { HabitList } from './HabitList';
 import { HabitHeatmap } from './HabitHeatmap';
 import { HabitEditSheet } from './HabitEditSheet';
-import { NewHabitButton } from './NewHabitButton';
+import { HabitIcon } from './HabitIcon';
 import { heatmapStart } from './heatmap';
-import { toUpdateRequest } from './habitForm';
+import { describeHabit, toUpdateRequest } from './habitForm';
 
 type SheetState = { mode: 'closed' } | { mode: 'create' } | { mode: 'edit'; habit: HabitDto };
 
 export function HabitsPage() {
   const date = useLocalToday();
-  const todayQuery = useHabitsToday(date);
   const definitionsQuery = useHabits(true);
   const historyFrom = heatmapStart(date);
   const historyQuery = useHabitHistory(historyFrom, date);
-  const increment = useIncrementHabit();
-  const setValue = useSetHabitValue();
   const createHabit = useCreateHabit();
   const updateHabit = useUpdateHabit();
   const archiveHabit = useArchiveHabit();
@@ -46,16 +39,10 @@ export function HabitsPage() {
   const [sheet, setSheet] = useState<SheetState>({ mode: 'closed' });
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const habits = todayQuery.data?.habits ?? [];
   const definitions = useMemo(() => definitionsQuery.data ?? [], [definitionsQuery.data]);
   const active = useMemo(() => definitions.filter((d) => !d.archived), [definitions]);
   const archived = definitions.filter((d) => d.archived);
   const selected = useMemo(() => active.find((d) => d.id === selectedId) ?? active[0] ?? null, [active, selectedId]);
-
-  const openEdit = (habitId: string) => {
-    const habit = definitions.find((d) => d.id === habitId);
-    if (habit) setSheet({ mode: 'edit', habit });
-  };
 
   const save = (request: Omit<CreateHabitRequest, 'order'>, habit: HabitDto | null) => {
     if (habit) {
@@ -100,82 +87,91 @@ export function HabitsPage() {
   const saving = createHabit.isPending || updateHabit.isPending || archiveHabit.isPending;
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
-      <main className="container-page space-y-4 py-4">
-        <header className="flex items-center justify-between gap-3">
-          <h1 className="text-hero">Habits</h1>
-          {todayQuery.data && <StreakChip streak={todayQuery.data.streak} />}
-        </header>
+    <SubPage
+      title="Habits"
+      backTo="/settings"
+      action={
+        <Button type="button" variant="ghost" className="h-11 text-primary" onClick={() => setSheet({ mode: 'create' })} data-testid="new-habit">
+          <Plus aria-hidden="true" />
+          New
+        </Button>
+      }
+    >
+      {definitionsQuery.isLoading && <div className="h-60 animate-pulse rounded-xl bg-muted" aria-hidden="true" />}
+      {definitionsQuery.isError && (
+        <div className="rounded-xl border border-destructive/50 bg-card p-4" role="alert">
+          <p className="text-sm text-foreground">Couldn't load habits.</p>
+          <Button variant="outline" className="mt-3 h-11" onClick={() => void definitionsQuery.refetch()}>
+            <RefreshCw aria-hidden="true" />
+            Try again
+          </Button>
+        </div>
+      )}
+      {definitionsQuery.isSuccess && active.length === 0 && (
+        <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground" data-testid="habit-list-empty">
+          No habits yet. Tap New to add one, then tick it off on Today.
+        </p>
+      )}
+      {active.length > 0 && (
+        <ListGroup>
+          {active.map((habit) => (
+            <ListRow
+              key={habit.id}
+              icon={<HabitIcon icon={habit.icon} type={habit.type} />}
+              label={habit.name}
+              description={describeHabit(habit)}
+              onClick={() => setSheet({ mode: 'edit', habit })}
+            />
+          ))}
+        </ListGroup>
+      )}
 
-        <section aria-labelledby="habits-today-heading" className="space-y-2">
-          <h2 id="habits-today-heading" className="text-section">
-            Today
+      {active.length > 0 && (
+        <section aria-labelledby="habits-history-heading" className="space-y-2">
+          <h2 id="habits-history-heading" className="text-section">
+            Last 12 weeks
           </h2>
-          {todayQuery.isLoading && <div className="h-40 animate-pulse rounded-lg bg-muted" aria-hidden="true" />}
-          {todayQuery.isError && (
-            <div className="rounded-lg border border-destructive/50 bg-card p-4" role="alert">
-              <p className="text-sm text-foreground">Couldn't load habits.</p>
-              <Button variant="outline" className="mt-3 h-11" onClick={() => void todayQuery.refetch()}>
-                <RefreshCw aria-hidden="true" />
-                Try again
-              </Button>
-            </div>
+          <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Choose a habit">
+            {active.map((habit) => (
+              <button
+                key={habit.id}
+                type="button"
+                role="tab"
+                aria-selected={selected?.id === habit.id}
+                onClick={() => setSelectedId(habit.id)}
+                className={cn(
+                  'h-11 shrink-0 rounded-full border px-4 text-sm font-medium',
+                  selected?.id === habit.id ? 'border-primary bg-primary/10 text-foreground' : 'border-border text-muted-foreground'
+                )}
+              >
+                {habit.name}
+              </button>
+            ))}
+          </div>
+          {historyQuery.isError && (
+            <p className="text-sm text-muted-foreground" role="alert">
+              Couldn't load history.
+            </p>
           )}
-          {todayQuery.data && (
-            <HabitList habits={habits} onTap={increment.tap} onSetValue={(id, value) => setValue.set(id, value, date)} onEdit={openEdit} />
-          )}
-          <NewHabitButton onClick={() => setSheet({ mode: 'create' })} />
+          {selected && !historyQuery.isError && <HabitHeatmap habit={selected} history={historyQuery.data} to={date} />}
         </section>
+      )}
 
-        {active.length > 0 && (
-          <section aria-labelledby="habits-history-heading" className="space-y-2">
-            <h2 id="habits-history-heading" className="text-section">
-              Last 12 weeks
-            </h2>
-            <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Choose a habit">
-              {active.map((habit) => (
-                <button
-                  key={habit.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected?.id === habit.id}
-                  onClick={() => setSelectedId(habit.id)}
-                  className={cn(
-                    'h-11 shrink-0 rounded-full border px-4 text-sm font-medium',
-                    selected?.id === habit.id ? 'border-primary bg-primary/10 text-foreground' : 'border-border text-muted-foreground'
-                  )}
-                >
-                  {habit.name}
-                </button>
-              ))}
-            </div>
-            {historyQuery.isError && (
-              <p className="text-sm text-muted-foreground" role="alert">
-                Couldn't load history.
-              </p>
-            )}
-            {selected && !historyQuery.isError && <HabitHeatmap habit={selected} history={historyQuery.data} to={date} />}
-          </section>
-        )}
-
-        {archived.length > 0 && (
-          <details className="rounded-lg border border-border bg-card p-4">
-            <summary className="cursor-pointer text-sm font-medium text-muted-foreground">Archived ({archived.length})</summary>
-            <ul className="mt-3 space-y-2">
-              {archived.map((habit) => (
-                <li key={habit.id} className="flex items-center justify-between gap-3 text-sm">
-                  <span className="text-muted-foreground">{habit.name}</span>
-                  <Button variant="outline" size="sm" className="h-11" onClick={() => archive(habit, false)}>
-                    Restore
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
-      </main>
-
+      {archived.length > 0 && (
+        <details className="rounded-lg border border-border bg-card p-4">
+          <summary className="cursor-pointer text-sm font-medium text-muted-foreground">Archived ({archived.length})</summary>
+          <ul className="mt-3 space-y-2">
+            {archived.map((habit) => (
+              <li key={habit.id} className="flex items-center justify-between gap-3 text-sm">
+                <span className="text-muted-foreground">{habit.name}</span>
+                <Button variant="outline" size="sm" className="h-11" onClick={() => archive(habit, false)}>
+                  Restore
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {sheet.mode !== 'closed' && (
         <HabitEditSheet
           key={sheet.mode === 'edit' ? sheet.habit.id : 'create'}
@@ -187,6 +183,6 @@ export function HabitsPage() {
           saving={saving}
         />
       )}
-    </div>
+    </SubPage>
   );
 }
