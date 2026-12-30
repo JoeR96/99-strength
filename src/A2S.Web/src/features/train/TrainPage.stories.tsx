@@ -17,7 +17,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   decorators: [
     withApiMocks(() => {
-      installWorkoutsHandlers(workoutsHandlers.default());
+      installWorkoutsHandlers(workoutsHandlers.plan());
       installMobilityRoutinesHandlers(mobilityRoutinesHandlers.home());
     }),
   ],

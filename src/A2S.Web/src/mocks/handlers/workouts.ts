@@ -3,7 +3,8 @@
 import { workoutsApi } from '@/api/workouts';
 import type { WorkoutDto } from '@/types/workout';
 import { installHandlers, never, rejectWith } from './install';
-import { cycleFixture, type CycleOptions } from '../fixtures/cycle';
+import { cycleFixture, sessionPlan, type CycleOptions } from '../fixtures/cycle';
+import { exerciseLibraryFixture, planExercises, planHistory, programsFixture } from '../fixtures/trainPlan';
 import { startingNumbers } from '../fixtures/startingNumbers';
 import { workoutHistoryFixture } from '../fixtures/workoutHistory';
 import type { StartingNumbersSuggestions } from '@/api/workouts';
@@ -44,6 +45,27 @@ export const workoutsHandlers = {
       getStartingNumberSuggestions: async () => options.suggestions ?? startingNumbers.none(),
       getWeekPlan: async (_id: string, week: number, day: number) =>
         (cycle.sessions.find((s) => s.week === week && s.day === day) ?? cycle.sessions[0]).plan,
+    };
+  },
+  /** A running plan with everything the Train tab reads: exercises, cycle, week plans, history and the program list. */
+  plan: (options: CycleOptions & { completed?: number[] } = {}): WorkoutsHandlers => {
+    const cycle = cycleFixture({ week: 3, day: 2, ...options });
+    const workout: WorkoutDto = {
+      ...activeWorkoutFixture,
+      currentWeek: cycle.currentWeek,
+      currentDay: cycle.currentDay,
+      completedDaysInCurrentWeek: options.completed ?? [1],
+      exerciseCount: planExercises.length,
+      exercises: planExercises,
+    };
+    return {
+      getCurrentWorkout: async () => workout,
+      getCurrentCycle: async () => cycle,
+      getWeekPlan: async (_id: string, week: number, day: number) => sessionPlan(week, day, { current: week === cycle.currentWeek && day === cycle.currentDay }),
+      getWorkoutHistory: async () => planHistory,
+      getAllWorkouts: async () => programsFixture,
+      getExerciseLibrary: async () => exerciseLibraryFixture,
+      getStartingNumberSuggestions: async () => startingNumbers.none(),
     };
   },
   cycleLoading: (): WorkoutsHandlers => ({ getCurrentCycle: never }),

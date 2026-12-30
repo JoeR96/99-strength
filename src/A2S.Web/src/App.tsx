@@ -6,8 +6,8 @@ import { ProtectedRoute } from './components/shared/ProtectedRoute';
 import { LoginPage } from './features/auth/LoginPage';
 import { SignUpPage } from './features/auth/SignUpPage';
 import { SetupWizard } from './features/workout/SetupWizard';
-import { WorkoutDashboard } from './features/workout/WorkoutDashboard';
-import { ProgramsPage } from './features/programs/ProgramsPage';
+import { SessionPage } from './features/train/SessionPage';
+import { ExercisePage } from './features/train/ExercisePage';
 import { HevyInboxPage } from './features/hevy/HevyInboxPage';
 import { SettingsPage } from './features/settings/SettingsPage';
 import { HabitsPage } from './features/habits/HabitsPage';
@@ -70,7 +70,7 @@ function AppContent() {
         <Route path="/dashboard" element={<Navigate to="/today" replace />} />
         <Route path="/progress" element={<ProtectedRoute><ProgressPage /></ProtectedRoute>} />
         <Route path="/habits" element={<ProtectedRoute><HabitsPage /></ProtectedRoute>} />
-        <Route path="/workout" element={<ProtectedRoute><WorkoutDashboard /></ProtectedRoute>} />
+        <Route path="/workout" element={<Navigate to="/train" replace />} />
         <Route
           path="/gym/:day"
           element={
@@ -83,7 +83,7 @@ function AppContent() {
         />
         <Route path="/workout/session/:day" element={<Navigate to="/today" replace />} />
         <Route path="/setup" element={<ProtectedRoute><SetupWizard /></ProtectedRoute>} />
-        <Route path="/programs" element={<ProtectedRoute><ProgramsPage /></ProtectedRoute>} />
+        <Route path="/programs" element={<Navigate to="/train?switch=1" replace />} />
         <Route path="/plans/templates" element={<ProtectedRoute><PlanTemplatesPage /></ProtectedRoute>} />
         <Route path="/plans/templates/:key" element={<ProtectedRoute><PlanTemplatesPage /></ProtectedRoute>} />
         <Route path="/exercises" element={<Navigate to="/settings" replace />} />
@@ -98,6 +98,8 @@ function AppContent() {
         <Route path="/cardio" element={<ProtectedRoute><TracksPage /></ProtectedRoute>} />
         <Route path="/cardio-tracks" element={<Navigate to="/cardio" replace />} />
         <Route path="/train" element={<ProtectedRoute><TrainPage /></ProtectedRoute>} />
+        <Route path="/train/session/:day" element={<ProtectedRoute><SessionPage /></ProtectedRoute>} />
+        <Route path="/train/exercise/:id" element={<ProtectedRoute><ExercisePage /></ProtectedRoute>} />
         <Route path="/routines" element={<ProtectedRoute><RoutinesPage /></ProtectedRoute>} />
         <Route path="/routines/:id" element={<ProtectedRoute><RoutinePreviewPage /></ProtectedRoute>} />
         <Route path="/routines/new" element={<ProtectedRoute><RoutineEditorPage /></ProtectedRoute>} />

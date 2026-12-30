@@ -163,7 +163,7 @@ export function CurrentWorkoutPage({ pendingSyncCount }: CurrentWorkoutPageProps
             <h2 className="text-xl font-semibold text-foreground">Program complete</h2>
             <p className="mt-1 text-sm text-muted-foreground">All {cycle.totalWeeks} weeks done. Restart or pick a new plan.</p>
             <Button asChild variant="outline" className="mt-3 h-11">
-              <Link to="/workout">Open the plan</Link>
+              <Link to="/train">Open the plan</Link>
             </Button>
           </section>
         )}
