@@ -1,42 +1,45 @@
 /**
- * Train (`/train`, its own tab): the plan. The current program with how far through it you are,
- * then your routines one tap from playing, and a way to start a new plan.
+ * Train (`/train`, its own tab): the plan. The current program with its ⋯, this week's sessions with Start on
+ * the next one, then your routines one tap from playing.
  */
 
-import { Link } from 'react-router-dom';
-import { ChevronRight, Plus } from 'lucide-react';
+import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Ellipsis, Play, Plus } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Button } from '@/components/ui/button';
 import { ListGroup, ListRow } from '@/components/ui/list-group';
 import { ProgressBar } from '@/components/ui/progress-bar';
-import { useCurrentWorkout } from '@/hooks/useWorkouts';
+import { useCurrentCycle, useCurrentWorkout } from '@/hooks/useWorkouts';
 import { useMobilityRoutines } from '@/hooks/useMobilityRoutines';
-import { MobilityRoutineKind } from '@/types/mobility';
+import { MobilityRoutineKind, routineKindLabel, type MobilityRoutineDto } from '@/types/mobility';
 import type { WorkoutDto } from '@/types/workoutDtos';
 import { estimateMinutes } from '@/features/routines/routinePlayer';
+import { ProgramMenu, SwitchProgramSheet } from './ProgramSheets';
+import { WeekSessions } from './WeekSessions';
 
-function ProgramCard({ workout }: { workout: WorkoutDto }) {
+function ProgramCard({ workout, onMenu }: { workout: WorkoutDto; onMenu: () => void }) {
   return (
-    <Link
-      to="/workout"
-      className="block space-y-3 rounded-xl border border-border bg-card p-4 transition-colors hover:bg-foreground/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      <div className="flex items-start justify-between gap-3">
+    <section className="space-y-3 rounded-xl border border-border bg-card p-4" aria-labelledby="program-heading">
+      <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-xs font-semibold text-primary">Current program</p>
-          <h2 className="truncate text-2xl font-bold">{workout.name}</h2>
+          <h2 id="program-heading" className="truncate text-lg font-semibold">
+            {workout.name}
+          </h2>
           <p className="text-sm text-muted-foreground">
-            Week {workout.currentWeek} of {workout.totalWeeks} · Block {workout.currentBlock} · {workout.daysPerWeek} days a week
+            Week {workout.currentWeek} of {workout.totalWeeks} · Block {workout.currentBlock}
           </p>
         </div>
-        <ChevronRight aria-hidden className="mt-1 size-5 shrink-0 text-muted-foreground" />
+        <Button type="button" variant="ghost" size="icon" className="-mr-2 -mt-1 size-11 shrink-0 rounded-full text-foreground" onClick={onMenu} aria-label="Program options">
+          <Ellipsis className="size-5" aria-hidden="true" />
+        </Button>
       </div>
       <ProgressBar label="Weeks done" value={workout.currentWeek - 1} max={workout.totalWeeks} />
-    </Link>
+    </section>
   );
 }
 
-function NoProgram() {
+function NoProgram({ onSwitch }: { onSwitch: () => void }) {
   return (
     <div className="space-y-3 rounded-xl border border-border bg-card p-4">
       <h2 className="text-xl font-semibold">No program yet</h2>
@@ -44,13 +47,29 @@ function NoProgram() {
       <Button asChild className="w-full">
         <Link to="/plans/templates">Choose a plan</Link>
       </Button>
+      <Button type="button" variant="ghost" className="w-full" onClick={onSwitch}>
+        Go back to an earlier program
+      </Button>
     </div>
   );
 }
 
+function routineLine(r: MobilityRoutineDto): string {
+  const video = r.kind === MobilityRoutineKind.FollowAlong;
+  return `${r.kind == null ? 'Routine' : video ? 'Follow-along' : routineKindLabel[r.kind]} · ${video ? r.targetMinutes : estimateMinutes(r)} min`;
+}
+
 export function TrainPage() {
   const { data: workout, isLoading: loadingWorkout } = useCurrentWorkout();
+  const { data: cycle } = useCurrentCycle();
   const { data: routines, isLoading: loadingRoutines, isError: routinesError } = useMobilityRoutines();
+  // The old Programs page links here with `?switch=1`.
+  const [params, setParams] = useSearchParams();
+  const [sheet, setSheet] = useState<'menu' | 'switch' | null>(params.get('switch') ? 'switch' : null);
+  const close = () => {
+    setSheet(null);
+    if (params.has('switch')) setParams({}, { replace: true });
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -69,31 +88,47 @@ export function TrainPage() {
         {loadingWorkout ? (
           <p className="text-muted-foreground">Loading your program…</p>
         ) : workout ? (
-          <ProgramCard workout={workout} />
+          <>
+            <ProgramCard workout={workout} onMenu={() => setSheet('menu')} />
+            <WeekSessions workout={workout} cycle={cycle} />
+          </>
         ) : (
-          <NoProgram />
+          <NoProgram onSwitch={() => setSheet('switch')} />
         )}
 
-        <ListGroup label="Routines">
+        <ListGroup
+          label="Routines"
+          action={
+            <Link to="/routines/new" className="-my-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary">
+              <Plus className="size-4" aria-hidden="true" />
+              New <span className="sr-only">routine</span>
+            </Link>
+          }
+        >
           {loadingRoutines && <ListRow label="Loading routines…" />}
           {routinesError && <ListRow label="Couldn't load your routines" to="/routines" />}
+          {routines?.length === 0 && <ListRow label={<span className="text-muted-foreground">No routines yet</span>} />}
           {routines?.map((r) => (
-            <ListRow
-              key={r.id}
-              label={r.name}
-              description={r.kind === MobilityRoutineKind.FollowAlong ? `Video · ${r.targetMinutes} min` : `${estimateMinutes(r)} min`}
-              value="Play"
-              to={`/routines/${r.id}/play`}
-            />
+            <li key={r.id} className="flex items-center">
+              <Link
+                to={`/routines/${r.id}`}
+                className="min-w-0 flex-1 px-4 py-3 transition-colors hover:bg-foreground/[0.04] active:bg-foreground/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+              >
+                <span className="block truncate">{r.name}</span>
+                <span className="block text-sm text-muted-foreground">{routineLine(r)}</span>
+              </Link>
+              <Button asChild variant="tinted" size="sm" className="mr-4 shrink-0 rounded-full">
+                <Link to={`/routines/${r.id}/play`}>
+                  <Play aria-hidden="true" />
+                  Play <span className="sr-only">{r.name}</span>
+                </Link>
+              </Button>
+            </li>
           ))}
-          <ListRow label="Manage routines" description="Preview, edit or build a new one" to="/routines" />
-        </ListGroup>
-
-        <ListGroup label="Plans">
-          <ListRow label="All programs" description="Switch or delete a program" to="/programs" />
-          <ListRow label="Plan templates" description="Start a ready-made plan" to="/plans/templates" />
         </ListGroup>
       </main>
+      {sheet === 'menu' && workout && <ProgramMenu workout={workout} onSwitch={() => setSheet('switch')} onClose={close} />}
+      {sheet === 'switch' && <SwitchProgramSheet onClose={close} />}
     </div>
   );
 }

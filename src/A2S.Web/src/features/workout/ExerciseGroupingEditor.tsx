@@ -23,18 +23,14 @@ export function ExerciseGroupingEditor({ workoutId, exercises, onSaved }: { work
   const groups = Array.from({ length: Math.max(3, exercises.length) }, (_, i) => i + 1);
 
   return (
-    <section className="mt-6 rounded-lg border border-border p-4" aria-labelledby="grouping-heading">
-      <h3 id="grouping-heading" className="text-lg font-semibold text-foreground">
-        Supersets and extra sets
-      </h3>
-      <p className="mb-3 text-sm text-muted-foreground">Exercises with the same superset number are done back to back (2a, 2b) with one rest after both.</p>
+    <div className="space-y-3">
       <ul className="space-y-3">
         {exercises.map((e) => {
           const choice = current(e);
           return (
-            <li key={e.id} className="rounded-md border border-border p-3">
+            <li key={e.id} className="rounded-xl border border-border bg-card p-3">
               <p className="mb-2 font-medium text-foreground">{e.name}</p>
-              <div className="grid gap-3 min-[480px]:grid-cols-2">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label htmlFor={`superset-${e.id}`}>Superset</Label>
                   <select
@@ -68,7 +64,7 @@ export function ExerciseGroupingEditor({ workoutId, exercises, onSaved }: { work
       </ul>
       <Button
         type="button"
-        className="mt-3 h-12 w-full"
+        className="w-full"
         disabled={updates.length === 0 || save.isPending}
         onClick={() =>
           save.mutate(
@@ -84,8 +80,8 @@ export function ExerciseGroupingEditor({ workoutId, exercises, onSaved }: { work
           )
         }
       >
-        {save.isPending ? 'Saving…' : 'Save supersets and extra sets'}
+        {save.isPending ? 'Saving…' : 'Save'}
       </Button>
-    </section>
+    </div>
   );
 }

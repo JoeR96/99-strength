@@ -8,14 +8,17 @@ import { cn } from '@/lib/utils';
  * An inset grouped list, the iOS Settings pattern: an optional section label over one filled card
  * whose rows are separated by hairlines. Use it for settings, menus and short lists of things to open.
  */
-export function ListGroup({ label, children, className }: { label?: string; children: React.ReactNode; className?: string }) {
+export function ListGroup({ label, action, children, className }: { label?: string; /** Right of the label: a small link or button. */ action?: React.ReactNode; children: React.ReactNode; className?: string }) {
   const id = React.useId();
   return (
     <section className={cn('space-y-1.5', className)} aria-labelledby={label ? id : undefined}>
       {label && (
-        <h2 id={id} className="text-section px-1">
-          {label}
-        </h2>
+        <div className="flex items-center justify-between gap-3 px-1">
+          <h2 id={id} className="text-section">
+            {label}
+          </h2>
+          {action}
+        </div>
       )}
       <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">{children}</ul>
     </section>

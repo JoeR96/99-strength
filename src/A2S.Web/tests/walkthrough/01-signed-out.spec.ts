@@ -5,7 +5,7 @@ const ROUTES = [
   '/',
   '/today',
   '/dashboard',
-  '/workout',
+  '/train',
   '/workout/session/1',
   '/habits',
   '/progress',

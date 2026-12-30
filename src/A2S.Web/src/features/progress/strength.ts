@@ -3,6 +3,7 @@
  * from the sets you actually logged.
  */
 
+import { formatWeight } from '@/lib/exerciseNames';
 import type { ExerciseHistoryDto, WorkoutHistoryResponse } from '@/types/workoutDtos';
 
 export interface StrengthPoint {
@@ -60,9 +61,35 @@ export function lastWeeks(points: StrengthPoint[], weeks: number | null): Streng
   return points.filter((p) => p.week > latest - weeks);
 }
 
-/** Latest value and its change from the first point shown. */
+/** Latest value and its change from the first point shown. Deload weeks are light on purpose, so they don't count. */
 export function headline(points: StrengthPoint[]): { latest: number; change: number } | null {
-  if (points.length === 0) return null;
-  const latest = points[points.length - 1].e1rm;
-  return { latest, change: Math.round((latest - points[0].e1rm) * 2) / 2 };
+  const training = points.filter((p) => !p.isDeloadWeek);
+  const counted = training.length > 0 ? training : points;
+  if (counted.length === 0) return null;
+  const latest = counted[counted.length - 1].e1rm;
+  return { latest, change: Math.round((latest - counted[0].e1rm) * 2) / 2 };
+}
+
+export interface LiftSession {
+  key: string;
+  date: string;
+  /** "75 kg · 5, 5, 5, 5, 9" */
+  sets: string;
+}
+
+/** A lift's logged sessions, newest first. Sets on different weights are written one by one. */
+export function liftSessions(e: ExerciseHistoryDto | undefined): LiftSession[] {
+  return (e?.weeklyHistory ?? [])
+    .filter((w) => w.sets.length > 0)
+    .sort((a, b) => b.weekNumber - a.weekNumber)
+    .map((w) => {
+      const weights = [...new Set(w.sets.map((s) => s.weight))];
+      const reps = (s: { actualReps: number }) => String(s.actualReps);
+      const text =
+        weights.length === 1
+          ? `${weights[0] > 0 ? `${formatWeight(weights[0], w.sets[0].weightUnit)} · ` : ''}${w.sets.map(reps).join(', ')}`
+          : w.sets.map((s) => `${formatWeight(s.weight, s.weightUnit)} × ${s.actualReps}`).join(', ');
+      const day = w.completedAt ? new Date(w.completedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : `Week ${w.weekNumber}`;
+      return { key: `${w.weekNumber}-${w.completedAt ?? ''}`, date: w.isDeloadWeek ? `${day} · Deload` : day, sets: text };
+    });
 }

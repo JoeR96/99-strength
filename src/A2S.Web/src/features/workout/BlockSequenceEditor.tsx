@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Sheet } from "@/components/ui/sheet";
 import { useUpdateBlockSequence } from "@/hooks/useWorkouts";
 import type { WorkoutDto } from "@/types/workout";
 import { getBlockColor } from "@/lib/blockColors";
@@ -8,9 +8,7 @@ import toast from "react-hot-toast";
 
 interface BlockSequenceEditorProps {
   workout: WorkoutDto;
-  isOpen: boolean;
   onClose: () => void;
-  onUpdated: () => void;
 }
 
 const BLOCK_LABELS: Record<number, string> = {
@@ -33,7 +31,7 @@ function blockChipStyle(blockType: number): React.CSSProperties {
   };
 }
 
-export function BlockSequenceEditor({ workout, isOpen, onClose, onUpdated }: BlockSequenceEditorProps) {
+export function BlockSequenceEditor({ workout, onClose }: BlockSequenceEditorProps) {
   const currentSequence = workout.blockSequence ?? [1, 2, 3];
   const [sequence, setSequence] = useState<number[]>([...currentSequence]);
   const updateBlockSequence = useUpdateBlockSequence();
@@ -69,7 +67,6 @@ export function BlockSequenceEditor({ workout, isOpen, onClose, onUpdated }: Blo
         blockSequence: sequence,
       });
       toast.success(`Block sequence updated! Program is now ${sequence.length * 7} weeks.`);
-      onUpdated();
       onClose();
     } catch (error) {
       const message = error instanceof Error ? error.message : "Failed to update block sequence";
@@ -79,21 +76,11 @@ export function BlockSequenceEditor({ workout, isOpen, onClose, onUpdated }: Blo
 
   const hasChanges = JSON.stringify(sequence) !== JSON.stringify(currentSequence);
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={onClose}>
-      <Card className="p-6 max-w-lg w-full mx-4 max-h-[80vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-        <h2 className="text-xl font-bold mb-4">Manage Block Sequence</h2>
-
-        <p className="text-sm text-muted-foreground mb-4">
-          Each block spans 7 weeks. Add, remove, or reorder blocks to customize your program length.
-          Progression continues seamlessly between blocks.
-        </p>
-
+    <Sheet title="Training blocks" description="Each block is 7 weeks, and the seventh is a deload." onClose={onClose} testId="block-editor">
         {/* Current sequence visual */}
-        <div className="mb-6">
-          <div className="text-sm font-medium mb-2">Current Sequence:</div>
+        <div>
+          <div className="text-sm font-medium mb-2">Your blocks</div>
           <div className="flex flex-wrap gap-2">
             {sequence.map((blockType, idx) => {
               const isPast = idx < currentBlockIndex;
@@ -118,8 +105,8 @@ export function BlockSequenceEditor({ workout, isOpen, onClose, onUpdated }: Blo
                   {canRemove && (
                     <button
                       onClick={() => handleRemoveBlock(idx)}
-                      className="ml-1 p-0.5 rounded-full hover:bg-black/10 transition-colors"
-                      title="Remove block"
+                      className="-my-2 -mr-2 grid size-11 place-items-center rounded-full transition-colors hover:bg-foreground/10"
+                      aria-label={`Remove block ${idx + 1}`}
                     >
                       <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -136,9 +123,9 @@ export function BlockSequenceEditor({ workout, isOpen, onClose, onUpdated }: Blo
         </div>
 
         {/* Add block buttons */}
-        <div className="mb-6">
-          <div className="text-sm font-medium mb-2">Add Block:</div>
-          <div className="flex gap-2">
+        <div>
+          <div className="text-sm font-medium mb-2">Add a block</div>
+          <div className="grid gap-2">
             {[1, 2, 3].map((blockType) => (
               <Button
                 key={blockType}
@@ -146,7 +133,6 @@ export function BlockSequenceEditor({ workout, isOpen, onClose, onUpdated }: Blo
                 size="sm"
                 onClick={() => handleAddBlock(blockType)}
                 disabled={sequence.length >= maxBlocks}
-                className="flex-1"
               >
                 + {BLOCK_LABELS[blockType]}
               </Button>
@@ -155,26 +141,15 @@ export function BlockSequenceEditor({ workout, isOpen, onClose, onUpdated }: Blo
         </div>
 
         {/* Block descriptions */}
-        <div className="mb-6 text-xs text-muted-foreground space-y-1">
-          <div><strong>Block 1:</strong> Volume phase - higher reps, moderate intensity (75-90%)</div>
-          <div><strong>Block 2:</strong> Strength phase - moderate reps, higher intensity (85-95%)</div>
-          <div><strong>Block 3:</strong> Peak phase - low reps, peak intensity (90-105%)</div>
-          <div className="mt-2">Every 7th week in each block is a deload week (65%).</div>
+        <div className="text-sm text-muted-foreground space-y-1">
+          <div><strong>Block 1:</strong> Volume phase: higher reps, moderate intensity (75-90%)</div>
+          <div><strong>Block 2:</strong> Strength phase: moderate reps, higher intensity (85-95%)</div>
+          <div><strong>Block 3:</strong> Peak phase: low reps, peak intensity (90-105%)</div>
         </div>
 
-        {/* Actions */}
-        <div className="flex justify-end gap-3">
-          <Button variant="outline" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button
-            onClick={handleSave}
-            disabled={!hasChanges || updateBlockSequence.isPending}
-          >
-            {updateBlockSequence.isPending ? "Saving..." : "Save Changes"}
-          </Button>
-        </div>
-      </Card>
-    </div>
+        <Button size="lg" className="w-full" onClick={handleSave} disabled={!hasChanges || updateBlockSequence.isPending}>
+          {updateBlockSequence.isPending ? "Saving…" : "Save"}
+        </Button>
+    </Sheet>
   );
 }
