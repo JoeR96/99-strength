@@ -114,7 +114,7 @@ export function CurrentWorkoutPage({ pendingSyncCount }: CurrentWorkoutPageProps
   });
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-[calc(100dvh-3.5rem-env(safe-area-inset-bottom))] lg:min-h-dvh bg-background">
       <Navbar />
       <main className="container-page space-y-4 py-4">
         {pullGesture.distance > 0 && (

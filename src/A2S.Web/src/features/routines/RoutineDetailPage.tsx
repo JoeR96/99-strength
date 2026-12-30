@@ -14,7 +14,7 @@ import { useMobilityRoutine } from '@/hooks/useMobilityRoutines';
 import { MobilityRoutineKind, routineKindLabel, type MobilityDrillDto } from '@/types/mobility';
 import { levelLabel, levelNeighbours, shortDose } from './drillLevels';
 import { RoutineProgress } from './RoutineProgress';
-import { currentLevel, estimateMinutes } from './routinePlayer';
+import { currentLevel, routineMinutes } from './routinePlayer';
 
 function drillLine(drill: MobilityDrillDto): string {
   const level = currentLevel(drill);
@@ -78,7 +78,7 @@ export function RoutineDetailPage() {
       {routine && (
         <>
           <p className="px-1 text-sm text-muted-foreground">
-            {routineKindLabel[routine.kind ?? MobilityRoutineKind.Stretch]} · about {routine.kind === MobilityRoutineKind.FollowAlong ? routine.targetMinutes : estimateMinutes(routine)} min
+            {routineKindLabel[routine.kind ?? MobilityRoutineKind.Stretch]} · about {routineMinutes(routine)} min
           </p>
           {routine.followAlongUrl && (
             <Button asChild variant="outline" className="w-full">

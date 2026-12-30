@@ -3,12 +3,13 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
-import { planTemplatesApi, type PlanTemplatePreview, type PlanTemplateSession } from '@/api/planTemplates';
+import { planTemplatesApi, type PlanTemplatePhase, type PlanTemplatePreview, type PlanTemplateSession } from '@/api/planTemplates';
 import { SubPage } from '@/components/layout/SubPage';
 import { Button } from '@/components/ui/button';
 import { ListGroup, ListRow } from '@/components/ui/list-group';
 import { Sheet } from '@/components/ui/sheet';
 import { shortExerciseName } from '@/lib/exerciseNames';
+import { phaseTypeLabel } from '@/types/plan';
 import { daysPerWeek, formatShortDate } from './planTemplateForm';
 
 type Open = { kind: 'session'; session: PlanTemplateSession } | { kind: 'phases' } | { kind: 'home' } | null;
@@ -32,12 +33,14 @@ function SessionSheet({ session, onClose }: { session: PlanTemplateSession; onCl
   );
 }
 
+const phaseName = (phase: PlanTemplatePhase) => phaseTypeLabel[phase.type];
+
 function PhasesSheet({ template, onClose }: { template: PlanTemplatePreview; onClose: () => void }) {
   return (
     <Sheet title="Phases" description="Dates if you start on the next Monday." onClose={onClose}>
       <ListGroup>
         {template.phases.map((p) => (
-          <ListRow key={p.from} label={p.type} description={p.note ?? undefined} value={`${formatShortDate(p.from)} to ${formatShortDate(p.to)}`} />
+          <ListRow key={p.from} label={phaseName(p)} description={p.note ?? undefined} value={`${formatShortDate(p.from)} to ${formatShortDate(p.to)}`} />
         ))}
       </ListGroup>
     </Sheet>
@@ -120,7 +123,7 @@ export function PlanDetailsPage() {
           {(template.phases.length > 0 || home.length > 0) && (
             <ListGroup>
               {template.phases.length > 0 && (
-                <ListRow label="Phases" description={[...new Set(template.phases.map((p) => p.type))].join(', then ')} onClick={() => setOpen({ kind: 'phases' })} />
+                <ListRow label="Phases" description={[...new Set(template.phases.map(phaseName))].join(', then ')} onClick={() => setOpen({ kind: 'phases' })} />
               )}
               {home.length > 0 && <ListRow label="Cardio and home routines" description={home.join(', ')} onClick={() => setOpen({ kind: 'home' })} />}
             </ListGroup>

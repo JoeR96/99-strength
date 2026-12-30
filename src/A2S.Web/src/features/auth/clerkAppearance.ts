@@ -13,6 +13,7 @@ export const clerkAppearance = {
     colorPrimary: 'hsl(25 80% 50%)', // --color-primary (burnt orange)
     colorBackground: 'hsl(240 10% 10%)', // --color-card
     colorText: 'hsl(0 0% 95%)', // --color-foreground
+    colorNeutral: 'hsl(0 0% 95%)', // Clerk shades borders and button text from this; its default is black
     colorInputBackground: 'hsl(0 0% 20%)', // --color-input
     colorInputText: 'hsl(0 0% 95%)', // --color-foreground
   },
@@ -22,7 +23,8 @@ export const clerkAppearance = {
     headerTitle: 'text-foreground font-bold',
     headerSubtitle: 'text-muted-foreground',
     socialButtonsBlockButton:
-      'min-h-11 bg-secondary/50 border-border/50 text-secondary-foreground hover:bg-secondary/70 transition-all',
+      'min-h-11 bg-secondary/50 text-foreground! hover:bg-secondary/70 transition-all',
+    socialButtonsBlockButtonText: 'text-foreground!',
     // With three or more providers Clerk renders icon-only buttons. Clerk sets their min-height
     // itself (32 px, unlayered CSS), so the 44 px has to be !important to win over it.
     socialButtonsIconButton: 'min-h-11!',

@@ -1,6 +1,7 @@
 /** Plan template previews for stories and tests: Plan v3 (Base/Build/Transition) and Lumbridge Lard Shed. */
 
 import type { PlanTemplatePreview } from '@/api/planTemplates';
+import { PhaseType } from '@/types/plan';
 import { cutTo85Preview } from '@/mocks/handlers/suggestedPlans';
 
 const tm = (key: string, label: string) => ({ key, label, unit: 'kg', default: null, minimum: 20, maximum: 400, optional: true });
@@ -32,9 +33,9 @@ export const planV3Preview: PlanTemplatePreview = {
   checkpoints: [],
   alreadyStarted: false,
   phases: [
-    { type: 'Cut', from: '2026-11-23', to: '2027-01-17', note: 'Base · weeks 1–8' },
-    { type: 'Cut', from: '2027-01-18', to: '2027-03-14', note: 'Build · weeks 9–16' },
-    { type: 'Maintenance', from: '2027-03-15', to: '2027-05-23', note: 'Transition · weeks 17–26' },
+    { type: PhaseType.Cut, from: '2026-11-23', to: '2027-01-17', note: 'Base · weeks 1–8' },
+    { type: PhaseType.Cut, from: '2027-01-18', to: '2027-03-14', note: 'Build · weeks 9–16' },
+    { type: PhaseType.Maintenance, from: '2027-03-15', to: '2027-05-23', note: 'Transition · weeks 17–26' },
   ],
   sessions: [
     {
@@ -112,9 +113,9 @@ export const planV3Preview: PlanTemplatePreview = {
 export const cutTo85TemplatePreview: PlanTemplatePreview = {
   ...cutTo85Preview,
   phases: [
-    { type: 'Cut', from: '2026-11-16', to: '2026-12-20', note: null },
-    { type: 'Maintenance', from: '2026-12-21', to: '2027-01-03', note: null },
-    { type: 'Cut', from: '2027-01-04', to: '2027-04-04', note: null },
+    { type: PhaseType.Cut, from: '2026-11-16', to: '2026-12-20', note: null },
+    { type: PhaseType.Maintenance, from: '2026-12-21', to: '2027-01-03', note: null },
+    { type: PhaseType.Cut, from: '2027-01-04', to: '2027-04-04', note: null },
   ],
   sessions: [],
   slots: [],

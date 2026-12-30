@@ -54,7 +54,7 @@ export function WeightTrendChart({ trend, checkpoints = [], startDate, startKg, 
             Weight trend
           </h2>
           <p className="font-display text-4xl font-bold tabular-nums">
-            {latest ? latest.ewma.toFixed(1) : '—'}
+            {latest ? latest.ewma.toFixed(1) : '–'}
             <span className="text-2xl"> kg</span>
           </p>
           {next && (
@@ -64,16 +64,18 @@ export function WeightTrendChart({ trend, checkpoints = [], startDate, startKg, 
           )}
         </div>
         <div className="flex flex-col items-end gap-1" data-testid="pace-label">
-          <Badge variant={paceBadgeVariant[pace.tone]} className="h-7 px-3 text-sm" data-tone={pace.tone}>
-            {pace.text}
-          </Badge>
+          {latest && (
+            <Badge variant={paceBadgeVariant[pace.tone]} className="h-7 px-3 text-sm" data-tone={pace.tone}>
+              {pace.text}
+            </Badge>
+          )}
           {pace.delta && <span className="text-xs tabular-nums text-muted-foreground">{pace.delta} vs target</span>}
         </div>
       </div>
 
       {(trend?.points.length ?? 0) === 0 ? (
         <p className="rounded-md border border-dashed border-border p-6 text-center text-sm text-muted-foreground" data-testid="trend-empty">
-          No weigh-ins yet. Log one on Today and the trend starts here.
+          No weigh-ins yet. Log one and the trend starts here.
         </p>
       ) : (
         <div className="h-56 w-full" data-testid="trend-chart">
@@ -98,7 +100,7 @@ export function WeightTrendChart({ trend, checkpoints = [], startDate, startKg, 
         </div>
       )}
 
-      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+      {latest && <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <li className="flex items-center gap-1">
           <span className="h-0.5 w-4" style={{ background: chartColors.primary }} aria-hidden="true" /> trend
         </li>
@@ -108,7 +110,7 @@ export function WeightTrendChart({ trend, checkpoints = [], startDate, startKg, 
         <li className="flex items-center gap-1">
           <span className="h-0 w-4 border-t border-dashed" style={{ borderColor: chartColors.mutedForeground }} aria-hidden="true" /> target
         </li>
-      </ul>
+      </ul>}
     </section>
   );
 }

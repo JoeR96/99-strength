@@ -1,5 +1,6 @@
 /** What moves an exercise's weight, in the words the "How it progresses" sheet and the exercise page use. */
 
+import { repRangeText } from '@/features/current/cycle';
 import { WeightUnit, type ExerciseDto } from '@/types/workout';
 import type { LinearProgressionDto, MinimalSetsProgressionDto, RepsPerSetProgressionDto } from '@/types/workoutDtos';
 import { formatWeight } from '@/lib/exerciseNames';
@@ -97,14 +98,14 @@ export function currentLoad(exercise: ExerciseDto): CurrentLoad | null {
     return {
       label: 'Training max',
       hint: 'Moves with your last set',
-      value: exercise.isTrainingMaxPending ? 'Set it' : formatWeight(trainingMax.value, trainingMax.unit === WeightUnit.Pounds ? 'lbs' : 'kg'),
+      value: exercise.isTrainingMaxPending ? 'Set it' : formatWeight(Math.round(trainingMax.value * 10) / 10, trainingMax.unit === WeightUnit.Pounds ? 'lbs' : 'kg'),
     };
   }
   if (p.type === 'RepsPerSet') {
     const rps = p as RepsPerSetProgressionDto;
     return {
       label: 'Weight',
-      hint: `${rps.currentSetCount} of ${rps.targetSets} sets, ${rps.repRange.minimum}–${rps.repRange.maximum} reps${rps.isUnilateral ? ' a side' : ''}`,
+      hint: `${rps.currentSetCount} of ${rps.targetSets} sets, ${repRangeText(rps.repRange.minimum, rps.repRange.maximum)} reps${rps.isUnilateral ? ' a side' : ''}`,
       value: rps.isWeightPending ? 'Set it' : formatWeight(rps.currentWeight, rps.weightUnit),
     };
   }

@@ -5,7 +5,7 @@
  * No timers or audio here: the page drives `tick` once a second and plays sounds on transitions.
  */
 
-import { DoseUnit, SideBias, type DrillLevelDto, type MobilityDrillDto, type MobilityRoutineDto } from '@/types/mobility';
+import { DoseUnit, MobilityRoutineKind, SideBias, type DrillLevelDto, type MobilityDrillDto, type MobilityRoutineDto } from '@/types/mobility';
 
 export type Side = 'left' | 'right' | null;
 
@@ -107,6 +107,11 @@ export function estimateMinutes(routine: MobilityRoutineDto, options: PlayerOpti
     0
   );
   return Math.max(1, Math.ceil(total / 60));
+}
+
+/** What every page says a routine takes: the video's length for a follow-along, else its drills added up. */
+export function routineMinutes(routine: MobilityRoutineDto): number {
+  return routine.kind === MobilityRoutineKind.FollowAlong || routine.drills.length === 0 ? routine.targetMinutes : estimateMinutes(routine);
 }
 
 export type Phase = 'prep' | 'work' | 'finished';

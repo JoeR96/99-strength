@@ -10,13 +10,19 @@ export function pendingSummary(lift: GymLift): string {
   return `${lift.sets.length} × ${reps}${pct}`;
 }
 
-/** "3 × 10 · 40 kg", for a lift that is not open. */
+/** "3 × 10–12 · 40 kg" or "4 × 4, 1 × 8+ · 67.5 kg", for a lift that is not open: written as on Today. */
 export function liftSummary(lift: GymLift): string {
   if (lift.trainingMaxPending) return pendingSummary(lift);
   const first = lift.sets[0];
   if (!first) return '';
-  const reps = [...new Set(lift.sets.map((s) => (s.isAmrap ? `${s.plannedReps}+` : String(s.plannedReps))))];
-  return `${lift.sets.length} × ${reps.join(', ')}${first.weight > 0 ? ` · ${formatWeight(first.weight, lift.unit)}` : ''}`;
+  const groups: { count: number; reps: string }[] = [];
+  for (const set of lift.sets) {
+    const reps = set.isAmrap ? `${set.plannedReps}+` : (lift.repRange ?? String(set.plannedReps));
+    const last = groups[groups.length - 1];
+    if (last?.reps === reps) last.count += 1;
+    else groups.push({ count: 1, reps });
+  }
+  return `${groups.map((g) => `${g.count} × ${g.reps}`).join(', ')}${first.weight > 0 ? ` · ${formatWeight(first.weight, lift.unit)}` : ''}`;
 }
 
 /** "75 kg × 5+", or what is known while the weight is not. */

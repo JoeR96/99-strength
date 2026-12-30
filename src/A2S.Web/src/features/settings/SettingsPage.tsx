@@ -29,7 +29,7 @@ export function SettingsPage({ push }: SettingsPageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-[calc(100dvh-3.5rem-env(safe-area-inset-bottom))] lg:min-h-dvh bg-background">
       <Navbar />
       <main className="container-page max-w-2xl space-y-6 py-4">
         <h1 className="text-hero">You</h1>

@@ -1,5 +1,6 @@
 import apiClient from './apiClient';
 import type { StartingNumberSuggestion, StartingNumbersSuggestions } from './workouts';
+import type { PhaseType } from '@/types/plan';
 import type { ScheduleWarning, SessionKind, StartSuggestedPlanResult, SuggestedPlanPreview } from './suggestedPlans';
 
 /**
@@ -9,7 +10,7 @@ import type { ScheduleWarning, SessionKind, StartSuggestedPlanResult, SuggestedP
  */
 
 export interface PlanTemplatePhase {
-  type: string;
+  type: PhaseType;
   /** yyyy-MM-dd */
   from: string;
   to: string;

@@ -114,6 +114,8 @@ describe('ProgressPage', () => {
     installBodyWeightHandlers(bodyWeightHandlers.empty());
     renderPage('body');
     expect(await screen.findByTestId('trend-empty')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Log today’s weight' }));
+    expect(await screen.findByLabelText('Weight today (kg)')).toBeInTheDocument();
   });
 });
 
@@ -121,7 +123,7 @@ describe('WeightTrendChart', () => {
   it('renders with no trend at all', () => {
     render(<WeightTrendChart trend={undefined} />);
     expect(screen.getByTestId('trend-empty')).toBeInTheDocument();
-    expect(screen.getByText('No target')).toBeInTheDocument();
+    expect(screen.queryByText('No target')).not.toBeInTheDocument();
   });
 
   it('renders the chart container with points', () => {
