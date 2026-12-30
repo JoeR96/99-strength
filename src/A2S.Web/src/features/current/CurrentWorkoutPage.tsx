@@ -14,7 +14,8 @@ import { Navbar } from '@/components/layout/Navbar';
 import { Button } from '@/components/ui/button';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import { useCurrentCycle } from '@/hooks/useWorkouts';
-import { useToday } from '@/hooks/usePlan';
+import { useActivePlan, useToday } from '@/hooks/usePlan';
+import { trackIsForDay } from '@/features/train/weekSchedule';
 import { hevyErrorMessage, useAutoPullHevy, useHevyInbox } from '@/hooks/useHevySync';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { useHevyStatus } from '@/contexts/hevyStatusContext';
@@ -40,6 +41,7 @@ import { useTrackLog } from '@/features/cardio/useTrackLog';
 import { MatchHevySheet } from '@/features/hevy/MatchHevySheet';
 import { CardioTrackStatus } from '@/types/cardioTracks';
 import { SessionKind, SessionStatus } from '@/types/plan';
+import { isoWeekday } from '@/lib/localDate';
 import { shortExerciseName } from '@/lib/exerciseNames';
 
 /** "Sunday 20 December" for a local YYYY-MM-DD date. */
@@ -59,6 +61,7 @@ export function CurrentWorkoutPage({ pendingSyncCount }: CurrentWorkoutPageProps
   const cycleQuery = useCurrentCycle();
   const todayQuery = useToday(date);
   const cardioQuery = useTodayCardio();
+  const schedule = useActivePlan().data?.schedule;
   const habitsQuery = useHabitsToday(date);
   const routines = useMobilityRoutines();
   const queuedCount = usePendingSyncCount();
@@ -105,7 +108,8 @@ export function CurrentWorkoutPage({ pendingSyncCount }: CurrentWorkoutPageProps
   const finishers = new Set(cycle?.sessions.map((s) => s.plan.cardio?.cardioTrackId).filter(Boolean));
   const tracks = (cardioQuery.data?.tracks ?? [])
     .filter((t) => t.status === CardioTrackStatus.Active && !finishers.has(t.id))
-    .map((track) => ({ track, done: track.lastSessionOn === date || (track.pendingSessions ?? 0) > 0 }));
+    .map((track) => ({ track, done: track.lastSessionOn === date || (track.pendingSessions ?? 0) > 0 }))
+    .filter(({ track, done }) => done || trackIsForDay(schedule, track.id, (isoWeekday(date) + 1) % 7));
   const mobility = (todayQuery.data?.sessions ?? []).filter((s) => s.kind === SessionKind.Mobility && s.mobilityRoutineId);
   const routineIds = [...new Set([...mobility.map((s) => s.mobilityRoutineId!), ...(current?.plan.pairedRoutineId ? [current.plan.pairedRoutineId] : [])])];
   const toPlay = routineIds.flatMap((id) => {

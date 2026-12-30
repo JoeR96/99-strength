@@ -9,7 +9,9 @@ public enum MobilityRoutineKind
     Corrective,
     Stretch,
     YogaFlow,
-    FollowAlong
+    FollowAlong,
+    /// <summary>Strength or conditioning done at home, beside the gym program.</summary>
+    HomeWorkout
 }
 
 /// <summary>

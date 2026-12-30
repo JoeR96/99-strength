@@ -25,7 +25,7 @@ import { cn } from '@/lib/utils';
 import type { DayNumber, ProgramVariant } from '@/types/workout';
 import { blocksFor, describeDraft, draftFrom, draftFromProgram, moveDraft, toCreateExercises, type DraftExercise } from './buildDraft';
 
-const DAY_OPTIONS = (['4', '5', '6'] as const).map((value) => ({ value, label: `${value} days` }));
+const DAY_OPTIONS = (['2', '3', '4', '5', '6'] as const).map((value) => ({ value, label: value }));
 
 function DraftSheet({
   exercise,
@@ -186,7 +186,12 @@ export function BuildPlanPage() {
         </Button>
       }
     >
-      <SegmentedControl label="Days a week" options={DAY_OPTIONS} value={String(days) as '4' | '5' | '6'} onChange={changeDays} />
+      <div className="space-y-1.5">
+        <p className="px-1 text-sm text-muted-foreground" aria-hidden="true">
+          Gym days a week
+        </p>
+        <SegmentedControl label="Gym days a week" options={DAY_OPTIONS} value={String(days) as '2' | '3' | '4' | '5' | '6'} onChange={changeDays} />
+      </div>
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1" role="group" aria-label="Day">
         {Array.from({ length: days }, (_, i) => (i + 1) as DayNumber).map((d) => (
           <button

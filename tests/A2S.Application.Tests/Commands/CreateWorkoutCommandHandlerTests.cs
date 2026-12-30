@@ -16,6 +16,7 @@ public class CreateWorkoutCommandHandlerTests
 {
     private readonly IWorkoutRepository _workoutRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ITrainingPlanRepository _plans = Substitute.For<ITrainingPlanRepository>();
     private readonly ICurrentUserService _currentUserService;
     private readonly IExerciseLibraryProvider _exerciseLibrary;
     private readonly CreateWorkoutCommandHandler _handler;
@@ -29,7 +30,7 @@ public class CreateWorkoutCommandHandlerTests
         _currentUserService = Substitute.For<ICurrentUserService>();
         _exerciseLibrary = Substitute.For<IExerciseLibraryProvider>();
         _handler = new CreateWorkoutCommandHandler(
-            _workoutRepository, _unitOfWork, _currentUserService, _exerciseLibrary);
+            _workoutRepository, _unitOfWork, _currentUserService, _exerciseLibrary, new ProgramPlanKeeper(_plans, Substitute.For<ILocalClock>()));
     }
 
     [Fact]

@@ -18,18 +18,21 @@ public sealed class CreateWorkoutCommandHandler : IRequestHandler<CreateWorkoutC
     private readonly IWorkoutRepository _workoutRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserService _currentUserService;
+    private readonly ProgramPlanKeeper _planKeeper;
     private readonly IExerciseLibraryProvider _exerciseLibrary;
 
     public CreateWorkoutCommandHandler(
         IWorkoutRepository workoutRepository,
         IUnitOfWork unitOfWork,
         ICurrentUserService currentUserService,
-        IExerciseLibraryProvider exerciseLibrary)
+        IExerciseLibraryProvider exerciseLibrary,
+        ProgramPlanKeeper planKeeper)
     {
         _workoutRepository = workoutRepository ?? throw new ArgumentNullException(nameof(workoutRepository));
         _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
         _currentUserService = currentUserService ?? throw new ArgumentNullException(nameof(currentUserService));
         _exerciseLibrary = exerciseLibrary ?? throw new ArgumentNullException(nameof(exerciseLibrary));
+        _planKeeper = planKeeper ?? throw new ArgumentNullException(nameof(planKeeper));
     }
 
     public async Task<Result<Guid>> Handle(CreateWorkoutCommand request, CancellationToken cancellationToken)
@@ -72,6 +75,7 @@ public sealed class CreateWorkoutCommandHandler : IRequestHandler<CreateWorkoutC
             }
 
             await _workoutRepository.AddAsync(workout, cancellationToken);
+            await _planKeeper.FollowAsync(workout, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return Result.Success(workout.Id.Value);

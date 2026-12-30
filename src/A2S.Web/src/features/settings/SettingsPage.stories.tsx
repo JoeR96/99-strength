@@ -1,6 +1,7 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react';
 import { userEvent, within } from 'storybook/test';
 import { cardioTracksApi } from '@/api/cardioTracks';
+import { trainingDataApi } from '@/api/trainingData';
 import { usersApi } from '@/api/users';
 import { apiTokenHandlers, installApiTokenHandlers } from '@/mocks/handlers/apiTokens';
 import { habitsHandlers, installHabitsHandlers } from '@/mocks/handlers/habits';
@@ -33,6 +34,7 @@ const mocks: Decorator = withApiMocks(() => {
   installHevySyncHandlers(hevySyncHandlers.empty());
   installApiTokenHandlers(apiTokenHandlers.empty());
   installHandlers(cardioTracksApi, { getZones: async () => ({ maxHeartRate: 190, lowerPercents: [50, 60, 70, 80, 90], bands: [] }) });
+  installHandlers(trainingDataApi, { backups: async () => [{ id: 'b1', createdAtUtc: '2026-12-30T18:00:00Z', plans: ['Falador Fat Furnace'], sessions: 21 }] });
   installHandlers(usersApi, { getPreferences: async () => ({ pushRoutinesToHevy: true }), setPreferences: async (p) => p });
 });
 
@@ -63,3 +65,4 @@ export const Synced: Story = {
   },
 };
 export const Tokens: Story = { decorators: connected, play: open(/Desktop widget tokens/) };
+export const StartFresh: Story = { decorators: connected, play: open(/Start fresh/) };

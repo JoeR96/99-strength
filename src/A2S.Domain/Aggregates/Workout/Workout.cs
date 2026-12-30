@@ -777,16 +777,7 @@ public sealed class Workout : AggregateRoot<WorkoutId>
     /// <summary>
     /// Gets the number of training days per week based on the program variant.
     /// </summary>
-    public int GetDaysPerWeek()
-    {
-        return Variant switch
-        {
-            ProgramVariant.FourDay => 4,
-            ProgramVariant.FiveDay => 5,
-            ProgramVariant.SixDay => 6,
-            _ => 4 // Default to 4 days
-        };
-    }
+    public int GetDaysPerWeek() => (int)Variant;
 
     /// <summary>
     /// Checks if a specific day has been completed in the current week.

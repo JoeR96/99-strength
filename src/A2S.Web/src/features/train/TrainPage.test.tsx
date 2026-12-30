@@ -11,7 +11,10 @@ import { workoutsApi } from '@/api/workouts';
 import { installWorkoutsHandlers, workoutsHandlers } from '@/mocks/handlers/workouts';
 import { installMobilityRoutinesHandlers, mobilityRoutinesHandlers } from '@/mocks/handlers/mobilityRoutines';
 import { planExercises } from '@/mocks/fixtures/trainPlan';
-import { MOBILITY_B_ID } from '@/mocks/fixtures/plan';
+import { MOBILITY_B_ID, planFixture } from '@/mocks/fixtures/plan';
+import { installPlansHandlers, plansHandlers } from '@/mocks/handlers/plans';
+import { cardioTracksHandlers, installCardioTracksHandlers } from '@/mocks/handlers/cardioTracks';
+import type { ScheduledSessionDto } from '@/types/plan';
 
 vi.mock('@clerk/clerk-react', () => ({
   useUser: () => ({ user: { firstName: 'Joe' } }),
@@ -55,6 +58,24 @@ describe('TrainPage', () => {
     expect(screen.getByRole('heading', { name: 'Week 4' })).toBeInTheDocument();
     expect(within(week).queryByText('Done')).not.toBeInTheDocument();
     expect(within(week).queryByRole('link', { name: /^Start/ })).not.toBeInTheDocument();
+  });
+
+  it('plans the week: adds a routine, moves a lift and saves the whole schedule', async () => {
+    const save = vi.fn(async () => ({ plan: planFixture }));
+    installPlansHandlers({ ...plansHandlers.default(), updateSchedule: save });
+    installCardioTracksHandlers(cardioTracksHandlers.default());
+    renderAt('/train');
+    await userEvent.click(await screen.findByRole('button', { name: /Your week/ }));
+    await userEvent.click(await screen.findByRole('button', { name: /Sunday/ }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Mobility B' }));
+    await userEvent.click(screen.getByRole('button', { name: /Upper A.*Now on Monday/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Back to the week' }));
+    expect(screen.getByRole('button', { name: /Monday.*Rest/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(save).toHaveBeenCalled());
+    const [, schedule] = save.mock.calls[0] as unknown as [string, ScheduledSessionDto[]];
+    expect(schedule.filter((s) => s.day === 0).map((s) => s.label)).toEqual(['Mobility B', 'Upper A']);
+    expect(schedule).toHaveLength(planFixture.schedule.length);
   });
 
   it('plays a routine in one tap', async () => {

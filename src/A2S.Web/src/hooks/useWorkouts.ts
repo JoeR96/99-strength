@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { workoutsApi, type CardioSettingsRequest, type SetTrainingMaxRequest } from "../api/workouts";
 import type { CreateWorkoutRequest, CreateExerciseRequest, UpdateExercisesRequest, SubstituteExerciseRequest } from "../types/workout";
 
@@ -49,6 +49,12 @@ export function useExerciseLibrary() {
   });
 }
 
+/** Another program is active now, and the server moves the weekly plan with it, so both are stale. */
+function programChanged(queryClient: QueryClient) {
+  void queryClient.invalidateQueries({ queryKey: workoutKeys.all });
+  void queryClient.invalidateQueries({ queryKey: ["plans"] });
+}
+
 /**
  * Hook to create a new workout
  */
@@ -59,9 +65,7 @@ export function useCreateWorkout() {
     mutationFn: (request: CreateWorkoutRequest) =>
       workoutsApi.createWorkout(request),
     onSuccess: () => {
-      // Invalidate current workout query to fetch the newly created workout
-      queryClient.invalidateQueries({ queryKey: workoutKeys.current() });
-      queryClient.invalidateQueries({ queryKey: workoutKeys.list() });
+      programChanged(queryClient);
     },
   });
 }
@@ -75,8 +79,7 @@ export function useSetActiveWorkout() {
   return useMutation({
     mutationFn: (workoutId: string) => workoutsApi.setActiveWorkout(workoutId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: workoutKeys.current() });
-      queryClient.invalidateQueries({ queryKey: workoutKeys.list() });
+      programChanged(queryClient);
     },
   });
 }
@@ -90,8 +93,7 @@ export function useDeleteWorkout() {
   return useMutation({
     mutationFn: (workoutId: string) => workoutsApi.deleteWorkout(workoutId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: workoutKeys.current() });
-      queryClient.invalidateQueries({ queryKey: workoutKeys.list() });
+      programChanged(queryClient);
     },
   });
 }

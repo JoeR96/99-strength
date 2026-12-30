@@ -34,7 +34,7 @@ export interface MobilityDrillDto {
   suggestedLevel?: number | null;
 }
 
-export const MobilityRoutineKind = { WarmUp: 0, Corrective: 1, Stretch: 2, YogaFlow: 3, FollowAlong: 4 } as const;
+export const MobilityRoutineKind = { WarmUp: 0, Corrective: 1, Stretch: 2, YogaFlow: 3, FollowAlong: 4, HomeWorkout: 5 } as const;
 export type MobilityRoutineKind = (typeof MobilityRoutineKind)[keyof typeof MobilityRoutineKind];
 
 export const routineKindLabel: Record<MobilityRoutineKind, string> = {
@@ -43,6 +43,7 @@ export const routineKindLabel: Record<MobilityRoutineKind, string> = {
   [MobilityRoutineKind.Stretch]: 'Stretch',
   [MobilityRoutineKind.YogaFlow]: 'Yoga flow',
   [MobilityRoutineKind.FollowAlong]: 'Follow-along video',
+  [MobilityRoutineKind.HomeWorkout]: 'Home workout',
 };
 
 /** A dose range a level progresses through: hold 15 to 30 s, +5 s a step. */
