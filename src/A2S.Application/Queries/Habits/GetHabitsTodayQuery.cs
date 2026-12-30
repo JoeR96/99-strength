@@ -1,6 +1,7 @@
 using A2S.Application.Commands.Habits;
 using A2S.Application.Common;
 using A2S.Application.DTOs;
+using A2S.Application.Habits;
 using A2S.Domain.Aggregates.Habits;
 using A2S.Domain.Common;
 using A2S.Domain.Repositories;
@@ -58,7 +59,7 @@ public sealed class GetHabitsTodayQueryHandler : IRequestHandler<GetHabitsTodayQ
             })
             .ToList();
 
-        var streak = _streaks.Compute(habits, logs, date);
+        var streak = _streaks.Compute(habits.Where(h => !AutomaticHabits.Includes(h)).ToList(), logs, date);
 
         return Result.Success(new HabitsTodayDto(date, items, HabitStreakDto.From(streak)));
     }

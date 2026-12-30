@@ -10,7 +10,7 @@ namespace A2S.Application.Commands.Hevy;
 /// Pulls the current user's Hevy workout events since their cursor and completes matched sessions.
 /// <paramref name="Force"/> re-walks everything from the plan start.
 /// </summary>
-[ChangesSyncArea(SyncArea.Workout | SyncArea.Plan | SyncArea.Cardio)]
+[ChangesSyncArea(SyncArea.Habits | SyncArea.Workout | SyncArea.Plan | SyncArea.Cardio)]
 public sealed record PullHevyEventsCommand(bool Force = false) : ICommand<Result<PullSummary>>;
 
 public sealed class PullHevyEventsCommandHandler : IRequestHandler<PullHevyEventsCommand, Result<PullSummary>>

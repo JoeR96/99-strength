@@ -19,7 +19,7 @@ namespace A2S.Application.Commands.Hevy;
 /// the pull would have. <paramref name="Extra"/> records the plan completion only, leaving A2S2
 /// progression alone (an additional session, not the programmed one).
 /// </summary>
-[ChangesSyncArea(SyncArea.Workout | SyncArea.Plan | SyncArea.Cardio | SyncArea.Mobility)]
+[ChangesSyncArea(SyncArea.Habits | SyncArea.Workout | SyncArea.Plan | SyncArea.Cardio | SyncArea.Mobility)]
 public sealed record AssignHevyWorkoutCommand(string HevyWorkoutId, DateOnly Date, SessionKind Kind, DayNumber? LiftDay = null, bool Extra = false)
     : ICommand<Result<AssignHevyWorkoutResult>>;
 

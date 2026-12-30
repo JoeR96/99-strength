@@ -3,6 +3,7 @@ using A2S.Application.Commands.CardioTracks;
 using A2S.Application.Commands.CompleteDay;
 using A2S.Application.Commands.GymSessions;
 using A2S.Application.Commands.Habits;
+using A2S.Application.Commands.Hevy;
 using A2S.Application.Commands.Mobility;
 using A2S.Application.Commands.Plans;
 using A2S.Application.Commands.SetTrainingMax;
@@ -111,6 +112,12 @@ public class ChangeVersionBehaviorTests
         { typeof(UpsertHabitLogCommand), SyncArea.Habits },
         { typeof(IncrementHabitCommand), SyncArea.Habits },
         { typeof(ImportHabitsCommand), SyncArea.Habits },
+        { typeof(LogCardioTrackSessionCommand), SyncArea.Habits },
+        { typeof(CompleteSessionCommand), SyncArea.Habits },
+        { typeof(UndoSessionCompletionCommand), SyncArea.Habits },
+        { typeof(FinishGymSessionCommand), SyncArea.Habits },
+        { typeof(PullHevyEventsCommand), SyncArea.Habits },
+        { typeof(AssignHevyWorkoutCommand), SyncArea.Habits },
         { typeof(UpdateScheduleCommand), SyncArea.Plan },
         { typeof(CompleteSessionCommand), SyncArea.Plan },
         { typeof(UndoSessionCompletionCommand), SyncArea.Plan },

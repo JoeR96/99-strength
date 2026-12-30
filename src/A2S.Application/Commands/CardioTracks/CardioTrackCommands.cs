@@ -165,7 +165,7 @@ public sealed class UpdateCardioTrackCommandHandler : IRequestHandler<UpdateCard
 /// Logs a session against a track and evaluates it. <see cref="ClientKey"/> makes offline retries
 /// idempotent; without one every call is a new session.
 /// </summary>
-[ChangesSyncArea(SyncArea.Cardio)]
+[ChangesSyncArea(SyncArea.Habits | SyncArea.Cardio)]
 public sealed record LogCardioTrackSessionCommand(
     Guid Id,
     CardioLogDto Log,

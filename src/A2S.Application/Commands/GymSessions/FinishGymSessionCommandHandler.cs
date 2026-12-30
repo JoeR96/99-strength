@@ -8,6 +8,7 @@ using A2S.Application.SuggestedPlans;
 using A2S.Domain.Aggregates.Cardio;
 using A2S.Domain.Aggregates.HevySync;
 using A2S.Domain.Aggregates.Plan;
+using A2S.Application.Habits;
 using A2S.Domain.Common;
 using A2S.Domain.Repositories;
 using MediatR;
@@ -40,6 +41,7 @@ public sealed class FinishGymSessionCommandHandler : IRequestHandler<FinishGymSe
     private readonly ILocalClock _clock;
     private readonly ILogger<FinishGymSessionCommandHandler> _logger;
     private readonly CardioTrackSessionRecorder? _trackRecorder;
+    private readonly SessionHabitTicker? _habitTicker;
 
     public FinishGymSessionCommandHandler(
         ISender sender,
@@ -53,8 +55,10 @@ public sealed class FinishGymSessionCommandHandler : IRequestHandler<FinishGymSe
         ICurrentUserService currentUser,
         ILocalClock clock,
         ILogger<FinishGymSessionCommandHandler> logger,
-        CardioTrackSessionRecorder? trackRecorder = null)
+        CardioTrackSessionRecorder? trackRecorder = null,
+        SessionHabitTicker? habitTicker = null)
     {
+        _habitTicker = habitTicker;
         _trackRecorder = trackRecorder;
         _sender = sender ?? throw new ArgumentNullException(nameof(sender));
         _workouts = workouts ?? throw new ArgumentNullException(nameof(workouts));
@@ -198,6 +202,11 @@ public sealed class FinishGymSessionCommandHandler : IRequestHandler<FinishGymSe
                         other.Fixed is not null ? PlannedCardioBuilder.FixedKind : PlannedCardioBuilder.ProtocolKind,
                         other.Fixed?.DisplayName() ?? "Finisher")
                 };
+            }
+
+            if (_habitTicker is not null)
+            {
+                await _habitTicker.TickAsync(userId, SessionKind.Lift, date, _clock.NowUtc(), cancellationToken);
             }
 
             post.RecordResult(JsonSerializer.Serialize(result, Json));

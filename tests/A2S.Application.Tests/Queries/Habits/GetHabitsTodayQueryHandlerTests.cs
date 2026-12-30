@@ -98,6 +98,24 @@ public class GetHabitsTodayQueryHandlerTests
     }
 
     [Fact]
+    public async Task HabitsThatLogThemselves_AreListed_ButDoNotHoldTheStreakBack()
+    {
+        var workout = HabitDefinition.Create(Joe, "Workout", HabitType.Checkbox, 1, 1, null, 2);
+        var mobility = HabitDefinition.Create(Joe, "Mobility", HabitType.Checkbox, 1, 1, null, 3);
+        var focus = HabitDefinition.Create(Joe, "Focus sessions", HabitType.Counter, 4, 1, null, 4);
+        _habits.ListForUserAsync(Joe, false, Arg.Any<CancellationToken>())
+            .Returns(new List<HabitDefinition> { _walks, _water, workout, mobility, focus });
+        _habits.GetLogsAsync(Joe, Arg.Any<DateOnly>(), Today, Arg.Any<CancellationToken>())
+            .Returns(new List<HabitLog> { Log(_water, Today, 4), Log(_walks, Today, 1) });
+
+        var result = await _handler.Handle(new GetHabitsTodayQuery(), CancellationToken.None);
+
+        result.Value.Habits.Should().HaveCount(5);
+        result.Value.Streak.TodayCounted.Should().BeTrue();
+        result.Value.Streak.Current.Should().Be(1);
+    }
+
+    [Fact]
     public async Task NoHabits_IsEmptyWithZeroStreak()
     {
         _habits.ListForUserAsync(Joe, false, Arg.Any<CancellationToken>()).Returns(new List<HabitDefinition>());
