@@ -7,6 +7,9 @@ import { installBudgetHandlers, budgetHandlers } from '@/mocks/handlers/budget';
 import { installWorkoutsHandlers, workoutsHandlers } from '@/mocks/handlers/workouts';
 import { cardioTracksHandlers, installCardioTracksHandlers } from '@/mocks/handlers/cardioTracks';
 
+import { installMobilityRoutinesHandlers, mobilityRoutinesHandlers } from '@/mocks/handlers/mobilityRoutines';
+import { installMobilityChecksHandlers, mobilityChecksHandlers } from '@/mocks/handlers/mobilityChecks';
+
 const meta = {
   title: 'Features/Progress/ProgressPage',
   component: ProgressPage,
@@ -23,6 +26,8 @@ function mocks(over: () => void = () => {}) {
     installWorkoutsHandlers(workoutsHandlers.plan());
     installBudgetHandlers(budgetHandlers.default());
     installCardioTracksHandlers(cardioTracksHandlers.default());
+    installMobilityRoutinesHandlers(mobilityRoutinesHandlers.homeSessions());
+    installMobilityChecksHandlers();
     over();
   });
 }
@@ -49,3 +54,12 @@ export const BodyEmpty = body(() => installBodyWeightHandlers(bodyWeightHandlers
 export const Cardio = cardio();
 export const CardioEmpty = cardio(() => installCardioTracksHandlers(cardioTracksHandlers.empty()));
 export const CardioError = cardio(() => installCardioTracksHandlers(cardioTracksHandlers.error()));
+
+const mobility = (over?: () => void): Story => ({ decorators: [mocks(over), withAppProviders('/progress?view=mobility')] });
+/** The last check against the one before, and eight weeks of home sessions. */
+export const Mobility = mobility();
+/** Nothing done yet. */
+export const MobilityEmpty = mobility(() => {
+  installMobilityChecksHandlers(mobilityChecksHandlers.empty());
+  installMobilityRoutinesHandlers({ ...mobilityRoutinesHandlers.homeSessions(), history: async () => [] });
+});

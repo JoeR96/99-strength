@@ -4,9 +4,11 @@ import { RoutinePlayerPage } from '@/features/routines/RoutinePlayerPage';
 import { RoutineFinish } from '@/features/routines/RoutineFinish';
 import { PELVIS_ID, homeSessionsFixture } from '@/mocks/fixtures/homeSessions';
 import { installMobilityRoutinesHandlers, mobilityRoutinesHandlers } from '@/mocks/handlers/mobilityRoutines';
+import { installMobilityChecksHandlers } from '@/mocks/handlers/mobilityChecks';
 import { installPlansHandlers, plansHandlers } from '@/mocks/handlers/plans';
 import { phoneParameters, withApiMocks, withAppProviders } from '@/mocks/storyProviders';
 import { plannedWork } from './homeSessions';
+import { MobilityCheckPage } from './MobilityCheckPage';
 import { HomeSessionPage } from './HomeSessionPage';
 
 const meta = {
@@ -19,6 +21,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const mocks = withApiMocks(() => {
+  installMobilityChecksHandlers();
   installMobilityRoutinesHandlers(mobilityRoutinesHandlers.homeSessions());
   installPlansHandlers(plansHandlers.default());
 });
@@ -37,6 +40,11 @@ export const Suggested: Story = at('/home-session');
 export const Pelvis: Story = at('/home-session?focus=pelvis');
 export const Posture: Story = at('/home-session?focus=posture');
 export const Video: Story = at('/home-session?focus=video');
+/** A timed, two-sided test of the mobility check. */
+export const Check: Story = {
+  decorators: [mocks, withAppProviders('/mobility-check')],
+  render: () => <MobilityCheckPage />,
+};
 /** The player on a built-in session: picture, clock, cue. */
 export const Playing: Story = at(`/routines/${PELVIS_ID}/play`);
 

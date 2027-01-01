@@ -51,6 +51,7 @@ public class A2SDbContext : DbContext, IDataProtectionKeyContext
     public DbSet<HabitLog> HabitLogs => Set<HabitLog>();
     public DbSet<BodyWeightEntry> BodyWeightEntries => Set<BodyWeightEntry>();
     public DbSet<ReadinessEntry> ReadinessEntries => Set<ReadinessEntry>();
+    public DbSet<MobilityCheck> MobilityChecks => Set<MobilityCheck>();
     // Web push (Phase 4 PR 7b): one subscription per device, one nudge-log row per user/day/kind.
     public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
     public DbSet<PushNudgeLog> PushNudgeLogs => Set<PushNudgeLog>();
