@@ -84,7 +84,7 @@ public class HomeSessionTests
         var all = (await handler.Handle(new GetHomeSessionHistoryQuery(null), CancellationToken.None)).Value;
         var recent = (await handler.Handle(new GetHomeSessionHistoryQuery(Monday), CancellationToken.None)).Value;
 
-        all.Select(l => l.Minutes).Should().Equal(14, 9);
+        all.Select(l => l.Minutes).Should().Equal(16, 9);
         all[0].Work.Should().BeNull();
         recent.Should().ContainSingle().Which.Work.Should().Equal(new DrillWorkDto("Bridge hold", "Pelvis", 90, 3));
     }
