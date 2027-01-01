@@ -247,17 +247,17 @@ describe('RoutinePlayerPage', () => {
     renderAt(`/routines/${MOBILITY_B_ID}/play`);
 
     expect(await screen.findByRole('heading', { name: 'Half-kneeling hip flexor stretch' })).toBeInTheDocument();
-    expect(screen.getByText('Left side · set 1 of 3')).toBeInTheDocument();
+    expect(screen.getByText('Left side, set 1 of 3')).toBeInTheDocument();
 
     // Skip the five hip-flexor steps, then tap Done on the cat-cow rep step once it starts.
     for (let i = 0; i < 5; i++) fireEvent.click(screen.getByRole('button', { name: 'Next step' }));
     expect(screen.getByRole('heading', { name: 'Cat-cow' })).toBeInTheDocument();
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(5000);
+      await vi.advanceTimersByTimeAsync(8000);
     });
     fireEvent.click(screen.getByTestId('step-done'));
 
-    expect(screen.getByRole('heading', { name: 'Routine finished' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '1 min done' })).toBeInTheDocument();
     await waitFor(() => expect(complete).toHaveBeenCalled());
     expect(complete.mock.calls[0][1]).toMatchObject({ kind: SessionKind.Mobility, mobilityRoutineId: MOBILITY_B_ID, drillTicks: [false, true] });
     vi.useRealTimers();
@@ -295,10 +295,10 @@ describe('RoutinePlayerPage', () => {
     expect(screen.getByTestId('player-clock')).toBeInTheDocument();
 
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(3000 + 30000 + 1000);
+      await vi.advanceTimersByTimeAsync(8000 + 30000 + 1000);
     });
 
-    expect(screen.getByText(/Right side · set 1 of 2/)).toBeInTheDocument();
+    expect(screen.getByText(/Right side, set 1 of 2/)).toBeInTheDocument();
     vi.useRealTimers();
   });
 });
@@ -316,11 +316,11 @@ describe('RoutinePlayerPage with levels', () => {
 
     expect(screen.getByRole('heading', { name: 'Low lunge' })).toBeInTheDocument();
     expect(screen.getByTestId('player-level')).toHaveTextContent('Standard: Back knee down, arms up');
-    expect(screen.getByText('Tuck the pelvis, ribs down')).toBeInTheDocument();
-    expect(screen.getByText(/^Left side · set 1 of 1/)).toBeInTheDocument();
+    expect(screen.getByTestId('player-cue')).toHaveTextContent('Get into position. Tuck the pelvis, ribs down');
+    expect(screen.getByText('Left side')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Too much? Easier version' }));
-    expect(screen.getByTestId('level-alternative')).toHaveTextContent('Easier: Back knee padded, hands on blocks');
+    fireEvent.click(screen.getByRole('button', { name: 'Easier' }));
+    expect(screen.getByTestId('player-cue')).toHaveTextContent('Easier: Back knee padded, hands on blocks');
   });
 
   it('asks how each drill felt after finishing, then shows next time', async () => {
@@ -328,17 +328,17 @@ describe('RoutinePlayerPage with levels', () => {
     const feedback = vi.spyOn(mobilityRoutinesApi, 'recordFeedback');
     renderAt(`/routines/${MOBILITY_YOGA_ID}/play`);
     await screen.findByTestId('player-clock');
-    // Let the first ladder hold run out (3 s countdown + 25 s), then skip the rest.
+    // Let the first ladder hold run out (8 s countdown + 25 s), then skip the rest.
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(30000);
+      await vi.advanceTimersByTimeAsync(34000);
     });
     for (let i = 0; i < 4; i++) fireEvent.click(screen.getByRole('button', { name: 'Next step' }));
 
-    expect(screen.getByRole('heading', { name: 'Routine finished' })).toBeInTheDocument();
-    const toggle = screen.getByRole('button', { name: /Reverse plank ladder: felt clean/ });
-    fireEvent.click(toggle);
-    expect(screen.getByRole('button', { name: /Reverse plank ladder: strained/ })).toHaveAttribute('aria-pressed', 'true');
-    fireEvent.click(toggle);
+    expect(screen.getByRole('heading', { name: '1 min done' })).toBeInTheDocument();
+    const chip = screen.getByRole('button', { name: 'Reverse plank ladder' });
+    fireEvent.click(chip);
+    expect(chip).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(chip);
     fireEvent.click(screen.getByTestId('save-feedback'));
 
     expect(await screen.findByText('Next time: Reverse plank ladder — 3 × 30 s')).toBeInTheDocument();

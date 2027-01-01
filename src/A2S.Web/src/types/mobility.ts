@@ -98,6 +98,29 @@ export interface MobilityRoutineDto {
   /** Newest first. */
   recentChanges?: DrillProgressionEntryDto[] | null;
   canUndo?: boolean;
+  /** Set on the app's built-in home sessions. */
+  homeSession?: HomeSessionKey | null;
+}
+
+/** The built-in home sessions (`HomeSessionCatalog` on the server). */
+export type HomeSessionKey = 'pelvis' | 'posture' | 'whole';
+
+/** What one drill added in a finished session: seconds on one side, and every set done with both sides together. */
+export interface DrillWorkDto {
+  drill: string;
+  area: string | null;
+  seconds: number;
+  sets: number;
+}
+
+/** GET `/mobility-routines/history`: one home session done, from any plan. `work` is null for sessions logged before it was kept. */
+export interface HomeSessionLogDto {
+  id: string;
+  date: string;
+  routineId: string | null;
+  routineName: string | null;
+  minutes: number | null;
+  work: DrillWorkDto[] | null;
 }
 
 /** PUT `/mobility-routines/{id}`: rename and change target minutes (and, with a kind, the kind and link). */

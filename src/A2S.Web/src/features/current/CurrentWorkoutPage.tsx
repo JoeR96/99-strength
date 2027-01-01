@@ -33,6 +33,8 @@ import { LastSessionStrip } from './LastSessionStrip';
 import { TodayHabits } from './TodayHabits';
 import { splitCycle } from './cycle';
 import { AlsoToday } from './AlsoToday';
+import { HomeTodayCard } from '@/features/home/HomeTodayCard';
+import { sessionFor } from '@/features/home/homeSessions';
 import { SessionPreviewSheet } from './SessionPreviewSheet';
 import { useTodayCardio } from '@/hooks/useCardioTracks';
 import { LoggedBanner } from '@/features/cardio/LoggedBanner';
@@ -116,6 +118,10 @@ export function CurrentWorkoutPage({ pendingSyncCount }: CurrentWorkoutPageProps
     const routine = routineList.find((r) => r.id === id);
     return routine ? [{ routine, done: mobility.some((s) => s.mobilityRoutineId === id && s.status === SessionStatus.Done) }] : [];
   });
+
+  // The built-in home sessions (and the plan routines they replaced) are the home card, not rows.
+  const atHome = toPlay.filter((r) => sessionFor(r.routine)).map((r) => r.routine);
+  const alsoRoutines = toPlay.filter((r) => !sessionFor(r.routine));
 
   return (
     <div className="min-h-[calc(100dvh-3.5rem-env(safe-area-inset-bottom))] lg:min-h-dvh bg-background">
@@ -214,7 +220,9 @@ export function CurrentWorkoutPage({ pendingSyncCount }: CurrentWorkoutPageProps
 
         <TodayPhaseHeadsUp date={date} />
 
-        <AlsoToday tracks={tracks} routines={toPlay} onLog={trackLog.setOpen} />
+        {cycle && !cycle.isCompleted && <HomeTodayCard scheduled={atHome} />}
+
+        <AlsoToday tracks={tracks} routines={alsoRoutines} onLog={trackLog.setOpen} />
           </div>
 
           <div className="space-y-4">

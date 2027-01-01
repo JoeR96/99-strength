@@ -1,3 +1,4 @@
+using A2S.Application.Mobility;
 using A2S.Application.Commands.SuggestedPlans;
 using A2S.Application.Common;
 using A2S.Application.Services;
@@ -265,6 +266,37 @@ public class PlanTemplateApplierTests
         phases.Select(p => p.Label).Should().Equal("Base", "Build", "Transition");
         phases[1].Changes.Should().Contain(c => c.Contains("intervals"));
         phases[2].Swaps.Should().ContainSingle().Which.Should().Be(new PhaseSwap("Pause Squat (Barbell)", "Squat (Barbell)"));
+    }
+
+    [Fact]
+    public async Task A_week_can_name_built_in_home_sessions_reusing_the_ones_the_person_has()
+    {
+        var pelvis = HomeSessionCatalog.Create(Joe, HomeSessionCatalog.Pelvis);
+        _routines.ListForUserAsync(Joe, Arg.Any<CancellationToken>()).Returns(new List<MobilityRoutine> { pelvis });
+        var created = new List<MobilityRoutine>();
+        _routines.AddAsync(Arg.Do<MobilityRoutine>(created.Add), Arg.Any<CancellationToken>()).Returns(Task.CompletedTask);
+        var v3 = new PlanV3BaseBuildTransition().Build(new PlanTemplateInputs(new Dictionary<string, decimal?>(), 95m, new DateOnly(2026, 11, 30)));
+        var spec = v3 with
+        {
+            ExtraRoutines = null,
+            Schedule =
+            [
+                .. v3.Schedule.Where(s => s.Kind != SessionKind.Mobility),
+                new(DayOfWeek.Monday, SessionKind.Mobility, null, null, HomeSessionCatalog.Posture, "Posture"),
+                new(DayOfWeek.Tuesday, SessionKind.Mobility, null, null, HomeSessionCatalog.Pelvis, "Pelvis")
+            ]
+        };
+        var applier = new PlanTemplateApplier(_plans, _workouts, Substitute.For<ICardioProtocolRepository>(), _routines,
+            Substitute.For<IHabitRepository>(), _library, Substitute.For<IUnitOfWork>(), _tracks);
+
+        var result = await applier.ApplyAsync(Joe, spec, confirmReplace: false, CancellationToken.None);
+
+        result.IsSuccess.Should().BeTrue(result.IsFailure ? result.Error : null);
+        var posture = created.Single(r => r.HomeSessionKey is not null);
+        posture.HomeSessionKey.Should().Be(HomeSessionCatalog.Posture);
+        var week = _added.Single().Schedule;
+        week.Single(s => s.Label == "Posture").MobilityRoutineId.Should().Be(posture.Id);
+        week.Single(s => s.Label == "Pelvis").MobilityRoutineId.Should().Be(pelvis.Id);
     }
 
     [Fact]

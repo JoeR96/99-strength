@@ -103,7 +103,7 @@ describe('Level suggestion on the finish screen', () => {
 
     await screen.findByTestId('player-clock');
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(30000);
+      await vi.advanceTimersByTimeAsync(34000);
     });
     for (let i = 0; i < 4; i++) fireEvent.click(screen.getByRole('button', { name: 'Next step' }));
     fireEvent.click(screen.getByTestId('save-feedback'));

@@ -342,6 +342,30 @@ public class PlansControllerTests
     }
 
     [Fact]
+    public async Task HomeSessions_AreAddedOnce_AndADoneOneKeepsWhatItWorked()
+    {
+        var client = _factory.CreateAuthenticatedClient($"user_{Guid.NewGuid():N}");
+        var plan = await (await client.PostAsJsonAsync("/api/v1/plans", CreatePlanBody())).Content.ReadFromJsonAsync<TrainingPlanDto>();
+
+        await client.PostAsync("/api/v1/mobility-routines/home-sessions", null);
+        var added = await client.PostAsync("/api/v1/mobility-routines/home-sessions", null);
+        var sessions = (await added.Content.ReadFromJsonAsync<List<MobilityRoutineDto>>())!;
+        var pelvis = sessions.Single(r => r.HomeSession == "pelvis");
+        var done = await client.PostAsJsonAsync($"/api/v1/plans/{plan!.Id}/completions", new CompleteSessionRequest(plan.StartDate, SessionKind.Mobility,
+            MobilityRoutineId: pelvis.Id, DurationMinutes: 14, Work: [new DrillWorkDto("Bridge hold", "Pelvis", 90, 3)]));
+        var history = await client.GetFromJsonAsync<List<HomeSessionLogDto>>($"/api/v1/mobility-routines/history?from={plan.StartDate:yyyy-MM-dd}");
+        var later = await client.GetFromJsonAsync<List<HomeSessionLogDto>>($"/api/v1/mobility-routines/history?from={plan.StartDate.AddDays(1):yyyy-MM-dd}");
+
+        sessions.Should().HaveCount(3);
+        done.StatusCode.Should().Be(HttpStatusCode.OK);
+        var log = history.Should().ContainSingle().Subject;
+        log.RoutineName.Should().Be("Pelvis and hips");
+        log.Minutes.Should().Be(14);
+        log.Work.Should().Equal(new DrillWorkDto("Bridge hold", "Pelvis", 90, 3));
+        later.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task FollowAlongRoutine_IsCreatedWithALinkAndNoDrills()
     {
         var client = _factory.CreateAuthenticatedClient($"user_{Guid.NewGuid():N}");

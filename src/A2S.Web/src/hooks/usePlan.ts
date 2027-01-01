@@ -14,6 +14,7 @@ export const planKeys = {
   today: (date: LocalDate) => [...planKeys.all, 'today', date] as const,
   weeklyGoals: (date: LocalDate) => [...planKeys.all, 'weekly-goals', date] as const,
   calendar: (year: number, month: number) => [...planKeys.all, 'calendar', year, month] as const,
+  homeHistory: (from: LocalDate) => [...planKeys.all, 'home-history', from] as const,
   upcoming: (from: LocalDate, days: number) => [...planKeys.all, 'upcoming', from, days] as const,
 };
 
@@ -69,6 +70,7 @@ function invalidatePlanViews(queryClient: ReturnType<typeof useQueryClient>) {
     queryClient.invalidateQueries({ queryKey: [...planKeys.all, 'weekly-goals'] }),
     queryClient.invalidateQueries({ queryKey: [...planKeys.all, 'calendar'] }),
     queryClient.invalidateQueries({ queryKey: [...planKeys.all, 'upcoming'] }),
+    queryClient.invalidateQueries({ queryKey: [...planKeys.all, 'home-history'] }),
     queryClient.invalidateQueries({ queryKey: planKeys.active() }),
   ]);
 }

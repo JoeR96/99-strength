@@ -39,7 +39,8 @@ public sealed record CompleteSessionRequest(
     string? HevyWorkoutId = null,
     Guid? CardioTrackId = null,
     bool CompletedAsPrescribed = true,
-    int? DurationMinutes = null);
+    int? DurationMinutes = null,
+    IReadOnlyList<DrillWorkDto>? Work = null);
 
 /// <summary>Body for <c>POST /api/v1/plans/{id}/sessions/push</c>: the scheduled session of that kind on that date.</summary>
 public sealed record PushSessionRequest(DateOnly Date, SessionKind Kind, DayNumber? LiftDay = null);

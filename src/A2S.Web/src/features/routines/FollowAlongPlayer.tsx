@@ -1,24 +1,108 @@
 /**
- * A follow-along routine (a video or another app's session): Start opens the link in a new tab, and the
+ * A YouTube link plays right here and logs itself when it ends; "Log" takes it at any point.
+ *
+ * Any other follow-along routine (a video or another app's session): Start opens the link in a new tab, and the
  * "How long did you do?" screen records the minutes actually done (default: the expected minutes). Completion
  * goes through the offline-safe session completion and posts to Hevy as Yoga on the server.
  */
 
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ExternalLink, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { embedUrl, useVideoEnded, youTubeId } from '@/features/home/youtube';
 import { useGoBack } from '@/hooks/useGoBack';
 import type { MobilityRoutineDto } from '@/types/mobility';
 import { useMarkRoutineDone } from './useMarkRoutineDone';
 
-export function FollowAlongPlayer({ routine, initiallyBack = false }: { routine: MobilityRoutineDto; initiallyBack?: boolean }) {
+const validMinutes = (text: string): number | null => {
+  const n = /^\d+$/.test(text.trim()) ? Number(text) : 0;
+  return n >= 1 && n <= 600 ? n : null;
+};
+
+export function FollowAlongPlayer({ routine, initiallyBack }: { routine: MobilityRoutineDto; initiallyBack?: boolean }) {
+  const id = youTubeId(routine.followAlongUrl);
+  return id ? <VideoPlayer routine={routine} videoId={id} /> : <LinkPlayer routine={routine} initiallyBack={initiallyBack} />;
+}
+
+function VideoPlayer({ routine, videoId }: { routine: MobilityRoutineDto; videoId: string }) {
+  const leave = useGoBack('/train');
+  const { mark, ready, hasPlan, done, saving } = useMarkRoutineDone(routine);
+  const [minutes, setMinutes] = useState(String(routine.targetMinutes));
+  const [ended, setEnded] = useState(false);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const { listen } = useVideoEnded(
+    frame,
+    useCallback((seconds: number) => {
+      if (seconds > 0) setMinutes(String(Math.max(1, Math.round(seconds / 60))));
+      setEnded(true);
+    }, [])
+  );
+  const parsed = validMinutes(minutes);
+
+  // The end of the video counts by itself, once.
+  const recorded = useRef(false);
+  useEffect(() => {
+    if (!ended || recorded.current || !ready || !hasPlan || done || !parsed) return;
+    recorded.current = true;
+    mark({ durationMinutes: parsed });
+  });
+
+  return (
+    <div className="flex min-h-dvh flex-col bg-background pt-[max(env(safe-area-inset-top),0.5rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+      <header className="flex min-h-11 items-center gap-1 px-2">
+        <Button type="button" variant="ghost" size="icon" className="size-11 rounded-full text-foreground" onClick={leave} aria-label="Close">
+          <X className="size-6" aria-hidden="true" />
+        </Button>
+        <h1 className="min-w-0 truncate text-lg font-semibold">{routine.name}</h1>
+      </header>
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-6">
+        <iframe
+          ref={frame}
+          src={embedUrl(videoId)}
+          title={routine.name}
+          onLoad={listen}
+          allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+          allowFullScreen
+          className="aspect-video w-full bg-muted"
+        />
+        <div className="space-y-3 px-4">
+          {done ? (
+            <p className="text-center text-muted-foreground" role="status">
+              Logged for today.
+            </p>
+          ) : (
+            <div className="flex items-end gap-3">
+              <div className="w-24">
+                <label htmlFor="video-done" className="mb-1 block text-sm font-medium">
+                  Minutes done
+                </label>
+                <Input id="video-done" inputMode="numeric" value={minutes} aria-invalid={parsed === null} onChange={(e) => setMinutes(e.target.value)} />
+              </div>
+              <Button size="default" className="flex-1" onClick={() => parsed && mark({ durationMinutes: parsed }, leave)} disabled={saving || !ready || !hasPlan || !parsed} data-testid="log-video">
+                {saving ? 'Saving…' : 'Finish and log'}
+              </Button>
+            </div>
+          )}
+          {ready && !hasPlan && <p className="text-sm text-muted-foreground">Start a plan to keep a record of your sessions.</p>}
+          {done && (
+            <Button size="lg" className="w-full" onClick={leave}>
+              Done
+            </Button>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}
+
+function LinkPlayer({ routine, initiallyBack = false }: { routine: MobilityRoutineDto; initiallyBack?: boolean }) {
   const leave = useGoBack('/train');
   const { mark, ready, hasPlan, done, saving } = useMarkRoutineDone(routine);
   const [back, setBack] = useState(initiallyBack);
   const [minutes, setMinutes] = useState(String(routine.targetMinutes));
-  const parsed = /^\d+$/.test(minutes.trim()) ? Number(minutes) : NaN;
-  const minutesValid = parsed >= 1 && parsed <= 600;
+  const parsed = validMinutes(minutes) ?? NaN;
+  const minutesValid = !Number.isNaN(parsed);
 
   const start = () => {
     if (routine.followAlongUrl) window.open(routine.followAlongUrl, '_blank', 'noopener,noreferrer');
