@@ -4,6 +4,7 @@
  * (System.Text.Json default); dates are `yyyy-MM-dd` Europe/London local dates.
  */
 
+import type { DrillWorkDto } from './mobility';
 import type { LocalDate } from '@/lib/localDate';
 
 export const SessionKind = { Rest: 0, Lift: 1, Cardio: 2, Mobility: 3 } as const;
@@ -240,6 +241,8 @@ export interface CompleteSessionRequest {
   hevyWorkoutId?: string | null;
   /** Mobility: minutes actually done (a follow-along video); omitted means the routine's target. */
   durationMinutes?: number | null;
+  /** Mobility: what each drill added, so past weeks still add up after the routine changes. */
+  work?: DrillWorkDto[] | null;
 }
 
 /** Body for `POST /plans/{id}/allowances`; the DELETE takes the same two values as query params. */

@@ -59,6 +59,7 @@ export function SettingsPage({ push }: SettingsPageProps) {
             trailing={<Download aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />}
           />
           <StartFreshRow />
+          <ListRow label="Exercise pictures" description="Exercise data by RepDB (repdb.co)" onClick={() => window.open('https://repdb.co', '_blank', 'noopener,noreferrer')} trailing={<span />} />
           {/* The API drops the simulate routes in Production ([NonProductionOnly]), so the link would open a page that can only fail there. */}
           {import.meta.env.DEV && <ListRow icon={<FlaskConical />} label="Simulator" description="Developer: project progression" to="/simulate" />}
         </ListGroup>

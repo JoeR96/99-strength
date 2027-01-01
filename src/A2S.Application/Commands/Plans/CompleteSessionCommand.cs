@@ -33,7 +33,8 @@ public sealed record CompleteSessionCommand(
     Guid? CardioTrackId = null,
     bool CompletedAsPrescribed = true,
     bool PostToHevy = true,
-    int? DurationMinutes = null) : ICommand<Result<SessionCompletionDto>>;
+    int? DurationMinutes = null,
+    IReadOnlyList<DrillWorkDto>? Work = null) : ICommand<Result<SessionCompletionDto>>;
 
 public sealed class CompleteSessionCommandValidator : AbstractValidator<CompleteSessionCommand>
 {
@@ -45,6 +46,14 @@ public sealed class CompleteSessionCommandValidator : AbstractValidator<Complete
             .WithMessage("A lift completion needs the A2S2 day it trained.");
         RuleFor(x => x.HevyWorkoutId).MaximumLength(100);
         RuleFor(x => x.DurationMinutes).InclusiveBetween(1, 600).When(x => x.DurationMinutes.HasValue);
+        RuleFor(x => x.Work).Must(w => w is null || w.Count <= DrillWork.MaxPerSession).WithMessage("Too many drills in one session");
+        RuleForEach(x => x.Work).ChildRules(work =>
+        {
+            work.RuleFor(w => w.Drill).NotEmpty().MaximumLength(200);
+            work.RuleFor(w => w.Area).MaximumLength(50);
+            work.RuleFor(w => w.Seconds).InclusiveBetween(0, 36000);
+            work.RuleFor(w => w.Sets).InclusiveBetween(1, 200);
+        });
         When(x => x.Cardio is not null, () =>
         {
             RuleFor(x => x.Cardio!.DurationSeconds).GreaterThan(0);
@@ -126,7 +135,8 @@ public sealed class CompleteSessionCommandHandler : IRequestHandler<CompleteSess
                 drillTicks: request.DrillTicks,
                 recordedAt: _clock.NowUtc(),
                 cardioTrack: trackId,
-                durationMinutes: request.Kind == SessionKind.Mobility ? request.DurationMinutes : null);
+                durationMinutes: request.Kind == SessionKind.Mobility ? request.DurationMinutes : null,
+                work: request.Kind == SessionKind.Mobility ? request.Work?.Select(w => new DrillWork(w.Drill, w.Area, w.Seconds, w.Sets)).ToList() : null);
 
             // A cardio slot pointing at a track evaluates it, idempotently per completion.
             if (completion.CardioTrackId is { } track && _trackRecorder is not null)

@@ -2,6 +2,7 @@
 
 import { mobilityRoutinesApi } from '@/api/mobilityRoutines';
 import { answeredSuggestion, followAlongFixture, homeYogaFixture, homeYogaPendingFixture, ladderLevelUpResult, ladderStepUpResult, mobilityRoutinesFixture } from '../fixtures/mobility';
+import { homeHistoryFixture, homeSessionsFixture } from '../fixtures/homeSessions';
 import { installHandlers, never, rejectWith } from './install';
 
 type Handlers = Partial<typeof mobilityRoutinesApi>;
@@ -9,6 +10,8 @@ type Handlers = Partial<typeof mobilityRoutinesApi>;
 export const mobilityRoutinesHandlers = {
   default: (): Handlers => ({
     list: async () => structuredClone(mobilityRoutinesFixture),
+    addHomeSessions: async () => structuredClone([...mobilityRoutinesFixture, ...homeSessionsFixture]),
+    history: async () => [],
     create: async (request) => ({ id: 'mob-new', ...request }),
     update: async (id, request) => ({ ...structuredClone(mobilityRoutinesFixture.find((r) => r.id === id)!), ...request }),
     remove: async () => {},
@@ -35,9 +38,16 @@ export const mobilityRoutinesHandlers = {
     ...mobilityRoutinesHandlers.home(),
     recordFeedback: async () => ladderLevelUpResult(),
   }),
-  empty: (): Handlers => ({ list: async () => [] }),
-  loading: (): Handlers => ({ list: never }),
-  error: (): Handlers => ({ list: rejectWith(500) }),
+  /** The built-in home sessions with eight weeks of history behind them. */
+  homeSessions: (today?: string): Handlers => ({
+    ...mobilityRoutinesHandlers.default(),
+    list: async () => structuredClone([...mobilityRoutinesFixture, ...homeSessionsFixture, followAlongFixture]),
+    history: async () => homeHistoryFixture(today),
+    recordFeedback: async (id) => ({ routine: structuredClone(homeSessionsFixture.find((r) => r.id === id)!), changes: [] }),
+  }),
+  empty: (): Handlers => ({ list: async () => [], addHomeSessions: never, history: async () => [] }),
+  loading: (): Handlers => ({ list: never, history: never }),
+  error: (): Handlers => ({ list: rejectWith(500), history: rejectWith(500) }),
 };
 
 export function installMobilityRoutinesHandlers(handlers: Handlers = mobilityRoutinesHandlers.default()): void {

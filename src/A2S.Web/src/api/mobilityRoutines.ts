@@ -3,6 +3,7 @@ import type {
   CreateMobilityRoutineRequest,
   DrillFeedbackRequest,
   DrillFeedbackResultDto,
+  HomeSessionLogDto,
   MobilityDrillDto,
   MobilityRoutineDto,
   UpdateMobilityRoutineRequest,
@@ -12,6 +13,18 @@ import type {
 export const mobilityRoutinesApi = {
   list: async (): Promise<MobilityRoutineDto[]> => {
     const response = await apiClient.get<MobilityRoutineDto[]>('/mobility-routines');
+    return response.data;
+  },
+
+  /** Adds the built-in home sessions the user doesn't have yet; returns every routine. Safe to repeat. */
+  addHomeSessions: async (): Promise<MobilityRoutineDto[]> => {
+    const response = await apiClient.post<MobilityRoutineDto[]>('/mobility-routines/home-sessions');
+    return response.data;
+  },
+
+  /** Home sessions done since a local date, across every plan, oldest first. */
+  history: async (from?: string): Promise<HomeSessionLogDto[]> => {
+    const response = await apiClient.get<HomeSessionLogDto[]>('/mobility-routines/history', { params: { from } });
     return response.data;
   },
 

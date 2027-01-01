@@ -40,6 +40,9 @@ public sealed class MobilityRoutine : AggregateRoot<MobilityRoutineId>
     /// <summary>For a follow-along routine: the video or app session to open.</summary>
     public string? FollowAlongUrl { get; private set; }
 
+    /// <summary>Which built-in home session this is ("pelvis", "posture", "whole"); null for the person's own routines.</summary>
+    public string? HomeSessionKey { get; private set; }
+
     /// <summary>Every progression change with its reason, oldest first.</summary>
     public IReadOnlyList<DrillProgressionEntry> ProgressionLog => _progressionLog.AsReadOnly();
 
@@ -52,14 +55,18 @@ public sealed class MobilityRoutine : AggregateRoot<MobilityRoutineId>
         int targetMinutes,
         IEnumerable<MobilityDrill> drills,
         MobilityRoutineKind kind = MobilityRoutineKind.Stretch,
-        string? followAlongUrl = null)
+        string? followAlongUrl = null,
+        string? homeSessionKey = null)
     {
         CheckRule(!string.IsNullOrWhiteSpace(name), "Routine name is required");
         CheckRule(targetMinutes > 0, "Target minutes must be positive");
         var url = ValidatedUrl(kind, followAlongUrl);
         var list = ValidatedDrills(drills, kind);
 
-        return new MobilityRoutine(new MobilityRoutineId(Guid.NewGuid()), userId, name.Trim(), targetMinutes, list, kind, url);
+        return new MobilityRoutine(new MobilityRoutineId(Guid.NewGuid()), userId, name.Trim(), targetMinutes, list, kind, url)
+        {
+            HomeSessionKey = string.IsNullOrWhiteSpace(homeSessionKey) ? null : homeSessionKey.Trim()
+        };
     }
 
     /// <summary>

@@ -71,7 +71,10 @@ public static class PlanMappings
         completion.Cardio?.ToDto(),
         completion.DrillTicks,
         completion.CardioTrackId?.Value,
-        completion.DurationMinutes);
+        completion.DurationMinutes,
+        completion.Work?.Select(ToDto).ToList());
+
+    public static DrillWorkDto ToDto(this DrillWork work) => new(work.Drill, work.Area, work.Seconds, work.Sets);
 
     public static CardioLogDto ToDto(this CardioLog log) =>
         new(log.DurationSeconds, log.AvgHeartRate, log.Rpe, log.DistanceMeters, log.Notes, log.HighIntensityMinutes,
@@ -129,7 +132,8 @@ public static class PlanMappings
         routine.Kind,
         routine.FollowAlongUrl,
         routine.ProgressionLog.Where(e => e.Kind != DrillChangeKind.SessionRecorded).TakeLast(20).Reverse().Select(ToDto).ToList(),
-        routine.ProgressionLog.Any(e => !e.Undone && e.Before is not null));
+        routine.ProgressionLog.Any(e => !e.Undone && e.Before is not null),
+        routine.HomeSessionKey);
 
     public static DrillProgressionEntryDto ToDto(this DrillProgressionEntry entry) =>
         new(entry.ChangeId, entry.At, entry.DrillName, entry.Kind, entry.Reason, entry.Undone);

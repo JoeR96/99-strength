@@ -3,7 +3,7 @@
 import toast from 'react-hot-toast';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import { useActivePlan, useCompleteSession, useToday } from '@/hooks/usePlan';
-import type { MobilityRoutineDto } from '@/types/mobility';
+import type { DrillWorkDto, MobilityRoutineDto } from '@/types/mobility';
 import { SessionKind, SessionStatus } from '@/types/plan';
 
 export function useMarkRoutineDone(routine: Pick<MobilityRoutineDto, 'id' | 'name'>) {
@@ -13,7 +13,7 @@ export function useMarkRoutineDone(routine: Pick<MobilityRoutineDto, 'id' | 'nam
   const complete = useCompleteSession();
   const session = today.data?.sessions.find((s) => s.kind === SessionKind.Mobility && s.mobilityRoutineId === routine.id);
 
-  const mark = (details: { drillTicks?: boolean[]; durationMinutes?: number }, onDone?: () => void) => {
+  const mark = (details: { drillTicks?: boolean[]; durationMinutes?: number; work?: DrillWorkDto[] }, onDone?: () => void) => {
     if (!plan.data) return;
     complete.mutate(
       { planId: plan.data.id, request: { date, kind: SessionKind.Mobility, mobilityRoutineId: routine.id, ...details }, label: session?.label ?? routine.name },

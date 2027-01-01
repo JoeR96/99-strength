@@ -67,7 +67,7 @@ export const WithLevels: Story = {
     await waitFor(() => byLabel(canvasElement, 'Next step'));
     for (let i = 0; i < 3; i++) (await waitFor(() => byLabel(canvasElement, 'Next step')))?.click();
     (await waitFor(() => byTestId(canvasElement, 'pause-resume')))?.click();
-    (await waitFor(() => byText(canvasElement, 'Too much? Easier version')))?.click();
+    (await waitFor(() => byText(canvasElement, 'Easier')))?.click();
   },
 };
 
@@ -75,7 +75,7 @@ async function finishLadderAndSave(canvasElement: HTMLElement) {
   await waitFor(() => byLabel(canvasElement, 'Next step'));
   // Skip the get-ready gap, so the first ladder hold is running, then finish it and skip the rest.
   (await waitFor(() => byLabel(canvasElement, 'Next step')))?.click();
-  await waitFor(() => (canvasElement.querySelector('[data-testid="player-clock"]')?.getAttribute('aria-label')?.endsWith('seconds') && canvasElement.textContent?.includes('Hold') ? true : null));
+  await waitFor(() => (canvasElement.querySelector('[data-testid="player-clock"]')?.getAttribute('aria-label')?.endsWith('seconds') && canvasElement.textContent?.includes('Get into position') === false ? true : null));
   for (let i = 0; i < 6 && !byTestId(canvasElement, 'save-feedback'); i++) {
     byLabel(canvasElement, 'Next step')?.click();
     await new Promise((resolve) => setTimeout(resolve, 50));

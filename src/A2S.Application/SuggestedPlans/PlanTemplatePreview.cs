@@ -1,3 +1,4 @@
+using A2S.Application.Mobility;
 using A2S.Application.Commands.CreateWorkout;
 using A2S.Application.DTOs;
 using A2S.Domain.Aggregates.Cardio;
@@ -84,7 +85,7 @@ public static class PlanTemplatePreview
             Phases = spec.Phases,
             Sessions = sessions,
             Slots = spec.Schedule.Select(s => new TemplateSlotPreviewDto(
-                s.Day, s.Kind, s.Label, s.WarmUp, FinisherText(s.Finisher), s.MobilityRoutine, TrackName(s.CardioTrack))).ToList(),
+                s.Day, s.Kind, s.Label, s.WarmUp, FinisherText(s.Finisher), HomeSessionName(s.MobilityRoutine), TrackName(s.CardioTrack))).ToList(),
             Routines = spec.Routines.Select(r => new TemplateRoutinePreviewDto(
                 r.Name, r.TargetMinutes, r.Drills.Select(d => new TemplateDrillPreviewDto(d.Name, Dose(d), d.Cues)).ToList())).ToList(),
             CardioTracks = (spec.CardioTracks ?? [])
@@ -189,6 +190,9 @@ public static class PlanTemplatePreview
         { TrackKey: { } key } => TrackName(key),
         _ => null
     };
+
+    private static string? HomeSessionName(string? routine) =>
+        routine is not null && HomeSessionCatalog.Sessions.TryGetValue(routine, out var session) ? session.Name : routine;
 
     private static string? TrackName(string? key) =>
         key is null ? null : CardioTrackTemplates.All.FirstOrDefault(t => t.Key == key)?.Name ?? key;

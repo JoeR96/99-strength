@@ -10,6 +10,7 @@ namespace A2S.Domain.Aggregates.Plan;
 public sealed class SessionCompletion : Entity<SessionCompletionId>
 {
     private List<bool>? _drillTicks;
+    private List<DrillWork>? _work;
 
     internal SessionCompletion(
         SessionCompletionId id,
@@ -24,7 +25,8 @@ public sealed class SessionCompletion : Entity<SessionCompletionId>
         CardioLog? cardio,
         IReadOnlyList<bool>? drillTicks,
         CardioTrackId? cardioTrackId = null,
-        int? durationMinutes = null)
+        int? durationMinutes = null,
+        IReadOnlyList<DrillWork>? work = null)
         : base(id)
     {
         CheckRule(kind != SessionKind.Rest, "A rest day is not completed");
@@ -36,6 +38,8 @@ public sealed class SessionCompletion : Entity<SessionCompletionId>
         CheckRule(kind == SessionKind.Mobility || mobilityRoutineId is null, "Only mobility completions carry a mobility routine");
         CheckRule(kind == SessionKind.Mobility || drillTicks is null, "Only mobility completions carry drill ticks");
         CheckRule(kind == SessionKind.Mobility || durationMinutes is null, "Only mobility completions carry minutes done");
+        CheckRule(kind == SessionKind.Mobility || work is null, "Only mobility completions carry drill work");
+        CheckRule(work is null || work.Count <= DrillWork.MaxPerSession, "Too many drills in one session");
         CheckRule(durationMinutes is null or > 0 and <= 600, "Minutes done must be between 1 and 600");
         CheckRule(source != CompletionSource.Hevy || !string.IsNullOrWhiteSpace(hevyWorkoutId), "A Hevy completion needs the Hevy workout id");
 
@@ -51,6 +55,7 @@ public sealed class SessionCompletion : Entity<SessionCompletionId>
         _drillTicks = drillTicks?.ToList();
         CardioTrackId = cardioTrackId;
         DurationMinutes = durationMinutes;
+        _work = work?.ToList();
     }
 
     // EF Core constructor
@@ -79,6 +84,9 @@ public sealed class SessionCompletion : Entity<SessionCompletionId>
 
     /// <summary>Optional per-drill ticks for a mobility completion, in routine order.</summary>
     public IReadOnlyList<bool>? DrillTicks => _drillTicks?.AsReadOnly();
+
+    /// <summary>What each drill of a mobility session added; null for sessions recorded before this was kept.</summary>
+    public IReadOnlyList<DrillWork>? Work => _work?.AsReadOnly();
 
     /// <summary>Stores the Hevy workout this completion was posted as. Idempotent for the same id; never overwrites a different one.</summary>
     internal bool AttachHevyWorkout(string hevyWorkoutId)

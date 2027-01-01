@@ -506,6 +506,10 @@ namespace A2S.Infrastructure.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
 
+                    b.Property<string>("HomeSessionKey")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
                     b.Property<string>("Kind")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -549,6 +553,10 @@ namespace A2S.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("UserId");
+
+                    b.HasIndex("UserId", "HomeSessionKey")
+                        .IsUnique()
+                        .HasFilter("\"HomeSessionKey\" IS NOT NULL");
 
                     b.ToTable("MobilityRoutines", (string)null);
                 });
@@ -600,6 +608,10 @@ namespace A2S.Infrastructure.Migrations
                     b.Property<string>("_drillTicks")
                         .HasColumnType("jsonb")
                         .HasColumnName("DrillTicks");
+
+                    b.Property<string>("_work")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("Work");
 
                     b.HasKey("Id");
 

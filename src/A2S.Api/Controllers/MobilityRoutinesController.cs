@@ -39,6 +39,24 @@ public class MobilityRoutinesController : ControllerBase
         return result.IsFailure ? result.ToProblemResult() : CreatedAtAction(nameof(List), null, result.Value);
     }
 
+    /// <summary>Adds any built-in home session the person doesn't have yet; returns all their routines. Safe to repeat.</summary>
+    [HttpPost("home-sessions")]
+    [ProducesResponseType(typeof(IReadOnlyList<MobilityRoutineDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> AddHomeSessions(CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(new AddHomeSessionsCommand(), cancellationToken);
+        return result.IsFailure ? result.ToProblemResult() : Ok(result.Value);
+    }
+
+    /// <summary>Home sessions done since a date (all of them without one), across every plan, oldest first.</summary>
+    [HttpGet("history")]
+    [ProducesResponseType(typeof(IReadOnlyList<HomeSessionLogDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> History([FromQuery] DateOnly? from, CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(new GetHomeSessionHistoryQuery(from), cancellationToken);
+        return result.IsFailure ? result.ToProblemResult() : Ok(result.Value);
+    }
+
     [HttpPut("{id:guid}")]
     [ProducesResponseType(typeof(MobilityRoutineDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

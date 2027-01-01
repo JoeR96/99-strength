@@ -172,7 +172,8 @@ public sealed class TrainingPlan : AggregateRoot<TrainingPlanId>
         IReadOnlyList<bool>? drillTicks = null,
         DateTimeOffset? recordedAt = null,
         CardioTrackId? cardioTrack = null,
-        int? durationMinutes = null)
+        int? durationMinutes = null,
+        IReadOnlyList<DrillWork>? work = null)
     {
         if (!string.IsNullOrWhiteSpace(hevyWorkoutId))
         {
@@ -206,7 +207,8 @@ public sealed class TrainingPlan : AggregateRoot<TrainingPlanId>
             log,
             drillTicks,
             cardioTrack,
-            durationMinutes);
+            durationMinutes,
+            work);
 
         _completions.Add(completion);
         AddDomainEvent(new SessionCompleted(Id, completion.Id, date, kind, source, completion.RecordedAtUtc));

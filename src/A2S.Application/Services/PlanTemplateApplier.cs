@@ -1,3 +1,4 @@
+using A2S.Application.Mobility;
 using A2S.Application.Common;
 using A2S.Application.Commands.SuggestedPlans;
 using A2S.Application.DTOs;
@@ -243,7 +244,8 @@ public sealed class PlanTemplateApplier
     /// <summary>Creates each routine; one the user already has under the same name is kept (with their edits) and reused.</summary>
     private async Task<Dictionary<string, MobilityRoutine>> EnsureMobilityAsync(UserId userId, SuggestedPlanSpec spec, CancellationToken ct)
     {
-        var existing = spec.ExtraRoutines is { Count: > 0 } ? await _routines.ListForUserAsync(userId, ct) : [];
+        var homeSessions = spec.HomeSessions;
+        var existing = spec.ExtraRoutines is { Count: > 0 } || homeSessions.Count > 0 ? await _routines.ListForUserAsync(userId, ct) : [];
         var routines = new Dictionary<string, MobilityRoutine>(StringComparer.OrdinalIgnoreCase);
         foreach (var routineSpec in spec.Routines)
         {
@@ -256,6 +258,18 @@ public sealed class PlanTemplateApplier
             }
 
             routines[routineSpec.Name] = routine;
+        }
+
+        foreach (var key in homeSessions)
+        {
+            var session = existing.FirstOrDefault(r => r.HomeSessionKey == key);
+            if (session is null)
+            {
+                session = HomeSessionCatalog.Create(userId, key);
+                await _routines.AddAsync(session, ct);
+            }
+
+            routines[key] = session;
         }
 
         return routines;

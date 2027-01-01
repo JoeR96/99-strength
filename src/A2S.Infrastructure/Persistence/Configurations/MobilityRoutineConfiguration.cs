@@ -53,6 +53,8 @@ public class MobilityRoutineConfiguration : IEntityTypeConfiguration<MobilityRou
 
         builder.Property(r => r.FollowAlongUrl).HasMaxLength(2000);
 
+        builder.Property(r => r.HomeSessionKey).HasMaxLength(30);
+
         // Progression audit: one jsonb value; undo rewrites entries in place.
         builder.Ignore(x => x.ProgressionLog);
         builder.Property<List<DrillProgressionEntry>>("_progressionLog")
@@ -66,5 +68,8 @@ public class MobilityRoutineConfiguration : IEntityTypeConfiguration<MobilityRou
         builder.Ignore(r => r.DomainEvents);
 
         builder.HasIndex(r => r.UserId);
+
+        // One of each built-in home session per person, whatever races to add them.
+        builder.HasIndex(r => new { r.UserId, r.HomeSessionKey }).IsUnique().HasFilter("\"HomeSessionKey\" IS NOT NULL");
     }
 }
