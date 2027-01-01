@@ -28,7 +28,6 @@ export const planFixture: TrainingPlanDto = {
   startDate: '2026-11-09',
   isActive: true,
   linkedWorkoutId: 'w-1',
-  startWeightKg: 95,
   allowances: { flexibleMeals: 1, alcoholOccasions: 1 },
   highIntensityTarget: { minMinutes: 15, maxMinutes: 30 },
   schedule: [
@@ -42,15 +41,9 @@ export const planFixture: TrainingPlanDto = {
     { day: 0, kind: SessionKind.Rest, liftDay: null, cardioProtocolId: null, mobilityRoutineId: null, label: 'Rest — walk only' },
   ],
   phases: [
-    { type: PhaseType.Cut, from: '2026-11-09', to: '2026-12-21', note: null },
-    { type: PhaseType.Maintenance, from: '2026-12-22', to: '2027-01-03', note: 'Hold, don’t gain' },
-    { type: PhaseType.Cut, from: '2027-01-04', to: '2027-03-08', note: null },
-  ],
-  checkpoints: [
-    { date: '2026-12-07', targetKg: 92, note: '4 cutting weeks' },
-    { date: '2026-12-21', targetKg: 91, note: 'Cut pauses after this' },
-    { date: '2027-02-01', targetKg: 88, note: null },
-    { date: '2027-03-08', targetKg: 85, note: 'Goal' },
+    { type: PhaseType.Training, from: '2026-11-09', to: '2026-12-21', note: null },
+    { type: PhaseType.Training, from: '2026-12-22', to: '2027-01-03', note: null },
+    { type: PhaseType.Training, from: '2027-01-04', to: '2027-03-08', note: null },
   ],
   completions: [],
   allowanceUses: [],
@@ -89,7 +82,7 @@ const upperA: TodaySessionDto = {
 
 /** Monday: Upper A planned. */
 export function todayUpperA(date: LocalDate): TodayDto {
-  return { date, phase: PhaseType.Cut, sessions: [upperA], week: weeklyGoalsFixture(date, { liftsDone: 0 }) };
+  return { date, phase: PhaseType.Training, sessions: [upperA], week: weeklyGoalsFixture(date, { liftsDone: 0 }) };
 }
 
 export const HEVY_ROUTINE_ID = 'rt_upper_a_w1';
@@ -98,7 +91,7 @@ export const HEVY_ROUTINE_ID = 'rt_upper_a_w1';
 export function todayUpperAWithHevy(date: LocalDate): TodayDto {
   return {
     date,
-    phase: PhaseType.Cut,
+    phase: PhaseType.Training,
     sessions: [{ ...upperA, hevyRoutineId: HEVY_ROUTINE_ID }],
     week: weeklyGoalsFixture(date, { liftsDone: 0 }),
   };
@@ -123,14 +116,14 @@ export function dayFromSchedule(date: LocalDate): TodayDto {
       completionId: null,
       hevyRoutineId: null,
     }));
-  return { date, phase: PhaseType.Cut, sessions, week: weeklyGoalsFixture(date) };
+  return { date, phase: PhaseType.Training, sessions, week: weeklyGoalsFixture(date) };
 }
 
 /** Monday after the lift has been logged. */
 export function todayDone(date: LocalDate): TodayDto {
   return {
     date,
-    phase: PhaseType.Cut,
+    phase: PhaseType.Training,
     sessions: [{ ...upperA, status: SessionStatus.Done, completionId: 'comp-0001' }],
     week: weeklyGoalsFixture(date, { liftsDone: 1 }),
   };
@@ -146,7 +139,7 @@ export function todayDoneNotInHevy(date: LocalDate): TodayDto {
 export function todayRest(date: LocalDate): TodayDto {
   return {
     date,
-    phase: PhaseType.Cut,
+    phase: PhaseType.Training,
     sessions: [
       {
         kind: SessionKind.Rest,
@@ -167,7 +160,7 @@ export function todayRest(date: LocalDate): TodayDto {
 export function todayCardio(date: LocalDate): TodayDto {
   return {
     date,
-    phase: PhaseType.Cut,
+    phase: PhaseType.Training,
     sessions: [
       {
         kind: SessionKind.Cardio,
@@ -234,7 +227,7 @@ export function todayHomeYoga(date: LocalDate): TodayDto {
   });
   return {
     date,
-    phase: PhaseType.Cut,
+    phase: PhaseType.Training,
     sessions: [mobility(MOBILITY_YOGA_ID, 'Home yoga'), mobility(MOBILITY_VIDEO_ID, 'Hip flow video')],
     week: weeklyGoalsFixture(date, { liftsDone: 2 }),
   };

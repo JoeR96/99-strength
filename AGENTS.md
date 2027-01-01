@@ -230,7 +230,7 @@ Lifting strategies above are untouched. Cardio tracks use their own (pure, unit-
 None of these change A2S2, RPS, minimal-sets or cardio-strategy maths.
 
 - **Readiness** (`Aggregates/Readiness/ReadinessEntry.cs`, table `ReadinessEntries`, one per user + local date): Green / Yellow / Red. `ReadinessAdvice.For`: red skips the lift slot's finisher by default (`KeepFinisher` is the one-tap undo) and suggests skipping hard cardio; yellow is a note. API `GET /api/v1/readiness?date=` (**token-readable**), `PUT /readiness/{date}`, `PUT /readiness/{date}/finisher`. Gym mode hides the finisher while `finisherSkipped`.
-- **Start gates** (`Aggregates/Cardio/StartGate.cs`): `GateCondition` (`TrendWeightAtOrBelow`, `TrackAtOrAbove(template, minutes, intensity, effort, weeks)`, `NoPainInAreas(areas, weeks)`), one spec class each over `GateInputs`. A gated track has status `Gated` (sessions recorded, not evaluated) until the person accepts Start (`StartFromGate`). `StartGate.RunningGate()` is Walk → run's default (trend ≤ 90 kg; walk builder ≥ 45 min at ≥ 8 %, Easy, 2 weeks; no knee/shin/Achilles pain 4 weeks), applied by `withGate` on create or `PUT /cardio-tracks/{id}/gate {useDefault:true}`. `CardioGateEvaluator` (Application) gathers the trend EWMA, tracks and pain flags (track sessions + plan completions) for the list/today queries; `POST /cardio-tracks/{id}/start`.
+- **Start gates** (`Aggregates/Cardio/StartGate.cs`): `GateCondition` (`TrackAtOrAbove(template, minutes, intensity, effort, weeks)`, `NoPainInAreas(areas, weeks)`), one spec class each over `GateInputs`. A gated track has status `Gated` (sessions recorded, not evaluated) until the person accepts Start (`StartFromGate`). `StartGate.RunningGate()` is Walk → run's default (walk builder ≥ 45 min at ≥ 8 %, Easy, 2 weeks; no knee/shin/Achilles pain 4 weeks), applied by `withGate` on create or `PUT /cardio-tracks/{id}/gate {useDefault:true}`. `CardioGateEvaluator` (Application) gathers tracks and pain flags (track sessions + plan completions) for the list/today queries; `POST /cardio-tracks/{id}/start`.
 - **Phase changes**: `PlanPhase` has `Label`, `Changes` (≤ 10 lines) and `Swaps` (`PhaseSwap(From, To)`), stored in the Phases jsonb. `PlanPhase.HeadsUpOn` = the 7 days before a phase through its first day. `GET /plans/phase-heads-up` resolves each swap to the linked workout's exercise; The Workout page's Swap runs the existing permanent `SubstituteExercise` after the person confirms. `PUT /plans/{id}/phases/{from}/changes` edits them. Push kind `PhaseChange` goes out once per phase (08:00–21:00 inside the window), logged in `PushNudgeLogs` against the phase start date.
 
 ## A2S2 Program Table
@@ -303,10 +303,9 @@ Events are dispatched post-save via `MediatRDomainEventDispatcher`. Currently no
 | `FinishGymSession` | Gym mode finish: stages the plan's lift completion (and the finisher's cardio completion) and a `HevyWorkoutPost`, then runs `CompleteDay` unchanged, whose save commits it all; then tries the Hevy post once. Idempotent on `ClientSessionId` (a replay returns the stored result, `replayed: true`) | `POST /api/v1/gym-sessions` |
 | `RetryHevyPost` | "Not in Hevy yet" → Retry: makes a gym session's post due now and tries it | `POST /api/v1/gym-sessions/{clientSessionId}/hevy-retry` |
 | Habits: `CreateHabit`, `UpdateHabit`, `ArchiveHabit`, `UpsertHabitLog`, `IncrementHabit`, `ImportHabits` | Counters have a `Step` (default 1; a ±1 tap moves ±Step, floor 0; icon key `meat` for protein). Habit definitions and per-local-date logs (last write wins per habit/day) | `/api/v1/habits` |
-| `RecordBodyWeight` | Morning weigh-in; mirrored to Hevy | `/api/v1/body-weight` |
 | Cardio: `CreateCardioProtocol`, `AdvanceCouchToFiveK`, `SetRepeatWeek` | Cardio protocols and C25K week moves | `/api/v1/cardio-protocols` |
 | `EndPlan`, `WipeTrainingData`, `RestoreTrainingData` | You → Start fresh. End keeps history; a wipe moves the user's rows into a `TrainingBackups` row that restore puts back. `TrainingDataVault.Tables`/`Kept` must name every user-owned table | `/api/v1/training-data` |
-| Plans: `CreateTrainingPlan`, `AddPhase`/`RemovePhase`, `AddCheckpoint`/`RemoveCheckpoint`, `LinkWorkout`, `CompleteSession`/`UndoSessionCompletion`, `UseAllowance`/`RemoveAllowanceUse`, `SetHighIntensityTarget` | The training plan around the A2S2 workout | `/api/v1/plans` |
+| Plans: `CreateTrainingPlan`, `AddPhase`/`RemovePhase`, `LinkWorkout`, `CompleteSession`/`UndoSessionCompletion`, `UseAllowance`/`RemoveAllowanceUse`, `SetHighIntensityTarget` | The training plan around the A2S2 workout | `/api/v1/plans` |
 | Hevy: `PushSessionRoutine`, `PushWeekRoutines`, `PullHevyEvents`, `AssignHevyWorkout`, `IgnoreHevyWorkout` | Server-side push of sessions as routines; pull, match and complete workouts; unmatched inbox | `/api/v1/plans/{id}/sessions/push*`, `/api/v1/hevy/*` |
 | Push: `SubscribePush`, `UnsubscribePush` | Web Push subscriptions for the nudge service | `/api/v1/push` |
 | API tokens: `CreateApiToken`, `RevokeApiToken` | Personal tokens for the desktop habit widget | `/api/v1/users/me/api-tokens` |
@@ -328,7 +327,7 @@ Events are dispatched post-save via `MediatRDomainEventDispatcher`. Currently no
 | `GetUpcomingDays` (`GET /plans/upcoming?from=&days=`, 1–31, default 14) | The next days' sessions, each lift with its planned sets from the current A2S2 week, its finisher and (additive) `cardio` planned item; Terran CC |
 
 Personal API tokens (`[AllowApiToken]`) may read `GET /plans/today?date=`, `GET /plans/upcoming` and `GET /sync/version` + `GET /sync/events`; no other plans or workouts route and no write. The list is pinned by `ApiTokenAllowListTests`.
-| Habits, body weight, Hevy inbox, push and token queries | Read sides of the commands above |
+| Habits, Hevy inbox, push and token queries | Read sides of the commands above |
 | `GetToday` | A plan day's sessions, phase and week goals. Lift sessions carry the slot's warm-up and finisher and, when finished in gym mode, `gymSessionId` + `hevyPostStatus` (Pending/Posted/Failed/Skipped) — `GET /api/v1/plans/today` |
 | `ListCardioTracks` / `GetCardioTrack` | Tracks with prescriptions; one track with sessions, audit, benchmarks and chart points |
 | `ListCardioTrackTemplates` | The shipped templates |
@@ -420,7 +419,7 @@ Every user has a change stamp (`Aggregates/Sync/ChangeStamp`: `Version` + one ve
 
 ## Offline writes and idempotency
 
-Queued writes (habit increment/set, body weight, plan completion, gym finish, cardio track session) carry an
+Queued writes (habit increment/set, plan completion, gym finish, cardio track session) carry an
 `Idempotency-Key` header: the offline op id, sent on the first attempt and every replay. `[Idempotent]`
 (`A2S.Api/Infrastructure/IdempotentAttribute.cs`, an MVC filter, not a MediatR behaviour, because the key and
 the replayed answer are HTTP concerns) stores the first 2xx status + body per user + key in

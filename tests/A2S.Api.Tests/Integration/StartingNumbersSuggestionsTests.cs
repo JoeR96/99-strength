@@ -24,7 +24,7 @@ public class StartingNumbersSuggestionsTests
     {
         var client = _factory.CreateAuthenticatedClient($"user_{Guid.NewGuid():N}");
         var applied = await client.PostAsJsonAsync("/api/v1/plans/templates/plan-v3/apply",
-            new ApplyPlanTemplateRequest(null, new Dictionary<string, decimal?>(), null, false));
+            new ApplyPlanTemplateRequest(null, new Dictionary<string, decimal?>(), false));
         var workoutId = (await applied.Content.ReadFromJsonAsync<StartSuggestedPlanResult>())!.WorkoutId!.Value;
 
         var dto = await client.GetFromJsonAsync<StartingNumbersSuggestionsDto>($"/api/v1/workouts/{workoutId}/suggestions/starting-numbers");
@@ -39,7 +39,7 @@ public class StartingNumbersSuggestionsTests
     {
         var owner = _factory.CreateAuthenticatedClient($"user_{Guid.NewGuid():N}");
         var applied = await owner.PostAsJsonAsync("/api/v1/plans/templates/plan-v3/apply",
-            new ApplyPlanTemplateRequest(null, new Dictionary<string, decimal?>(), null, false));
+            new ApplyPlanTemplateRequest(null, new Dictionary<string, decimal?>(), false));
         var workoutId = (await applied.Content.ReadFromJsonAsync<StartSuggestedPlanResult>())!.WorkoutId!.Value;
         var other = _factory.CreateAuthenticatedClient($"user_{Guid.NewGuid():N}");
 

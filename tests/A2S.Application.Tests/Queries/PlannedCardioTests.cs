@@ -55,7 +55,7 @@ public class PlannedCardioTests
             ScheduledSession.Mobility(DayOfWeek.Monday, _hips, "Hips & lower back"),
             ScheduledSession.Lift(DayOfWeek.Tuesday, DayNumber.Day2, "Lower A",
                 finisher: SessionFinisher.ForFixed(FixedActivity.EasyInclineTreadmill()))
-        ], 95m);
+        ]);
         plan.LinkWorkout(_workout.Id);
         _plans.GetActiveForUserAsync(Joe, Arg.Any<CancellationToken>()).Returns(plan);
         _user.UserId.Returns(Joe.Value);

@@ -27,9 +27,8 @@ public static class CutTo85Nov2026
         string.Equals(planName, Name, StringComparison.Ordinal) || PreviousNames.Contains(planName, StringComparer.Ordinal);
     public const string Description =
         "A2S2 on the four main lifts with three accessories a day, Norwegian 4×4 and C25K/LISS cardio, " +
-        "Mobility A as every warm-up, five daily habits and trend-weight checkpoints to 85 kg by 8 March 2027.";
+        "Mobility A as every warm-up, and four daily habits.";
 
-    public const decimal DefaultStartWeightKg = 95m;
     public const decimal MinimumTrainingMaxKg = 20m;
     public const decimal MaximumTrainingMaxKg = 400m;
 
@@ -64,8 +63,7 @@ public static class CutTo85Nov2026
         new("benchTm", "Bench press training max", "kg", null, MinimumTrainingMaxKg, MaximumTrainingMaxKg, Optional: true),
         new("squatTm", "Squat training max", "kg", null, MinimumTrainingMaxKg, MaximumTrainingMaxKg, Optional: true),
         new("ohpTm", "Overhead press training max", "kg", null, MinimumTrainingMaxKg, MaximumTrainingMaxKg, Optional: true),
-        new("deadliftTm", "Deadlift training max", "kg", null, MinimumTrainingMaxKg, MaximumTrainingMaxKg, Optional: true),
-        new("startWeightKg", "Start weight", "kg", DefaultStartWeightKg, TrainingPlan.MinimumStartWeightKg, TrainingPlan.MaximumStartWeightKg)
+        new("deadliftTm", "Deadlift training max", "kg", null, MinimumTrainingMaxKg, MaximumTrainingMaxKg, Optional: true)
     ];
 
     public static SuggestedPlanSpec Build(SuggestedPlanInputs inputs)
@@ -81,7 +79,6 @@ public static class CutTo85Nov2026
             Name,
             Description,
             startDate,
-            inputs.StartWeightKg,
             ProgramVariant.FourDay,
             exercises,
             ExerciseNotes(),
@@ -92,8 +89,7 @@ public static class CutTo85Nov2026
             MobilityB(),
             Cardio(),
             Habits(),
-            Phases(startDate),
-            Checkpoints(startDate),
+            [],
             VolumeCaps.Default,
             new WeeklyAllowances(flexibleMeals: 1, alcoholOccasions: 1));
     }
@@ -321,54 +317,14 @@ public static class CutTo85Nov2026
 
     /// <summary>
     /// Walks and creatine keep Terran CC's keys so an import and the seed land on one habit each.
-    /// The weigh-in is Numeric with target/minimum 1: any logged weight counts as "logged".
     /// </summary>
     private static IReadOnlyList<HabitSpec> Habits() =>
     [
         new("Water (532ml bottle)", HabitType.Counter, 6, 4, "bottles", 1, "droplets", "seed:water"),
         new("Walks", HabitType.Counter, 2, 1, null, 2, "footprints", "terran:walks"),
-        new("Morning weigh-in", HabitType.Numeric, 1, 1, "kg", 3, "scale", "seed:weigh-in"),
-        new("Mobility A done", HabitType.Checkbox, 1, 1, null, 4, "stretch-horizontal", "seed:mobility-a"),
-        new("Creatine (3–5g)", HabitType.Checkbox, 1, 1, null, 5, "pill", "terran:creatine")
+        new("Mobility A done", HabitType.Checkbox, 1, 1, null, 3, "stretch-horizontal", "seed:mobility-a"),
+        new("Creatine (3–5g)", HabitType.Checkbox, 1, 1, null, 4, "pill", "terran:creatine")
     ];
-
-    // ---- Phases and checkpoints (brief § 5 "Checkpoints") ----------------------------------------
-
-    private static readonly DateOnly CutOneEnds = new(2026, 12, 21);
-    private static readonly DateOnly MaintenanceFrom = new(2026, 12, 22);
-    private static readonly DateOnly MaintenanceTo = new(2027, 1, 3);
-    private static readonly DateOnly CutTwoFrom = new(2027, 1, 4);
-    private static readonly DateOnly Goal = new(2027, 3, 8);
-
-    /// <summary>Phases that end before the start are dropped; a phase in progress starts on the start date.</summary>
-    private static IReadOnlyList<PlanPhaseDto> Phases(DateOnly startDate)
-    {
-        PlanPhaseDto[] all =
-        [
-            new(PhaseType.Cut, startDate, CutOneEnds, "4 cutting weeks to 92 kg, then 91 kg. Cut pauses after this."),
-            new(PhaseType.Maintenance, MaintenanceFrom, MaintenanceTo, "Hold, don't gain. A2S2 continues if training; habits still tracked."),
-            new(PhaseType.Cut, CutTwoFrom, Goal, "Cut to 85 kg by 8 March 2027.")
-        ];
-
-        return all
-            .Where(p => p.To >= startDate)
-            .Select(p => p.From < startDate ? p with { From = startDate } : p)
-            .ToList();
-    }
-
-    /// <summary>Checkpoints on or before the start date are dropped: the pace line starts at the start weight.</summary>
-    private static IReadOnlyList<CheckpointDto> Checkpoints(DateOnly startDate)
-    {
-        CheckpointDto[] all =
-        [
-            new(new DateOnly(2026, 12, 7), 92m, "4 cutting weeks"),
-            new(CutOneEnds, 91m, "Cut pauses after this"),
-            new(new DateOnly(2027, 2, 1), 88m, null),
-            new(Goal, 85m, "Goal")
-        ];
-
-        return all.Where(c => c.Date > startDate).ToList();
-    }
 }
 
 /// <summary>Lumbridge Lard Shed (key "cut-to-85") through the generic template path. Training maxes left empty start pending.</summary>
@@ -378,7 +334,6 @@ public sealed class CutTo85Template : IPlanTemplate
     public string Name => CutTo85Nov2026.Name;
     public IReadOnlyList<string> PreviousNames => CutTo85Nov2026.PreviousNames;
     public string Description => CutTo85Nov2026.Description;
-    public decimal DefaultStartWeightKg => CutTo85Nov2026.DefaultStartWeightKg;
     public IReadOnlyList<SuggestedPlanInputSpec> Inputs => CutTo85Nov2026.Inputs;
 
     /// <summary>This plan starts the Monday on or after <see cref="PlanTemplateInputs.StartDate"/>.</summary>
@@ -386,6 +341,6 @@ public sealed class CutTo85Template : IPlanTemplate
     {
         ArgumentNullException.ThrowIfNull(inputs);
         return CutTo85Nov2026.Build(new SuggestedPlanInputs(
-            inputs.Get("benchTm"), inputs.Get("squatTm"), inputs.Get("ohpTm"), inputs.Get("deadliftTm"), inputs.StartWeightKg, inputs.StartDate));
+            inputs.Get("benchTm"), inputs.Get("squatTm"), inputs.Get("ohpTm"), inputs.Get("deadliftTm"), inputs.StartDate));
     }
 }

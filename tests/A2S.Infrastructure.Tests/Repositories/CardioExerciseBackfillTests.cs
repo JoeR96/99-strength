@@ -95,7 +95,7 @@ public class CardioExerciseBackfillTests : IAsyncLifetime
             ScheduledSession.Lift(DayOfWeek.Thursday, DayNumber.Day3, "Upper B", finisher: SessionFinisher.ForTrack(stairs.Id)),
             ScheduledSession.Lift(DayOfWeek.Friday, DayNumber.Day4, "Lower B", finisher: coolDown),
             ScheduledSession.Rest(DayOfWeek.Sunday)
-        ], 95m);
+        ]);
         plan.LinkWorkout(workout.Id);
         var lift = plan.CompleteSession(Mon23Nov, SessionKind.Lift, CompletionSource.Manual, liftDay: DayNumber.Day1, recordedAt: At);
         var finisher = plan.CompleteSession(Mon23Nov, SessionKind.Cardio, CompletionSource.Manual, log: StairLog(), recordedAt: At,

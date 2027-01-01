@@ -5,7 +5,7 @@ import { PhaseType, type PhaseHeadsUpDto } from '@/types/plan';
 export function buildHeadsUp(daysUntil: number, swapDone = false): PhaseHeadsUpDto {
   const from = addDays(todayLocal(), daysUntil);
   return {
-    type: PhaseType.Cut,
+    type: PhaseType.Training,
     label: 'Build',
     from,
     to: addDays(from, 55),

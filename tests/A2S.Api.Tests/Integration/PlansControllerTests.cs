@@ -46,8 +46,7 @@ public class PlansControllerTests
             new ScheduledSessionDto(DayOfWeek.Wednesday, SessionKind.Cardio, null, null, null, "Norwegian 4×4"),
             new ScheduledSessionDto(DayOfWeek.Wednesday, SessionKind.Mobility, null, null, null, "Mobility B"),
             new ScheduledSessionDto(DayOfWeek.Sunday, SessionKind.Rest, null, null, null, "Rest")
-        ],
-        95m);
+        ]);
 
     private async Task<TrainingPlanDto> CreatePlanAsync(HttpClient client)
     {
@@ -177,27 +176,21 @@ public class PlansControllerTests
     }
 
     [Fact]
-    public async Task CheckpointsAndAllowances_RoundTrip()
+    public async Task Allowances_RoundTrip()
     {
         var client = _factory.CreateAuthenticatedClient($"user_{Guid.NewGuid():N}");
         var plan = await CreatePlanAsync(client);
 
-        var checkpoint = await client.PostAsJsonAsync($"/api/v1/plans/{plan.Id}/checkpoints", new AddCheckpointRequest(new DateOnly(2030, 2, 4), 92m, "4 weeks"));
         var allowance = await client.PostAsJsonAsync($"/api/v1/plans/{plan.Id}/allowances", new UseAllowanceRequest(Wed9Jan2030, AllowanceKind.FlexibleMeal));
         var goals = await client.GetFromJsonAsync<WeeklyGoalsDto>($"/api/v1/plans/weekly-goals?date={Wed9Jan2030:yyyy-MM-dd}");
         var removeAllowance = await client.DeleteAsync($"/api/v1/plans/{plan.Id}/allowances?date={Wed9Jan2030:yyyy-MM-dd}&kind={(int)AllowanceKind.FlexibleMeal}");
-        var removeCheckpoint = await client.DeleteAsync($"/api/v1/plans/{plan.Id}/checkpoints/2030-02-04");
         var active = await client.GetFromJsonAsync<TrainingPlanDto>("/api/v1/plans/active");
 
-        checkpoint.StatusCode.Should().Be(HttpStatusCode.OK);
-        (await checkpoint.Content.ReadFromJsonAsync<TrainingPlanDto>())!.Checkpoints.Should().ContainSingle().Which.TargetKg.Should().Be(92m);
         allowance.StatusCode.Should().Be(HttpStatusCode.OK);
         goals!.FlexibleMealsUsed.Should().Be(1);
         goals.FlexibleMealsAllowed.Should().Be(1);
         removeAllowance.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        removeCheckpoint.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        active!.Checkpoints.Should().BeEmpty();
-        active.AllowanceUses.Should().BeEmpty();
+        active!.AllowanceUses.Should().BeEmpty();
     }
 
     [Fact]

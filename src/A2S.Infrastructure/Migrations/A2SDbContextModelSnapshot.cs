@@ -66,34 +66,6 @@ namespace A2S.Infrastructure.Migrations
                     b.ToTable("ApiTokens", (string)null);
                 });
 
-            modelBuilder.Entity("A2S.Domain.Aggregates.BodyWeight.BodyWeightEntry", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("date");
-
-                    b.Property<decimal>("Kg")
-                        .HasPrecision(6, 2)
-                        .HasColumnType("numeric(6,2)");
-
-                    b.Property<DateTimeOffset>("RecordedAtUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId", "Date")
-                        .IsUnique();
-
-                    b.ToTable("BodyWeightEntries", (string)null);
-                });
-
             modelBuilder.Entity("A2S.Domain.Aggregates.Cardio.CardioProtocol", b =>
                 {
                     b.Property<Guid>("Id")
@@ -659,10 +631,6 @@ namespace A2S.Infrastructure.Migrations
                     b.Property<DateOnly>("StartDate")
                         .HasColumnType("date");
 
-                    b.Property<decimal>("StartWeightKg")
-                        .HasPrecision(6, 2)
-                        .HasColumnType("numeric(6,2)");
-
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasMaxLength(256)
@@ -673,13 +641,6 @@ namespace A2S.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("jsonb")
                         .HasColumnName("AllowanceUses")
-                        .HasDefaultValueSql("'[]'::jsonb");
-
-                    b.Property<string>("_checkpoints")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("jsonb")
-                        .HasColumnName("Checkpoints")
                         .HasDefaultValueSql("'[]'::jsonb");
 
                     b.Property<string>("_phases")

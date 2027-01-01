@@ -8,13 +8,12 @@ using A2S.Domain.Services;
 
 namespace A2S.Application.SuggestedPlans;
 
-/// <summary>The only things a person types to start a suggested plan: four training maxes (null = set before that lift's first session) and a start weight.</summary>
+/// <summary>The only things a person types to start a suggested plan: four training maxes (null = set before that lift's first session).</summary>
 public sealed record SuggestedPlanInputs(
     decimal? BenchTm,
     decimal? SquatTm,
     decimal? OhpTm,
     decimal? DeadliftTm,
-    decimal StartWeightKg,
     DateOnly Today);
 
 /// <summary>Describes one input the onboarding card asks for.</summary>
@@ -80,7 +79,6 @@ public sealed record SuggestedPlanSpec(
     string Name,
     string Description,
     DateOnly StartDate,
-    decimal StartWeightKg,
     ProgramVariant Variant,
     IReadOnlyList<CreateExerciseRequest> Exercises,
     IReadOnlyDictionary<string, string> ExerciseNotes,
@@ -92,7 +90,6 @@ public sealed record SuggestedPlanSpec(
     IReadOnlyList<CardioProtocolSpec> Cardio,
     IReadOnlyList<HabitSpec> Habits,
     IReadOnlyList<PlanPhaseDto> Phases,
-    IReadOnlyList<CheckpointDto> Checkpoints,
     VolumeCaps Caps,
     WeeklyAllowances Allowances,
     IReadOnlyList<MobilityRoutineSpec>? ExtraRoutines = null,
@@ -109,7 +106,7 @@ public sealed record SuggestedPlanSpec(
 }
 
 /// <summary>Inputs for any template: values keyed by <see cref="SuggestedPlanInputSpec.Key"/> (null = left pending).</summary>
-public sealed record PlanTemplateInputs(IReadOnlyDictionary<string, decimal?> Values, decimal StartWeightKg, DateOnly StartDate)
+public sealed record PlanTemplateInputs(IReadOnlyDictionary<string, decimal?> Values, DateOnly StartDate)
 {
     public decimal? Get(string key) => Values.TryGetValue(key, out var value) ? value : null;
 }
@@ -126,7 +123,6 @@ public interface IPlanTemplate
     /// <summary>Names the template used to give its plan; an active plan under one of them is this template.</summary>
     IReadOnlyList<string> PreviousNames => [];
     string Description { get; }
-    decimal DefaultStartWeightKg { get; }
     IReadOnlyList<SuggestedPlanInputSpec> Inputs { get; }
 
     /// <summary>Pure: the plan as data for these inputs and start date (already a Monday).</summary>

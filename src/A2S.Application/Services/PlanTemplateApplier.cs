@@ -96,16 +96,11 @@ public sealed class PlanTemplateApplier
                 Finisher(s.Finisher, tracks),
                 s.CardioTrack is { } trackKey && tracks.TryGetValue(trackKey, out var slotTrack) ? slotTrack.Id : null)).ToList();
 
-            var plan = TrainingPlan.Create(userId, spec.Name, spec.StartDate, schedule, spec.StartWeightKg, spec.Allowances);
+            var plan = TrainingPlan.Create(userId, spec.Name, spec.StartDate, schedule, spec.Allowances);
             foreach (var phase in spec.Phases)
             {
                 plan.AddPhase(new PlanPhase(phase.Type, phase.From, phase.To, phase.Note, phase.Label, phase.Changes,
                     phase.Swaps?.Select(sw => new PhaseSwap(sw.FromExercise, sw.ToExercise)).ToList()));
-            }
-
-            foreach (var checkpoint in spec.Checkpoints)
-            {
-                plan.AddCheckpoint(new Checkpoint(checkpoint.Date, checkpoint.TargetKg, checkpoint.Note));
             }
 
             plan.LinkWorkout(workout.Id);

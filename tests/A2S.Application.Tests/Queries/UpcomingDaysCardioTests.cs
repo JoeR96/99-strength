@@ -52,7 +52,7 @@ public class UpcomingDaysCardioTests
     public async Task Upcoming_KeepsCardioExercise_WithText()
     {
         var plan = TrainingPlan.Create(TestUserId, "Plan", Mon2Nov,
-            [ScheduledSession.Lift(DayOfWeek.Tuesday, DayNumber.Day1, "Upper A")], 95m);
+            [ScheduledSession.Lift(DayOfWeek.Tuesday, DayNumber.Day1, "Upper A")]);
         _plans.GetActiveForUserAsync(TestUserId, Arg.Any<CancellationToken>()).Returns(plan);
         var workout = new WorkoutBuilder().WithUserId(TestUserId).WithVariant(ProgramVariant.FourDay)
             .WithExercise(e => e.WithName("Bench").WithDay(DayNumber.Day1).WithOrder(1).AsLinear(trainingMax: 100m, baseSets: 4))

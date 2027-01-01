@@ -102,7 +102,7 @@ public class GymSessionTests
             ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A", finisher: new SessionFinisher(_stairs.Id)),
             ScheduledSession.Lift(DayOfWeek.Thursday, DayNumber.Day1, "Upper B", finisher: SessionFinisher.ForTrack(_stairTrack.Id)),
             ScheduledSession.Rest(DayOfWeek.Sunday)
-        ], 95m);
+        ]);
         _plan.LinkWorkout(_workout.Id);
         _plans.GetActiveForUserAsync(Joe, Arg.Any<CancellationToken>()).Returns(_plan);
         _plans.GetByIdAsync(_plan.Id, Arg.Any<CancellationToken>()).Returns(_plan);

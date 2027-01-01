@@ -48,17 +48,15 @@ public sealed class PlanV3BaseBuildTransition : IPlanTemplate
 
     public IReadOnlyList<string> PreviousNames => FormerNames;
     public string Description =>
-        "26 weeks: Base (1–8) and Build (9–16) cutting, Transition (17–26) at maintenance. Four gym sessions " +
+        "26 weeks: Base (1–8), Build (9–16) and Transition (17–26). Four gym sessions " +
         "(bench, incline Smith and front squat on A2S2; pause squat 4 × 4–6) in straight sets, each ending with stairs " +
         "or an incline walk that progresses on its own, walk → run once the running gate is passed, and three home mobility routines. Weights are filled in later.";
-    public decimal DefaultStartWeightKg => 95m;
 
     public IReadOnlyList<SuggestedPlanInputSpec> Inputs =>
     [
         new("benchTm", "Bench press training max", "kg", null, CutTo85Nov2026.MinimumTrainingMaxKg, CutTo85Nov2026.MaximumTrainingMaxKg, Optional: true),
         new("inclineSmithTm", "Incline Smith press training max", "kg", null, CutTo85Nov2026.MinimumTrainingMaxKg, CutTo85Nov2026.MaximumTrainingMaxKg, Optional: true),
-        new("frontSquatTm", "Front squat training max", "kg", null, CutTo85Nov2026.MinimumTrainingMaxKg, CutTo85Nov2026.MaximumTrainingMaxKg, Optional: true),
-        new("startWeightKg", "Start weight", "kg", 95m, TrainingPlan.MinimumStartWeightKg, TrainingPlan.MaximumStartWeightKg)
+        new("frontSquatTm", "Front squat training max", "kg", null, CutTo85Nov2026.MinimumTrainingMaxKg, CutTo85Nov2026.MaximumTrainingMaxKg, Optional: true)
     ];
 
     public SuggestedPlanSpec Build(PlanTemplateInputs inputs)
@@ -72,7 +70,6 @@ public sealed class PlanV3BaseBuildTransition : IPlanTemplate
             Name,
             Description,
             start,
-            inputs.StartWeightKg,
             ProgramVariant.FourDay,
             exercises,
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),
@@ -84,7 +81,6 @@ public sealed class PlanV3BaseBuildTransition : IPlanTemplate
             [],
             [],
             Phases(start),
-            [new CheckpointDto(start.AddDays(16 * 7 - 1), 85m, "End of Build: about 85 kg")],
             VolumeCaps.Default,
             new WeeklyAllowances(flexibleMeals: 1, alcoholOccasions: 1),
             ExtraRoutines: [HipsRoutine(), UpperBackRoutine(), FlowRoutine()],
@@ -93,7 +89,7 @@ public sealed class PlanV3BaseBuildTransition : IPlanTemplate
             // No Walk builder in this plan, so walk → run's gate cannot wait on it.
             TrackGates: new Dictionary<string, IReadOnlyList<GateCondition>>(StringComparer.OrdinalIgnoreCase)
             {
-                [CardioTrackTemplates.WalkToRun] = StartGate.WeightAndPainRunningGate()
+                [CardioTrackTemplates.WalkToRun] = StartGate.PainOnlyRunningGate()
             });
     }
 
@@ -116,23 +112,22 @@ public sealed class PlanV3BaseBuildTransition : IPlanTemplate
 
     private static IReadOnlyList<PlanPhaseDto> Phases(DateOnly start) =>
     [
-        new(PhaseType.Cut, start, start.AddDays(8 * 7 - 1),
+        new(PhaseType.Training, start, start.AddDays(8 * 7 - 1),
             "Base: learn the sessions, pause squat for pattern confidence, level 1 home routines; stairs and incline walk progress on their own each workout.",
             Label: "Base"),
-        new(PhaseType.Cut, start.AddDays(8 * 7), start.AddDays(16 * 7 - 1),
-            "Build: cut to about 85 kg, stair intervals, level 2 home routines.",
+        new(PhaseType.Training, start.AddDays(8 * 7), start.AddDays(16 * 7 - 1),
+            "Build: stair intervals, level 2 home routines.",
             Label: "Build",
             Changes:
             [
                 "Stair climber moves to 4 × 4 intervals on its own once continuous work reaches 12 min",
                 "Home routines: move to the harder versions where the cues held, and add 15 s to holds"
             ]),
-        new(PhaseType.Maintenance, start.AddDays(16 * 7), start.AddDays(ProgrammeWeeks * 7 - 1),
-            "Transition: eat at maintenance; back squat becomes the main lift; start walk → run once the running gate is passed.",
+        new(PhaseType.Training, start.AddDays(16 * 7), start.AddDays(ProgrammeWeeks * 7 - 1),
+            "Transition: back squat becomes the main lift; start walk → run once the running gate is passed.",
             Label: "Transition",
             Changes:
             [
-                "Eat at maintenance",
                 "Back squat replaces the pause squat as Lower A's main lift",
                 "Walk → run starts once the running gate is passed",
                 "Home routines: hold the harder versions; add a second round of the warm-up flow"

@@ -60,7 +60,7 @@ public class PlanPhaseChangesTests
     [Fact]
     public void TrainingPlan_SetPhaseChanges_ReplacesThePhaseInPlace()
     {
-        var plan = TrainingPlan.Create(new UserId("user_phase"), "Plan", new DateOnly(2026, 11, 16), Schedule, 95m);
+        var plan = TrainingPlan.Create(new UserId("user_phase"), "Plan", new DateOnly(2026, 11, 16), Schedule);
         plan.AddPhase(new PlanPhase(PhaseType.Cut, BuildStarts, new DateOnly(2027, 2, 28), "Cut"));
 
         var updated = plan.SetPhaseChanges(BuildStarts, "Build", ["Home routines: +15 s holds"], []);
@@ -73,7 +73,7 @@ public class PlanPhaseChangesTests
     [Fact]
     public void TrainingPlan_SetPhaseChanges_UnknownPhase_Throws()
     {
-        var plan = TrainingPlan.Create(new UserId("user_phase"), "Plan", new DateOnly(2026, 11, 16), Schedule, 95m);
+        var plan = TrainingPlan.Create(new UserId("user_phase"), "Plan", new DateOnly(2026, 11, 16), Schedule);
 
         var act = () => plan.SetPhaseChanges(BuildStarts, null, [], []);
 

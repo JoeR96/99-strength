@@ -1,6 +1,5 @@
 /**
- * One habit on Today, one line and one control: + for a counter, a tick for a yes/no habit, the kilos for the
- * weigh-in. Tap the name of a counter to correct its number.
+ * One habit on Today, one line and one control: + for a counter, a tick for a yes/no habit. Tap the name of a counter to correct its number.
  */
 
 import { useState, type ReactNode } from 'react';
@@ -98,26 +97,6 @@ export function TickRow({ habit, onToggle }: { habit: HabitTodayDto; onToggle: (
         <span className="mr-1.5">
           <Tick on={done} />
         </span>
-      </button>
-    </li>
-  );
-}
-
-export function WeighInRow({ habit, valueKg, onOpen }: { habit: HabitTodayDto; valueKg: number | null; onOpen: () => void }) {
-  return (
-    <li>
-      <button type="button" onClick={onOpen} className={cn('flex min-h-16 w-full items-center gap-3 px-4 py-2 text-left', TAP)} data-testid="weigh-in">
-        <Text habit={habit} />
-        {valueKg === null ? (
-          <span className="shrink-0 rounded-full bg-primary/15 px-4 py-2.5 text-sm font-semibold text-primary">Add</span>
-        ) : (
-          <>
-            <span className="shrink-0 tabular-nums text-muted-foreground">{valueKg.toFixed(1)} kg</span>
-            <span className="mr-1.5">
-              <Tick on />
-            </span>
-          </>
-        )}
       </button>
     </li>
   );

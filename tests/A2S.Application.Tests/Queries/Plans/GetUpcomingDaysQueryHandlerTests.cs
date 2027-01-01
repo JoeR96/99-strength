@@ -46,7 +46,7 @@ public class GetUpcomingDaysQueryHandlerTests
         [
             ScheduledSession.Lift(DayOfWeek.Tuesday, DayNumber.Day1, "Upper A"),
             ScheduledSession.Rest(DayOfWeek.Sunday)
-        ], 95m);
+        ]);
         _plans.GetActiveForUserAsync(TestUserId, Arg.Any<CancellationToken>()).Returns(plan);
         return plan;
     }

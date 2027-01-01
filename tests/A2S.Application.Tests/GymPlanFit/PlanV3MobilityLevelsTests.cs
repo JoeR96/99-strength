@@ -24,7 +24,7 @@ public class PlanV3MobilityLevelsTests
     private static readonly DateOnly Mon23Nov2026 = new(2026, 11, 23);
 
     private static SuggestedPlanSpec Spec() => new PlanV3BaseBuildTransition().Build(new PlanTemplateInputs(
-        new Dictionary<string, decimal?>(), 95m, Mon23Nov2026));
+        new Dictionary<string, decimal?>(), Mon23Nov2026));
 
     private static MobilityRoutineSpec Routine(string name) => Spec().Routines.Single(r => r.Name == name);
 
@@ -126,7 +126,7 @@ public class PlanV3MobilityLevelsTests
             Substitute.For<ICardioProtocolRepository>(), routines, Substitute.For<IHabitRepository>(), library, Substitute.For<IUnitOfWork>(), user, clock, tracks);
 
         var result = await handler.Handle(new ApplyPlanTemplateCommand(PlanV3BaseBuildTransition.TemplateKey, new DateOnly(2026, 11, 25),
-            new Dictionary<string, decimal?>(), null, false), CancellationToken.None);
+            new Dictionary<string, decimal?>(), false), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue(result.IsFailure ? result.Error : null);
         created.Single(r => r.Name == "Full-body flow").Kind.Should().Be(MobilityRoutineKind.YogaFlow);

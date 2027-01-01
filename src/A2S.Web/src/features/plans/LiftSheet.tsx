@@ -1,4 +1,4 @@
-/** One number of "Your lifts": the training max (with the Hevy set it was worked out from) or the start weight. */
+/** One number of "Your lifts": the training max (with the Hevy set it was worked out from). */
 
 import { useState } from 'react';
 import type { SuggestedPlanInput } from '@/api/suggestedPlans';
@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Sheet } from '@/components/ui/sheet';
 import { suggestionLine } from '@/features/suggestions/startingNumbers';
-import { buildApplyRequest, liftName, START_WEIGHT_KEY } from './planTemplateForm';
+import { buildApplyRequest, liftName } from './planTemplateForm';
 
 export function LiftSheet({
   input,
@@ -25,10 +25,9 @@ export function LiftSheet({
 }) {
   const [text, setText] = useState(value);
   const [error, setError] = useState<string | null>(null);
-  const isWeight = input.key === START_WEIGHT_KEY;
 
   return (
-    <Sheet title={liftName(input)} description={isWeight ? 'What you weigh now. Your weight trend starts here.' : 'About 90% of your best single.'} onClose={onClose}>
+    <Sheet title={liftName(input)} description="About 90% of your best single." onClose={onClose}>
       <form
         className="space-y-4"
         noValidate
@@ -40,9 +39,7 @@ export function LiftSheet({
         }}
       >
         <div className="space-y-1.5">
-          <Label htmlFor="lift-value">
-            {isWeight ? 'Weight' : 'Training max'} ({input.unit})
-          </Label>
+          <Label htmlFor="lift-value">Training max ({input.unit})</Label>
           <Input
             id="lift-value"
             inputMode="decimal"

@@ -46,7 +46,7 @@ public class AssignHevyWorkoutCommandHandlerTests
     {
         _currentUser.UserId.Returns(Joe.Value);
         _plan = TrainingPlan.Create(Joe, "Cut", new DateOnly(2026, 11, 16),
-            [ScheduledSession.Cardio(DayOfWeek.Saturday, null, "C25K run or LISS"), ScheduledSession.Rest(DayOfWeek.Sunday)], 95m);
+            [ScheduledSession.Cardio(DayOfWeek.Saturday, null, "C25K run or LISS"), ScheduledSession.Rest(DayOfWeek.Sunday)]);
         _plans.GetActiveForUserAsync(Joe, Arg.Any<CancellationToken>()).Returns(_plan);
         _plans.GetByIdAsync(_plan.Id, Arg.Any<CancellationToken>()).Returns(_plan);
 

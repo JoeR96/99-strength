@@ -36,7 +36,6 @@ public class CreateTrainingPlanCommandHandlerTests
             new ScheduledSessionDto(DayOfWeek.Monday, SessionKind.Lift, DayNumber.Day1, null, null, "Upper A"),
             new ScheduledSessionDto(DayOfWeek.Sunday, SessionKind.Rest, null, null, null, "Rest")
         ],
-        95m,
         FlexibleMeals: 1,
         AlcoholOccasions: 1,
         LinkedWorkoutId: linkedWorkoutId);
@@ -75,7 +74,7 @@ public class CreateTrainingPlanCommandHandlerTests
     {
         _currentUser.UserId.Returns(TestUserId.Value);
         var existing = TrainingPlan.Create(TestUserId, "Old", new DateOnly(2026, 10, 5),
-            [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "A")], 96m);
+            [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "A")]);
         _plans.GetActiveForUserAsync(TestUserId, Arg.Any<CancellationToken>()).Returns(existing);
 
         var result = await _handler.Handle(Command(), CancellationToken.None);

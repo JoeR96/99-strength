@@ -28,7 +28,7 @@ public class HighIntensityGoalTests
             ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A"),
             ScheduledSession.Cardio(DayOfWeek.Wednesday, null, "Norwegian 4x4"),
             ScheduledSession.Rest(DayOfWeek.Sunday),
-        ], 95m);
+        ]);
 
     [Fact]
     public void Target_DefaultsTo15To30()

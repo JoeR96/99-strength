@@ -124,7 +124,7 @@ public class HevyWorkoutPostRepositoryTests : IAsyncLifetime
         var stairs = new CardioProtocolId(Guid.Parse("c4c4c4c4-0000-0000-0000-000000000003"));
         var plan = TrainingPlan.Create(Joe, "Cut", Mon16Nov,
             [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A", warmUp, new SessionFinisher(stairs)),
-             ScheduledSession.Lift(DayOfWeek.Tuesday, DayNumber.Day2, "Lower A")], 95m);
+             ScheduledSession.Lift(DayOfWeek.Tuesday, DayNumber.Day2, "Lower A")]);
         _db.TrainingPlans.Add(plan);
         await _db.SaveChangesAsync();
 

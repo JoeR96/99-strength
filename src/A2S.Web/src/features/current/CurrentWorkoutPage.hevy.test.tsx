@@ -10,7 +10,6 @@ import { installWorkoutsHandlers, workoutsHandlers } from '@/mocks/handlers/work
 import { hevySyncApi } from '@/api/hevySync';
 import { installPlansHandlers, plansHandlers } from '@/mocks/handlers/plans';
 import { installHabitsHandlers, habitsHandlers } from '@/mocks/handlers/habits';
-import { installBodyWeightHandlers, bodyWeightHandlers } from '@/mocks/handlers/bodyWeight';
 import { hevySyncHandlers, installHevySyncHandlers } from '@/mocks/handlers/hevySync';
 import { pullSummaryFixture } from '@/mocks/fixtures/hevyInbox';
 import { todayDone } from '@/mocks/fixtures/plan';
@@ -76,7 +75,6 @@ describe('CurrentWorkoutPage with Hevy', () => {
     installPlansHandlers(plansHandlers.default());
     installWorkoutsHandlers(workoutsHandlers.cycle());
     installHabitsHandlers(habitsHandlers.default());
-    installBodyWeightHandlers(bodyWeightHandlers.empty());
     installHevySyncHandlers(hevySyncHandlers.empty());
   });
 

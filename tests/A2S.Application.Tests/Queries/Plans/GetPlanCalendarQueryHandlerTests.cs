@@ -38,7 +38,7 @@ public class GetPlanCalendarQueryHandlerTests
             ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A"),
             ScheduledSession.Cardio(DayOfWeek.Wednesday, FourByFour, "Norwegian 4×4"),
             ScheduledSession.Rest(DayOfWeek.Sunday)
-        ], 95m);
+        ]);
 
     [Fact]
     public async Task Handle_ResolvesPushedRoutines_PerDateForLifts_AndPerSlotForCardio()

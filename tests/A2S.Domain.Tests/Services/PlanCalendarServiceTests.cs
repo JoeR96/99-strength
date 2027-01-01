@@ -40,7 +40,7 @@ public class PlanCalendarServiceTests
             ScheduledSession.Lift(DayOfWeek.Friday, DayNumber.Day4, "Lower B"),
             ScheduledSession.Cardio(DayOfWeek.Saturday, null, "C25K or LISS"),
             ScheduledSession.Rest(DayOfWeek.Sunday, "Rest — walk only")
-        ], 95m);
+        ]);
 
     private static WorkoutActivity Activity(DayNumber day, string completedAtUtcIso)
     {
@@ -96,7 +96,7 @@ public class PlanCalendarServiceTests
         [
             ScheduledSession.Lift(DayOfWeek.Saturday, DayNumber.Day1, "Saturday"),
             ScheduledSession.Lift(DayOfWeek.Sunday, DayNumber.Day2, "Sunday")
-        ], 95m);
+        ]);
         var history = new[] { Activity(DayNumber.Day2, "2026-10-24T23:30:00Z") };
 
         var saturday = service.DayFor(plan, new DateOnly(2026, 10, 24), history);
@@ -122,7 +122,7 @@ public class PlanCalendarServiceTests
     {
         var service = ServiceAt("2026-06-30T23:30:00Z");
         var plan = TrainingPlan.Create(Owner, "Summer", new DateOnly(2026, 6, 29),
-            [ScheduledSession.Lift(DayOfWeek.Tuesday, DayNumber.Day1, "Tue"), ScheduledSession.Lift(DayOfWeek.Wednesday, DayNumber.Day2, "Wed")], 95m);
+            [ScheduledSession.Lift(DayOfWeek.Tuesday, DayNumber.Day1, "Tue"), ScheduledSession.Lift(DayOfWeek.Wednesday, DayNumber.Day2, "Wed")]);
 
         service.DayFor(plan, new DateOnly(2026, 6, 30), NoHistory).Sessions.Single().Status.Should().Be(SessionStatus.Missed);
         service.DayFor(plan, new DateOnly(2026, 7, 1), NoHistory).Sessions.Single().Status.Should().Be(SessionStatus.Planned);

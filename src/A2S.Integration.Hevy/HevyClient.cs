@@ -85,23 +85,6 @@ public sealed class HevyClient : IHevyClient
                 : ReadObject<HevyExerciseTemplate>(root, "exercise_template"),
             ct);
 
-    public async Task<HevyResult<HevyBodyMeasurement>> UpsertBodyMeasurementAsync(string apiKey, DateOnly date, decimal weightKg, CancellationToken ct = default)
-    {
-        var dateText = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        var body = new Dictionary<string, object>
-        {
-            ["body_measurement"] = new Dictionary<string, object> { ["date"] = dateText, ["weight_kg"] = weightKg }
-        };
-
-        var created = await SendAsync(apiKey, HttpMethod.Post, "body_measurements", body, root => ReadObject<HevyBodyMeasurement>(root, "body_measurement"), ct);
-        if (created.Ok || created.Error!.Kind != HevyErrorKind.Conflict)
-        {
-            return created;
-        }
-
-        return await SendAsync(apiKey, HttpMethod.Put, $"body_measurements/{dateText}", body, root => ReadObject<HevyBodyMeasurement>(root, "body_measurement"), ct);
-    }
-
     public async Task<HevyResult<bool>> ValidateKeyAsync(string apiKey, CancellationToken ct = default)
     {
         var result = await SendAsync(apiKey, HttpMethod.Get, "workouts/count", null, _ => true, ct);

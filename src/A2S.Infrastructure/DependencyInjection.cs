@@ -70,13 +70,9 @@ public static class DependencyInjection
         services.AddScoped<IMobilityRoutineRepository, MobilityRoutineRepository>();
         services.AddScoped<ICardioTrackRepository, CardioTrackRepository>();
         services.AddSingleton<PlanCalendarService>();
-        // Habits and body weight; the pace reading takes its checkpoints from the active TrainingPlan.
         services.AddScoped<IHabitRepository, HabitRepository>();
-        services.AddScoped<IBodyWeightRepository, BodyWeightRepository>();
         services.AddScoped<IReadinessRepository, ReadinessRepository>();
         services.AddSingleton<HabitStreakService>();
-        services.AddSingleton<TrendService>();
-        services.AddScoped<IPlanCheckpointSource, TrainingPlanCheckpointSource>();
 
         // Web push (PR 7b): subscriptions, the VAPID sender and the minute-by-minute nudge loop. The
         // loop is idle in Testing and when Push:* keys are absent; the sender is only built when they are.

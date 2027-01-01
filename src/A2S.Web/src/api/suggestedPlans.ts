@@ -3,7 +3,7 @@
 export type SessionKind = 'Rest' | 'Lift' | 'Cardio' | 'Mobility';
 
 export interface SuggestedPlanInput {
-  /** e.g. 'benchTm', 'squatTm', 'frontSquatTm', 'startWeightKg'. */
+  /** e.g. 'benchTm', 'squatTm', 'frontSquatTm'. */
   key: string;
   label: string;
   unit: string;
@@ -38,7 +38,6 @@ export interface SuggestedPlanPreview {
   schedule: SuggestedSessionPreview[];
   liftingDays: SuggestedDayPreview[];
   habits: string[];
-  checkpoints: { date: string; targetKg: number; note: string | null }[];
   alreadyStarted: boolean;
 }
 

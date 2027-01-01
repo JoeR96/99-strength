@@ -10,7 +10,6 @@ import { WALK_TRACK_ID } from '@/mocks/fixtures/cardioTracks';
 import { addTrack } from '@/features/train/weekSchedule';
 import type { DayOfWeek } from '@/types/plan';
 import { installHabitsHandlers, habitsHandlers } from '@/mocks/handlers/habits';
-import { installBodyWeightHandlers, bodyWeightHandlers } from '@/mocks/handlers/bodyWeight';
 import { installWorkoutsHandlers, workoutsHandlers } from '@/mocks/handlers/workouts';
 import { cardioTracksHandlers, installCardioTracksHandlers } from '@/mocks/handlers/cardioTracks';
 import { cardioTracksApi } from '@/api/cardioTracks';
@@ -50,7 +49,6 @@ describe('CurrentWorkoutPage', () => {
   beforeEach(() => {
     installPlansHandlers(plansHandlers.default());
     installHabitsHandlers(habitsHandlers.default());
-    installBodyWeightHandlers(bodyWeightHandlers.empty());
     installWorkoutsHandlers(workoutsHandlers.cycle());
     installMobilityRoutinesHandlers();
     installCardioTracksHandlers(cardioTracksHandlers.default());

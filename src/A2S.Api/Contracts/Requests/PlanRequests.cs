@@ -6,8 +6,8 @@ using A2S.Domain.Enums;
 
 namespace A2S.Api.Contracts.Requests;
 
-/// <summary>Body for <c>POST /api/v1/plans/suggested/cut-to-85</c>. Training maxes in kg; start weight defaults to 95 kg.</summary>
-public sealed record StartSuggestedPlanRequest(decimal BenchTm, decimal SquatTm, decimal OhpTm, decimal DeadliftTm, decimal? StartWeightKg = null);
+/// <summary>Body for <c>POST /api/v1/plans/suggested/cut-to-85</c>. Training maxes in kg.</summary>
+public sealed record StartSuggestedPlanRequest(decimal BenchTm, decimal SquatTm, decimal OhpTm, decimal DeadliftTm);
 
 /// <summary>Body for <c>PUT /api/v1/plans/{id}/schedule</c>.</summary>
 public sealed record UpdateScheduleRequest(IReadOnlyList<ScheduledSessionDto> Schedule);
@@ -20,9 +20,6 @@ public sealed record SetPhaseChangesRequest(string? Label, IReadOnlyList<string>
 
 /// <summary>Response of <c>GET /api/v1/plans/phase-heads-up</c>.</summary>
 public sealed record PhaseHeadsUpResponse(A2S.Application.Commands.Plans.PhaseHeadsUpDto? HeadsUp);
-
-/// <summary>Body for <c>POST /api/v1/plans/{id}/checkpoints</c>.</summary>
-public sealed record AddCheckpointRequest(DateOnly Date, decimal TargetKg, string? Note);
 
 /// <summary>Body for <c>POST /api/v1/plans/{id}/link-workout</c>.</summary>
 public sealed record LinkWorkoutRequest(Guid WorkoutId);

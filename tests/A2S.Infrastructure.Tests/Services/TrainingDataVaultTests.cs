@@ -1,5 +1,4 @@
 using System.Text.Json;
-using A2S.Domain.Aggregates.BodyWeight;
 using A2S.Domain.Aggregates.Cardio;
 using A2S.Domain.Aggregates.Habits;
 using A2S.Domain.Aggregates.HevySync;
@@ -57,19 +56,23 @@ public class TrainingDataVaultTests : IAsyncLifetime
         workout.Start();
         var routine = MobilityRoutine.Create(user, "Hips", 10, [new MobilityDrill("Couch stretch", 2, DrillDose.Seconds(45), SideBias.Left, "Squeeze", null, true)]);
         var plan = TrainingPlan.Create(user, "Old plan", Day, [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Lower A"),
-            ScheduledSession.Mobility(DayOfWeek.Tuesday, routine.Id, "Hips")], 92.4m);
+            ScheduledSession.Mobility(DayOfWeek.Tuesday, routine.Id, "Hips")]);
         plan.LinkWorkout(workout.Id);
         plan.CompleteSession(Day, SessionKind.Mobility, CompletionSource.Manual, mobility: routine.Id, drillTicks: [true], recordedAt: At);
         var habit = HabitDefinition.Create(user, "Water", HabitType.Counter, 6, 4, "bottles", 0, null, null);
         _db.AddRange(workout, routine, plan, habit,
             CardioTrackTemplates.Create(CardioTrackTemplates.WalkBuilder, user, Day),
             HabitLog.Create(habit.Id, user, Day, 3, At),
-            BodyWeightEntry.Create(user, Day, 92.45m, At),
             HevyLink.Create(user, HevyLinkKind.Routine, "plan:x", "r1", At),
             HevyLink.Create(user, HevyLinkKind.Template, "drill:couch", "t1", At));
         await _db.SaveChangesAsync();
+        await AddOldWeighInAsync(user, Day);
         _db.ChangeTracker.Clear();
     }
+
+    /// <summary>A weigh-in from before body weight left the app: nothing maps the table, the rows are still there.</summary>
+    private Task AddOldWeighInAsync(UserId user, DateOnly date) => _db.Database.ExecuteSqlAsync(
+        $"""INSERT INTO "BodyWeightEntries" ("Id", "UserId", "Date", "Kg", "RecordedAtUtc") VALUES ({Guid.NewGuid()}, {user.Value}, {date}, 92.45, {At})""");
 
     private async Task<string> DataAsync(UserId user)
     {
@@ -101,8 +104,7 @@ public class TrainingDataVaultTests : IAsyncLifetime
     {
         var before = await DataAsync(Me);
         var backup = await Vault.WipeAsync(Me, CancellationToken.None);
-        _db.Add(BodyWeightEntry.Create(Me, Day.AddDays(1), 91m, At));
-        await _db.SaveChangesAsync();
+        await AddOldWeighInAsync(Me, Day.AddDays(1));
 
         (await Vault.RestoreAsync(Me, backup!.Id, CancellationToken.None)).Should().BeTrue();
 
@@ -134,7 +136,7 @@ public class TrainingDataVaultTests : IAsyncLifetime
     [Fact]
     public void EveryTable_IsEitherWipedOrKept()
     {
-        var tables = _db.Model.GetEntityTypes().Select(e => e.GetTableName()).Where(t => t is not null).Distinct();
+        var tables = _db.Model.GetEntityTypes().Select(e => e.GetTableName()).Where(t => t is not null).Distinct().Append("BodyWeightEntries");
 
         TrainingDataVault.Tables.Select(t => t.Table).Concat(TrainingDataVault.Kept).Should().BeEquivalentTo(tables);
     }

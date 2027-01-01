@@ -25,7 +25,7 @@ public class SuggestedPlansControllerTests
         _factory = factory;
     }
 
-    private static StartSuggestedPlanRequest Body() => new(100m, 140m, 60m, 180m, 95m);
+    private static StartSuggestedPlanRequest Body() => new(100m, 140m, 60m, 180m);
 
     [Fact]
     public async Task GetSuggested_PreviewsTheCutTo85Plan()
@@ -38,7 +38,7 @@ public class SuggestedPlansControllerTests
         preview.Key.Should().Be("cut-to-85");
         preview.StartDate.DayOfWeek.Should().Be(DayOfWeek.Monday);
         preview.StartDate.Should().BeOnOrAfter(DateOnly.FromDateTime(DateTime.UtcNow.Date.AddDays(-1)));
-        preview.Inputs.Should().HaveCount(5);
+        preview.Inputs.Should().HaveCount(4);
         preview.LiftingDays.Should().HaveCount(4);
         preview.AlreadyStarted.Should().BeFalse();
     }
@@ -62,8 +62,7 @@ public class SuggestedPlansControllerTests
         plan.Name.Should().Be("Lumbridge Lard Shed");
         plan.LinkedWorkoutId.Should().Be(result.WorkoutId);
         plan.Schedule.Should().HaveCount(8);
-        plan.Phases.Should().HaveCountGreaterThanOrEqualTo(1);
-        plan.StartWeightKg.Should().Be(95m);
+        plan.Phases.Should().BeEmpty();
 
         var workout = (await client.GetFromJsonAsync<WorkoutDto>("/api/v1/workouts/current"))!;
         workout.Id.Should().Be(result.WorkoutId!.Value);
@@ -75,13 +74,13 @@ public class SuggestedPlansControllerTests
         var routines = await client.GetFromJsonAsync<List<MobilityRoutineDto>>("/api/v1/mobility-routines");
         routines!.Select(r => r.Name).Should().BeEquivalentTo("Mobility A", "Mobility B");
         var habits = await client.GetFromJsonAsync<List<HabitDto>>("/api/v1/habits");
-        habits.Should().HaveCount(5);
+        habits.Should().HaveCount(4);
 
         var monday = await client.GetFromJsonAsync<TodayDto>($"/api/v1/plans/today?date={result.StartDate:yyyy-MM-dd}");
         monday!.Sessions.Should().ContainSingle();
         monday.Sessions[0].Label.Should().Be("Upper A");
         monday.Sessions[0].Status.Should().Be(SessionStatus.Planned);
-        monday.Phase.Should().Be(PhaseType.Cut);
+        monday.Phase.Should().BeNull();
         monday.Week.LiftsPlanned.Should().Be(4);
         monday.Week.CardioPlanned.Should().Be(2);
         monday.Week.MobilityPlanned.Should().Be(1);
@@ -106,7 +105,7 @@ public class SuggestedPlansControllerTests
         second.WorkoutId.Should().Be(first.WorkoutId);
 
         (await client.GetFromJsonAsync<List<WorkoutSummaryDto>>("/api/v1/workouts"))!.Should().ContainSingle();
-        (await client.GetFromJsonAsync<List<HabitDto>>("/api/v1/habits"))!.Should().HaveCount(5);
+        (await client.GetFromJsonAsync<List<HabitDto>>("/api/v1/habits"))!.Should().HaveCount(4);
         (await client.GetFromJsonAsync<List<SuggestedPlanPreviewDto>>("/api/v1/plans/suggested"))![0].AlreadyStarted.Should().BeTrue();
     }
 

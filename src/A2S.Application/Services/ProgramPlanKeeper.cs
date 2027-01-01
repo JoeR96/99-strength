@@ -13,9 +13,6 @@ namespace A2S.Application.Services;
 /// </summary>
 public sealed class ProgramPlanKeeper
 {
-    /// <summary>Only drawn against checkpoints, which a plan made here has none of.</summary>
-    private const decimal FallbackStartWeightKg = 80m;
-
     private readonly ITrainingPlanRepository _plans;
     private readonly ILocalClock _clock;
 
@@ -54,7 +51,7 @@ public sealed class ProgramPlanKeeper
 
         var kept = current?.Schedule.Where(s => s.Kind is SessionKind.Cardio or SessionKind.Mobility) ?? [];
         var created = TrainingPlan.Create(workout.UserId, workout.Name, _clock.Today(), LiftingWeek(workout.GetDaysPerWeek()).Concat(kept),
-            current?.StartWeightKg ?? FallbackStartWeightKg, current?.Allowances);
+            current?.Allowances);
         created.LinkWorkout(workout.Id);
         await _plans.AddAsync(created, ct);
     }

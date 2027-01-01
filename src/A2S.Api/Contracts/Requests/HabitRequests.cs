@@ -36,6 +36,3 @@ public sealed record IncrementHabitRequest(int Delta, DateTimeOffset ClientTimes
 
 /// <summary>Request body for importing habits and their history from another system.</summary>
 public sealed record ImportHabitsRequest(IReadOnlyList<ImportHabitDto> Habits);
-
-/// <summary>Request body for a weigh-in.</summary>
-public sealed record RecordBodyWeightRequest(decimal Kg);

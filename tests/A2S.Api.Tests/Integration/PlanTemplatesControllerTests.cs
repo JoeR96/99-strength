@@ -36,7 +36,7 @@ public class PlanTemplatesControllerTests
     }
 
     private static ApplyPlanTemplateRequest PlanV3(bool confirm = false) =>
-        new(null, new Dictionary<string, decimal?>(), null, confirm);
+        new(null, new Dictionary<string, decimal?>(), confirm);
 
     [Fact]
     public async Task Lists_both_templates_and_previews_plan_v3_from_a_chosen_monday()
@@ -159,7 +159,7 @@ public class PlanTemplatesControllerTests
     public async Task Applying_over_an_existing_plan_needs_confirmation_and_keeps_the_old_plan_and_its_history()
     {
         var client = _factory.CreateAuthenticatedClient($"user_{Guid.NewGuid():N}");
-        var old = (await (await client.PostAsJsonAsync("/api/v1/plans/suggested/cut-to-85", new StartSuggestedPlanRequest(100m, 140m, 60m, 180m, 95m)))
+        var old = (await (await client.PostAsJsonAsync("/api/v1/plans/suggested/cut-to-85", new StartSuggestedPlanRequest(100m, 140m, 60m, 180m)))
             .Content.ReadFromJsonAsync<StartSuggestedPlanResult>())!;
         var done = await client.PostAsJsonAsync($"/api/v1/plans/{old.PlanId}/completions",
             new CompleteSessionRequest(old.StartDate, SessionKind.Lift, LiftDay: DayNumber.Day1));

@@ -8,7 +8,6 @@
 
 import type { HabitsTodayDto } from '@/types/habits';
 import { SessionKind, SessionStatus, type TodayDto } from '@/types/plan';
-import type { WeightTrendDto } from '@/types/bodyWeight';
 import type { CardioTrackDto } from '@/types/cardioTracks';
 import type { OfflineOp } from './types';
 
@@ -66,23 +65,6 @@ export function overlayPlanOps(today: TodayDto | null, ops: OfflineOp[]): TodayD
       return done && session.status !== SessionStatus.Done ? { ...session, status: SessionStatus.Done } : session;
     }),
   };
-}
-
-export function overlayTrendOps(trend: WeightTrendDto, ops: OfflineOp[]): WeightTrendDto {
-  const relevant = ops.filter((op): op is Extract<OfflineOp, { kind: 'bodyweight.put' }> => op.kind === 'bodyweight.put');
-  if (relevant.length === 0) return trend;
-
-  const points = [...trend.points];
-  for (const op of relevant) {
-    const index = points.findIndex((p) => p.date === op.localDate);
-    if (index >= 0) {
-      points[index] = { ...points[index], kg: op.payload.kg };
-    } else {
-      points.push({ date: op.localDate, kg: op.payload.kg, movingAverage7: null, ewma: op.payload.kg });
-    }
-  }
-  points.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
-  return { ...trend, points };
 }
 
 /**

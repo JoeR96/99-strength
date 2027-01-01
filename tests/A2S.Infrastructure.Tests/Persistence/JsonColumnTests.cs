@@ -63,14 +63,12 @@ public class JsonColumnTests
     }
 
     [Fact]
-    public void PhasesCheckpointsAndAllowances_RoundTrip_WithDateOnly()
+    public void PhasesAndAllowances_RoundTrip_WithDateOnly()
     {
         var phases = new List<PlanPhase> { new(PhaseType.Maintenance, new DateOnly(2026, 12, 22), new DateOnly(2027, 1, 3), "Christmas") };
-        var checkpoints = new List<Checkpoint> { new(new DateOnly(2026, 12, 7), 92m, "4 cutting weeks"), new(new DateOnly(2027, 3, 8), 85m, null) };
         var uses = new List<AllowanceUse> { new(new DateOnly(2026, 11, 14), AllowanceKind.FlexibleMeal) };
 
         RoundTrip(phases).Should().Equal(phases);
-        RoundTrip(checkpoints).Should().Equal(checkpoints);
         RoundTrip(uses).Should().Equal(uses);
     }
 
@@ -89,9 +87,9 @@ public class JsonColumnTests
     [Fact]
     public void EmptyOrNullJson_BecomesAnEmptyList()
     {
-        var converter = JsonColumn.Converter<Checkpoint>();
+        var converter = JsonColumn.Converter<PlanPhase>();
 
-        ((List<Checkpoint>)converter.ConvertFromProvider("")!).Should().BeEmpty();
-        ((List<Checkpoint>)converter.ConvertFromProvider("[]")!).Should().BeEmpty();
+        ((List<PlanPhase>)converter.ConvertFromProvider("")!).Should().BeEmpty();
+        ((List<PlanPhase>)converter.ConvertFromProvider("[]")!).Should().BeEmpty();
     }
 }

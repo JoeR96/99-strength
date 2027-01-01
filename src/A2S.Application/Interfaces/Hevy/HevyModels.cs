@@ -258,12 +258,3 @@ public sealed record HevyWorkoutEvent
     /// <summary>When this event happened, for advancing the pull cursor.</summary>
     public DateTimeOffset? OccurredAt => IsDeleted ? DeletedAt : Workout?.UpdatedAt ?? Workout?.EndTime;
 }
-
-// --- Body measurements ---
-
-public sealed record HevyBodyMeasurement
-{
-    [JsonPropertyName("id")] public string? Id { get; init; }
-    [JsonPropertyName("date")] public string Date { get; init; } = string.Empty;
-    [JsonPropertyName("weight_kg")] public decimal? WeightKg { get; init; }
-}

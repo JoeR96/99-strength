@@ -22,7 +22,7 @@ public class RenamePlanCommandHandlerTests
     {
         _currentUser.UserId.Returns(signedIn.Value);
         var plan = TrainingPlan.Create(Owner, "Cut to 85 — Nov 2026", new DateOnly(2026, 11, 16),
-            [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A")], 95m);
+            [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A")]);
         _plans.GetByIdAsync(plan.Id, Arg.Any<CancellationToken>()).Returns(plan);
         return plan;
     }

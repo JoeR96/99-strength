@@ -9,5 +9,8 @@ public enum PhaseType
     Cut,
     Maintenance,
     Pause,
-    Deload
+    Deload,
+
+    /// <summary>A stretch of training. What new plans use: eating is not tracked here, so Cut and Maintenance only remain on older plans.</summary>
+    Training
 }

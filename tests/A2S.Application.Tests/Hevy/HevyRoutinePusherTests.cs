@@ -71,7 +71,7 @@ public class HevyRoutinePusherTests
             ScheduledSession.Cardio(DayOfWeek.Wednesday, _fourByFour.Id, "Norwegian 4×4"),
             ScheduledSession.Cardio(DayOfWeek.Saturday, null, "C25K run or LISS 30–40 min"),
             ScheduledSession.Rest(DayOfWeek.Sunday)
-        ], 95m);
+        ]);
         _plan.LinkWorkout(_workout.Id);
 
         // Hevy: the plan's folder already exists; templates are created on demand; POST/PUT succeed.
@@ -321,7 +321,7 @@ public class HevyRoutinePusherTests
         [
             ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A", finisher: SessionFinisher.ForTrack(stairs.Id)),
             ScheduledSession.Cardio(DayOfWeek.Wednesday, null, "Stairs", stairs.Id)
-        ], 95m);
+        ]);
         plan.LinkWorkout(_workout.Id);
 
         var lift = await pusher.PushAsync(Key, plan, plan.SessionsOn(Mon16Nov).First(s => s.Kind == SessionKind.Lift), Mon16Nov);
@@ -344,7 +344,7 @@ public class HevyRoutinePusherTests
         [
             ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A"),
             ScheduledSession.Cardio(DayOfWeek.Monday, null, "Stairs", stairs.Id)
-        ], 95m);
+        ]);
         plan.LinkWorkout(_workout.Id);
 
         await PusherWith(tracks).PushAsync(Key, plan, plan.SessionsOn(Mon16Nov).First(s => s.Kind == SessionKind.Lift), Mon16Nov);

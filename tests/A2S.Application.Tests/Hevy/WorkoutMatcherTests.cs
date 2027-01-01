@@ -34,7 +34,7 @@ public class WorkoutMatcherTests
             ScheduledSession.Lift(DayOfWeek.Friday, DayNumber.Day4, "Lower B"),
             ScheduledSession.Cardio(DayOfWeek.Saturday, null, "C25K run or LISS"),
             ScheduledSession.Rest(DayOfWeek.Sunday)
-        ], 95m);
+        ]);
     }
 
     private string Marked(string rest) => $"{HevyLocalKeys.PlanMarker(_plan.Id)} · {rest}";

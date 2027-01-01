@@ -39,9 +39,6 @@ public interface IHevyClient
 
     Task<HevyResult<HevyExerciseTemplate>> CreateExerciseTemplateAsync(string apiKey, HevyExerciseTemplateDraft template, CancellationToken ct = default);
 
-    /// <summary><c>POST /v1/body_measurements</c>; on 409 falls back to <c>PUT</c> for that date.</summary>
-    Task<HevyResult<HevyBodyMeasurement>> UpsertBodyMeasurementAsync(string apiKey, DateOnly date, decimal weightKg, CancellationToken ct = default);
-
     /// <summary>True when the key is accepted (a cheap authenticated GET succeeds).</summary>
     Task<HevyResult<bool>> ValidateKeyAsync(string apiKey, CancellationToken ct = default);
 }

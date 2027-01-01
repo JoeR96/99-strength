@@ -71,7 +71,7 @@ public class PullHevyEventsHandlerTests
             ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A"),
             ScheduledSession.Cardio(DayOfWeek.Wednesday, _fourByFour.Id, "Norwegian 4×4"),
             ScheduledSession.Rest(DayOfWeek.Sunday)
-        ], 95m);
+        ]);
         _plan.LinkWorkout(_workout.Id);
         _plans.GetActiveForUserAsync(Joe, Arg.Any<CancellationToken>()).Returns(_plan);
         _plans.GetByIdAsync(_plan.Id, Arg.Any<CancellationToken>()).Returns(_plan);

@@ -15,7 +15,6 @@ export const planV3Preview: PlanTemplatePreview = {
     tm('benchTm', 'Bench press TM'),
     tm('inclineSmithTm', 'Incline bench (Smith) TM'),
     tm('frontSquatTm', 'Front squat TM'),
-    { key: 'startWeightKg', label: 'Start weight', unit: 'kg', default: 95, minimum: 30, maximum: 300 },
   ],
   schedule: [
     { day: 1, kind: 'Lift', label: 'Upper A' },
@@ -29,13 +28,12 @@ export const planV3Preview: PlanTemplatePreview = {
     { day: 0, kind: 'Rest', label: 'Rest' },
   ],
   liftingDays: [],
-  habits: ['Water', 'Morning weigh-in', 'Creatine'],
-  checkpoints: [],
+  habits: ['Water', 'Creatine'],
   alreadyStarted: false,
   phases: [
-    { type: PhaseType.Cut, from: '2026-11-23', to: '2027-01-17', note: 'Base · weeks 1–8' },
-    { type: PhaseType.Cut, from: '2027-01-18', to: '2027-03-14', note: 'Build · weeks 9–16' },
-    { type: PhaseType.Maintenance, from: '2027-03-15', to: '2027-05-23', note: 'Transition · weeks 17–26' },
+    { type: PhaseType.Training, from: '2026-11-23', to: '2027-01-17', note: 'Base · weeks 1–8' },
+    { type: PhaseType.Training, from: '2027-01-18', to: '2027-03-14', note: 'Build · weeks 9–16' },
+    { type: PhaseType.Training, from: '2027-03-15', to: '2027-05-23', note: 'Transition · weeks 17–26' },
   ],
   sessions: [
     {
@@ -99,7 +97,7 @@ export const planV3Preview: PlanTemplatePreview = {
   ],
   cardioTracks: [
     { name: 'Stair finisher', description: 'Ten minutes on the stairs after Upper A, stepping up a level when it is easy.' },
-    { name: 'Walk → run', description: 'Couch to 5K once the running gate is passed: trend weight 90 kg or under, no knee, shin or Achilles pain for 4 weeks.' },
+    { name: 'Walk → run', description: 'Couch to 5K once the running gate is passed: no knee, shin or Achilles pain for 4 weeks.' },
   ],
   toFillIn: [
     'Training max: Bench Press (Barbell) (optional now, required before its first session)',
@@ -113,9 +111,9 @@ export const planV3Preview: PlanTemplatePreview = {
 export const cutTo85TemplatePreview: PlanTemplatePreview = {
   ...cutTo85Preview,
   phases: [
-    { type: PhaseType.Cut, from: '2026-11-16', to: '2026-12-20', note: null },
-    { type: PhaseType.Maintenance, from: '2026-12-21', to: '2027-01-03', note: null },
-    { type: PhaseType.Cut, from: '2027-01-04', to: '2027-04-04', note: null },
+    { type: PhaseType.Training, from: '2026-11-16', to: '2026-12-20', note: null },
+    { type: PhaseType.Training, from: '2026-12-21', to: '2027-01-03', note: null },
+    { type: PhaseType.Training, from: '2027-01-04', to: '2027-04-04', note: null },
   ],
   sessions: [],
   slots: [],

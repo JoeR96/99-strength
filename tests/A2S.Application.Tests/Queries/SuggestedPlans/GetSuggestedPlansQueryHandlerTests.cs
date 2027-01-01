@@ -39,14 +39,13 @@ public class GetSuggestedPlansQueryHandlerTests
         preview.Name.Should().Be("Lumbridge Lard Shed");
         preview.StartDate.Should().Be(new DateOnly(2026, 11, 16));
         preview.AlreadyStarted.Should().BeFalse();
-        preview.Inputs.Select(i => i.Key).Should().Equal("benchTm", "squatTm", "ohpTm", "deadliftTm", "startWeightKg");
+        preview.Inputs.Select(i => i.Key).Should().Equal("benchTm", "squatTm", "ohpTm", "deadliftTm");
         preview.Schedule.Should().HaveCount(8);
         preview.Schedule[0].Should().Be(new Application.DTOs.SuggestedSessionPreviewDto(DayOfWeek.Monday, SessionKind.Lift, "Upper A"));
         preview.LiftingDays.Select(d => d.Label).Should().Equal("Upper A", "Lower A", "Upper B", "Lower B");
         preview.LiftingDays[0].Exercises.Should().HaveCount(5).And.StartWith("Bench Press (Barbell)");
         preview.LiftingDays.Select(d => (d.EstimatedMinutes, d.OverBudget)).Should().Equal((60, true), (62, true), (48, false), (62, true));
-        preview.Habits.Should().HaveCount(5);
-        preview.Checkpoints.Should().HaveCount(4);
+        preview.Habits.Should().HaveCount(4);
     }
 
     [Theory]
@@ -55,7 +54,7 @@ public class GetSuggestedPlansQueryHandlerTests
     public async Task Handle_WhenThePlanIsAlreadyActive_UnderItsCurrentOrOldName_SaysSo(string activeName)
     {
         var active = TrainingPlan.Create(TestUserId, activeName, new DateOnly(2026, 11, 9),
-            [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A")], 95m);
+            [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A")]);
         _plans.GetActiveForUserAsync(TestUserId, Arg.Any<CancellationToken>()).Returns(active);
 
         var result = await _handler.Handle(new GetSuggestedPlansQuery(), CancellationToken.None);

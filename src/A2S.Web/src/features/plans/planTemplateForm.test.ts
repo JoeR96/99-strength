@@ -14,14 +14,13 @@ describe('snapToMonday', () => {
 });
 
 describe('buildApplyRequest', () => {
-  it('sends blank optional training maxes as null (pending) and the default start weight', () => {
-    const { request, errors } = buildApplyRequest(planV3Preview.inputs, { benchTm: '80', startWeightKg: '' }, '2026-11-23');
+  it('sends blank optional training maxes as null (pending)', () => {
+    const { request, errors } = buildApplyRequest(planV3Preview.inputs, { benchTm: '80' }, '2026-11-23');
 
     expect(errors).toEqual({});
     expect(request).toEqual({
       startDate: '2026-11-23',
       trainingMaxes: { benchTm: 80, inclineSmithTm: null, frontSquatTm: null },
-      startWeightKg: 95,
       confirmReplace: false,
     });
   });

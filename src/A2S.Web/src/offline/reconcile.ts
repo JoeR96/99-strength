@@ -4,7 +4,6 @@ import type { QueryClient } from '@tanstack/react-query';
 import { formatDayLabel } from '@/lib/localDate';
 import { habitKeys } from '@/hooks/useHabits';
 import { planKeys } from '@/hooks/usePlan';
-import { bodyWeightKeys } from '@/hooks/useBodyWeight';
 import { cardioTrackKeys } from '@/hooks/useCardioTracks';
 import { mobilityKeys } from '@/hooks/useMobilityRoutines';
 import type { OfflineOp } from './types';
@@ -16,11 +15,6 @@ export function invalidateFor(queryClient: QueryClient, op: OfflineOp): Promise<
       return Promise.all([
         queryClient.invalidateQueries({ queryKey: habitKeys.today(op.localDate) }),
         queryClient.invalidateQueries({ queryKey: [...habitKeys.all, 'history'] }),
-      ]);
-    case 'bodyweight.put':
-      return Promise.all([
-        queryClient.invalidateQueries({ queryKey: bodyWeightKeys.all }),
-        queryClient.invalidateQueries({ queryKey: habitKeys.today(op.localDate) }),
       ]);
     case 'plan.complete':
     case 'gym.finish':
@@ -38,6 +32,8 @@ export function invalidateFor(queryClient: QueryClient, op: OfflineOp): Promise<
       ]);
     case 'mobility.feedback':
       return queryClient.invalidateQueries({ queryKey: mobilityKeys.all });
+    default:
+      return Promise.resolve();
   }
 }
 
@@ -48,8 +44,6 @@ export function describeDrop(op: OfflineOp): string {
     case 'habit.increment':
     case 'habit.set':
       return `Couldn't save ${op.label ?? 'a habit'} for ${day}; the server refused it.`;
-    case 'bodyweight.put':
-      return `Couldn't save your ${op.payload.kg} kg weigh-in for ${day}; the server refused it.`;
     case 'plan.complete':
       return `Couldn't mark ${op.label ?? 'a session'} done for ${day}; the server refused it.`;
     case 'gym.finish':

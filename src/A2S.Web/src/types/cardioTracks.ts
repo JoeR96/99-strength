@@ -265,11 +265,10 @@ export interface TodayCardioDto {
 }
 
 /** A start-gate condition (the server sends the type as a string). */
-export type GateConditionType = 'TrendWeightAtOrBelow' | 'TrackAtOrAbove' | 'NoPainInAreas';
+export type GateConditionType = 'TrackAtOrAbove' | 'NoPainInAreas';
 
 export interface GateConditionDto {
   type: GateConditionType;
-  kg?: number | null;
   trackTemplateKey?: string | null;
   minutes?: number | null;
   intensity?: number | null;

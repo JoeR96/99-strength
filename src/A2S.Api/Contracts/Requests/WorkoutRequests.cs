@@ -122,9 +122,8 @@ public sealed record SetTrainingMaxRequest(decimal? TrainingMax, decimal? Recent
 /// <summary>A cardio exercise's level/incline and/or speed (null leaves a value as it is).</summary>
 public sealed record SetCardioSettingsRequest(decimal? Intensity, decimal? Speed);
 
-/// <summary>Apply a plan template: start date (snapped to Monday), training maxes by input key (null = pending), start weight.</summary>
+/// <summary>Apply a plan template: start date (snapped to Monday), training maxes by input key (null = pending).</summary>
 public sealed record ApplyPlanTemplateRequest(
     DateOnly? StartDate,
     IReadOnlyDictionary<string, decimal?>? TrainingMaxes,
-    decimal? StartWeightKg,
     bool ConfirmReplace = false);

@@ -59,7 +59,7 @@ public class StartSuggestedPlanCommandHandlerTests
             _plans, _workouts, _protocols, _routines, _habits, new SeedLibrary(), _unitOfWork, _currentUser, _clock);
     }
 
-    private static StartSuggestedPlanCommand Command(decimal startWeight = 95m) => new(100m, 140m, 60m, 180m, startWeight);
+    private static StartSuggestedPlanCommand Command() => new(100m, 140m, 60m, 180m);
 
     [Fact]
     public async Task Handle_WhenNotAuthenticated_ReturnsUnauthenticated()
@@ -74,7 +74,7 @@ public class StartSuggestedPlanCommandHandlerTests
     }
 
     [Fact]
-    public async Task Handle_CreatesOnePlanOneWorkoutThreeProtocolsTwoRoutinesFiveHabits_InOneSave()
+    public async Task Handle_CreatesOnePlanOneWorkoutThreeProtocolsTwoRoutinesFourHabits_InOneSave()
     {
         var result = await _handler.Handle(Command(), CancellationToken.None);
 
@@ -87,7 +87,7 @@ public class StartSuggestedPlanCommandHandlerTests
         _addedWorkouts.Should().ContainSingle();
         _addedProtocols.Should().HaveCount(3);
         _addedRoutines.Should().HaveCount(2);
-        _addedHabits.Should().HaveCount(5);
+        _addedHabits.Should().HaveCount(4);
         await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
 
         var plan = _addedPlans[0];
@@ -135,23 +135,17 @@ public class StartSuggestedPlanCommandHandlerTests
     }
 
     [Fact]
-    public async Task Handle_AddsThePhasesCheckpointsStartWeightAndAllowances()
+    public async Task Handle_AddsTheStartAndAllowances()
     {
-        var result = await _handler.Handle(Command(startWeight: 96.5m), CancellationToken.None);
+        var result = await _handler.Handle(Command(), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue(result.Error);
         var plan = _addedPlans.Single();
         plan.Name.Should().Be("Lumbridge Lard Shed");
         plan.StartDate.Should().Be(Mon16Nov2026);
-        plan.StartWeightKg.Should().Be(96.5m);
         plan.IsActive.Should().BeTrue();
         plan.Allowances.Should().Be(new WeeklyAllowances(1, 1));
-        plan.Phases.Select(p => p.Type).Should().Equal(PhaseType.Cut, PhaseType.Maintenance, PhaseType.Cut);
-        plan.Checkpoints.Select(c => (c.Date, c.TargetKg)).Should().Equal(
-            (new DateOnly(2026, 12, 7), 92m),
-            (new DateOnly(2026, 12, 21), 91m),
-            (new DateOnly(2027, 2, 1), 88m),
-            (new DateOnly(2027, 3, 8), 85m));
+        plan.Phases.Should().BeEmpty();
     }
 
     /// <summary>Review focus 1: started on a Wednesday, nothing is Missed before the Monday start.</summary>
@@ -168,7 +162,6 @@ public class StartSuggestedPlanCommandHandlerTests
 
         var monday = calendar.DayFor(plan, Mon16Nov2026, Array.Empty<Domain.ValueObjects.WorkoutActivity>());
         monday.Sessions.Should().ContainSingle().Which.Status.Should().Be(SessionStatus.Planned);
-        monday.Phase.Should().Be(PhaseType.Cut);
     }
 
     [Fact]
@@ -179,7 +172,6 @@ public class StartSuggestedPlanCommandHandlerTests
         _addedHabits.Select(h => (h.Name, h.Type, h.Target, h.Minimum, h.ExternalKey)).Should().Equal(
             ("Water (532ml bottle)", HabitType.Counter, 6m, 4m, "seed:water"),
             ("Walks", HabitType.Counter, 2m, 1m, "terran:walks"),
-            ("Morning weigh-in", HabitType.Numeric, 1m, 1m, "seed:weigh-in"),
             ("Mobility A done", HabitType.Checkbox, 1m, 1m, "seed:mobility-a"),
             ("Creatine (3–5g)", HabitType.Checkbox, 1m, 1m, "terran:creatine"));
     }
@@ -194,7 +186,7 @@ public class StartSuggestedPlanCommandHandlerTests
 
         await _handler.Handle(Command(), CancellationToken.None);
 
-        _addedHabits.Select(h => h.Name).Should().Equal("Water (532ml bottle)", "Morning weigh-in", "Mobility A done");
+        _addedHabits.Select(h => h.Name).Should().Equal("Water (532ml bottle)", "Mobility A done");
         walks.Target.Should().Be(3m, "the Terran target is kept, not overwritten");
         creatine.Archived.Should().BeFalse();
         _habits.Received(1).Update(creatine);
@@ -217,7 +209,7 @@ public class StartSuggestedPlanCommandHandlerTests
         _addedPlans.Should().ContainSingle();
         _addedWorkouts.Should().ContainSingle();
         _addedProtocols.Should().HaveCount(3);
-        _addedHabits.Should().HaveCount(5);
+        _addedHabits.Should().HaveCount(4);
         await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 
@@ -225,7 +217,7 @@ public class StartSuggestedPlanCommandHandlerTests
     public async Task Handle_WhileAPlanStartedUnderTheOldName_IsActive_ReturnsItWithoutCreatingAnother()
     {
         var legacy = TrainingPlan.Create(TestUserId, "Cut to 85 — Nov 2026", new DateOnly(2026, 11, 16),
-            [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "A")], 95m);
+            [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "A")]);
         _plans.GetActiveForUserAsync(TestUserId, Arg.Any<CancellationToken>()).Returns(legacy);
 
         var result = await _handler.Handle(Command(), CancellationToken.None);
@@ -241,7 +233,7 @@ public class StartSuggestedPlanCommandHandlerTests
     public async Task Handle_WithAnotherActivePlan_DeactivatesIt()
     {
         var other = TrainingPlan.Create(TestUserId, "Old plan", new DateOnly(2026, 10, 5),
-            [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "A")], 97m);
+            [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "A")]);
         _plans.GetActiveForUserAsync(TestUserId, Arg.Any<CancellationToken>()).Returns(other);
 
         var result = await _handler.Handle(Command(), CancellationToken.None);

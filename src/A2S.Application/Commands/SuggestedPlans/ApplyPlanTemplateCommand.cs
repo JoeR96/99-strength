@@ -21,7 +21,6 @@ public sealed record ApplyPlanTemplateCommand(
     string Key,
     DateOnly? StartDate,
     IReadOnlyDictionary<string, decimal?>? TrainingMaxes,
-    decimal? StartWeightKg,
     bool ConfirmReplace) : ICommand<Result<StartSuggestedPlanResult>>;
 
 public sealed class ApplyPlanTemplateCommandHandler : IRequestHandler<ApplyPlanTemplateCommand, Result<StartSuggestedPlanResult>>
@@ -61,7 +60,7 @@ public sealed class ApplyPlanTemplateCommandHandler : IRequestHandler<ApplyPlanT
             return Result.Failure<StartSuggestedPlanResult>($"No plan template '{request.Key}'.", ErrorCode.NotFound);
         }
 
-        var inputs = PlanTemplateInputBinder.Bind(template, request.TrainingMaxes, request.StartWeightKg, request.StartDate, _clock.Today());
+        var inputs = PlanTemplateInputBinder.Bind(template, request.TrainingMaxes, request.StartDate, _clock.Today());
         if (inputs.IsFailure)
         {
             return Result.Failure<StartSuggestedPlanResult>(inputs.Error, ErrorCode.ValidationFailed);
@@ -79,15 +78,12 @@ public static class PlanTemplateInputBinder
         LocalDates.ComingMonday(requested is { } date && date > today ? date : today);
 
     public static Result<PlanTemplateInputs> Bind(
-        IPlanTemplate template, IReadOnlyDictionary<string, decimal?>? values, decimal? startWeightKg, DateOnly? startDate, DateOnly today)
+        IPlanTemplate template, IReadOnlyDictionary<string, decimal?>? values, DateOnly? startDate, DateOnly today)
     {
         var bound = new Dictionary<string, decimal?>(StringComparer.OrdinalIgnoreCase);
-        decimal startWeight = template.DefaultStartWeightKg;
         foreach (var input in template.Inputs)
         {
-            decimal? value = input.Key == "startWeightKg"
-                ? startWeightKg ?? input.Default
-                : values is not null && values.TryGetValue(input.Key, out var given) ? given : null;
+            decimal? value = values is not null && values.TryGetValue(input.Key, out var given) ? given : null;
 
             if (value is null)
             {
@@ -106,12 +102,8 @@ public static class PlanTemplateInputBinder
             }
 
             bound[input.Key] = value;
-            if (input.Key == "startWeightKg")
-            {
-                startWeight = value.Value;
-            }
         }
 
-        return Result.Success(new PlanTemplateInputs(bound, startWeight, StartDate(startDate, today)));
+        return Result.Success(new PlanTemplateInputs(bound, StartDate(startDate, today)));
     }
 }

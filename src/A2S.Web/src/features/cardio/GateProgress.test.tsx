@@ -7,10 +7,9 @@ describe('GateProgress', () => {
   it('lists each condition with its progress and no Start while any is unmet', () => {
     render(<GateProgress trackName="Walk → run" gate={runningGate(false)} onStart={vi.fn()} />);
 
-    expect(screen.getByText(/Not started — gate · 0 of 3 met/)).toBeInTheDocument();
-    expect(screen.getByText('Trend 91.3 kg, 1.3 kg to go')).toBeInTheDocument();
+    expect(screen.getByText(/Not started — gate · 0 of 2 met/)).toBeInTheDocument();
     expect(screen.getByText('1 of 2 weeks')).toBeInTheDocument();
-    expect(screen.getAllByText('(not met yet)', { exact: false })).toHaveLength(3);
+    expect(screen.getAllByText('(not met yet)', { exact: false })).toHaveLength(2);
     expect(screen.queryByRole('button', { name: /Start/ })).not.toBeInTheDocument();
   });
 

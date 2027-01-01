@@ -10,12 +10,11 @@
 import type { LocalDate } from '@/lib/localDate';
 import type { IncrementHabitRequest, SetHabitLogRequest } from '@/types/habits';
 import type { CompleteSessionRequest } from '@/types/plan';
-import type { RecordBodyWeightRequest } from '@/types/bodyWeight';
 import type { FinishGymSessionRequest } from '@/types/gym';
 import type { LogTrackSessionRequest } from '@/types/cardioTracks';
 import type { DrillFeedbackRequest } from '@/types/mobility';
 
-export type OfflineOpKind = 'habit.increment' | 'habit.set' | 'bodyweight.put' | 'plan.complete' | 'gym.finish' | 'cardio.log' | 'mobility.feedback';
+export type OfflineOpKind = 'habit.increment' | 'habit.set' | 'plan.complete' | 'gym.finish' | 'cardio.log' | 'mobility.feedback';
 
 interface OpBase {
   /**
@@ -43,12 +42,6 @@ export interface HabitSetOp extends OpBase {
   kind: 'habit.set';
   target: { habitId: string };
   payload: SetHabitLogRequest;
-}
-
-export interface BodyWeightPutOp extends OpBase {
-  kind: 'bodyweight.put';
-  target: Record<string, never>;
-  payload: RecordBodyWeightRequest;
 }
 
 export interface PlanCompleteOp extends OpBase {
@@ -84,7 +77,7 @@ export interface MobilityFeedbackOp extends OpBase {
   payload: DrillFeedbackRequest;
 }
 
-export type OfflineOp = HabitIncrementOp | HabitSetOp | BodyWeightPutOp | PlanCompleteOp | GymFinishOp | CardioLogOp | MobilityFeedbackOp;
+export type OfflineOp = HabitIncrementOp | HabitSetOp | PlanCompleteOp | GymFinishOp | CardioLogOp | MobilityFeedbackOp;
 
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 

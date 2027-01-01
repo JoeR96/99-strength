@@ -77,7 +77,7 @@ public class GymModePlanTests
     [Fact]
     public void LinkCompletionToHevy_StoresTheId_SoTheSameHevyWorkoutDedupes()
     {
-        var plan = TrainingPlan.Create(Owner, "Cut", Mon16Nov, [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A")], 95m);
+        var plan = TrainingPlan.Create(Owner, "Cut", Mon16Nov, [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A")]);
         var completion = plan.CompleteSession(Mon16Nov, SessionKind.Lift, CompletionSource.Manual, DayNumber.Day1, recordedAt: RecordedAt);
 
         var linked = plan.LinkCompletionToHevy(completion.Id, " hevy-1 ");
@@ -92,7 +92,7 @@ public class GymModePlanTests
     [Fact]
     public void LinkCompletionToHevy_NeverOverwritesADifferentId()
     {
-        var plan = TrainingPlan.Create(Owner, "Cut", Mon16Nov, [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A")], 95m);
+        var plan = TrainingPlan.Create(Owner, "Cut", Mon16Nov, [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A")]);
         var completion = plan.CompleteSession(Mon16Nov, SessionKind.Lift, CompletionSource.Manual, DayNumber.Day1, recordedAt: RecordedAt);
         plan.LinkCompletionToHevy(completion.Id, "hevy-1");
 
