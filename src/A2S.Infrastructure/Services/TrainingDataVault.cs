@@ -34,6 +34,7 @@ public sealed class TrainingDataVault : ITrainingDataVault
         ("HabitLogs", OwnRow),
         ("BodyWeightEntries", OwnRow),
         ("ReadinessEntries", OwnRow),
+        ("MobilityChecks", OwnRow),
         ("FinisherSchedules", OwnRow),
         ("HevyWorkoutSnapshots", OwnRow),
         ("HevyWorkoutPosts", OwnRow),

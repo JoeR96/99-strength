@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using A2S.Application.DTOs;
+using A2S.Application.Mobility;
 using A2S.Application.Readiness;
 using A2S.Domain.Aggregates.Cardio;
 using A2S.Tests.Shared;
@@ -46,6 +47,26 @@ public class CoachSignalsControllerTests
         var keep = await client.PutAsJsonAsync("/api/v1/readiness/2026-11-22/finisher", new { keep = true });
 
         keep.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
+    }
+
+    [Fact]
+    public async Task MobilityCheck_SavesOncePerDay_AndListsOldestFirst()
+    {
+        var client = _factory.CreateAuthenticatedClient($"user_{Guid.NewGuid():N}");
+        await client.PutAsJsonAsync("/api/v1/mobility-checks/2026-11-22", new { earToWallCm = 14, oneLegBridgeSeconds = new { left = 20, right = 30 } });
+        await client.PutAsJsonAsync("/api/v1/mobility-checks/2026-10-25", new { deepSquatSeconds = 35 });
+        var again = await client.PutAsJsonAsync("/api/v1/mobility-checks/2026-11-22", new { earToWallCm = 13.5, oneLegBridgeSeconds = new { left = 25 } });
+        var tooLong = await client.PutAsJsonAsync("/api/v1/mobility-checks/2026-11-22", new { deepSquatSeconds = 121 });
+        var empty = await client.PutAsJsonAsync("/api/v1/mobility-checks/2026-11-23", new { });
+
+        var checks = await client.GetFromJsonAsync<List<MobilityCheckDto>>("/api/v1/mobility-checks");
+
+        again.StatusCode.Should().Be(HttpStatusCode.OK);
+        tooLong.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
+        empty.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
+        checks!.Select(c => c.Date).Should().Equal(new DateOnly(2026, 10, 25), new DateOnly(2026, 11, 22));
+        checks[1].Results.EarToWallCm.Should().Be(13.5m);
+        checks[1].Results.OneLegBridgeSeconds.Should().Be(new SidePairDto(25, null));
     }
 
     [Fact]

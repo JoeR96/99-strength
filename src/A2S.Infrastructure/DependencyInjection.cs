@@ -74,6 +74,7 @@ public static class DependencyInjection
         services.AddScoped<IHabitRepository, HabitRepository>();
         services.AddScoped<IBodyWeightRepository, BodyWeightRepository>();
         services.AddScoped<IReadinessRepository, ReadinessRepository>();
+        services.AddScoped<IMobilityCheckRepository, MobilityCheckRepository>();
         services.AddSingleton<HabitStreakService>();
         services.AddSingleton<TrendService>();
         services.AddScoped<IPlanCheckpointSource, TrainingPlanCheckpointSource>();

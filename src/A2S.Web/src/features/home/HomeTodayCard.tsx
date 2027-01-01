@@ -7,6 +7,9 @@ import { primeAudio } from '@/features/routines/playerEffects';
 import { primeVoice } from '@/features/routines/playerVoice';
 import { routineMinutes } from '@/features/routines/routinePlayer';
 import { useHomeHistory, useHomeSessions } from '@/hooks/useHomeSessions';
+import { ListGroup, ListRow } from '@/components/ui/list-group';
+import { useMobilityChecks } from '@/hooks/useMobilityChecks';
+import { checkIsDue } from './mobilityChecks';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import type { HomeSessionKey, MobilityRoutineDto } from '@/types/mobility';
 import { drillInfo } from './drills';
@@ -19,6 +22,18 @@ const WHY: Record<HomeSessionKey, string> = {
   whole: 'A bit of everything, with hamstrings and calves.',
 };
 const HERO: Record<HomeSessionKey, string> = { pelvis: 'Bridge hold', posture: 'Puppy pose', whole: 'Half-kneeling hip flexor' };
+
+/** One row, only while the four-weekly check is due. */
+export function CheckDueRow() {
+  const today = useLocalToday();
+  const checks = useMobilityChecks();
+  if (!checks.data || !checkIsDue(checks.data, today)) return null;
+  return (
+    <ListGroup>
+      <ListRow label={checks.data.length ? 'Mobility check is due' : 'Do your first mobility check'} description="5 measurements, about 6 min" to="/mobility-check" />
+    </ListGroup>
+  );
+}
 
 export function HomeTodayCard({ scheduled }: { scheduled: MobilityRoutineDto[] }) {
   const today = useLocalToday();
