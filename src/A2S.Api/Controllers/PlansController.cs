@@ -224,7 +224,8 @@ public class PlansController : ControllerBase
             request.HevyWorkoutId,
             request.CardioTrackId,
             request.CompletedAsPrescribed,
-            DurationMinutes: request.DurationMinutes);
+            DurationMinutes: request.DurationMinutes,
+            Work: request.Work);
         var result = await _mediator.Send(command, cancellationToken);
         return result.IsFailure ? result.ToProblemResult() : Ok(result.Value);
     }

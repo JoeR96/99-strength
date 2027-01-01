@@ -106,6 +106,23 @@ public class SessionCompletionConfiguration : IEntityTypeConfiguration<SessionCo
 
         builder.Ignore(c => c.DrillTicks);
 
+        var workConverter = new ValueConverter<List<DrillWork>?, string?>(
+            v => v == null ? null : JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
+            v => v == null ? null : JsonSerializer.Deserialize<List<DrillWork>>(v, (JsonSerializerOptions?)null));
+
+        var workComparer = new ValueComparer<List<DrillWork>?>(
+            (a, b) => (a == null && b == null) || (a != null && b != null && a.SequenceEqual(b)),
+            v => v == null ? 0 : v.Aggregate(17, (hash, w) => hash * 31 + w.GetHashCode()),
+            v => v == null ? null : v.ToList());
+
+        builder.Property<List<DrillWork>?>("_work")
+            .HasColumnName("Work")
+            .HasColumnType("jsonb")
+            .HasConversion(workConverter, workComparer)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
+
+        builder.Ignore(c => c.Work);
+
         builder.HasIndex("TrainingPlanId", nameof(SessionCompletion.HevyWorkoutId))
             .IsUnique()
             .HasFilter("\"HevyWorkoutId\" IS NOT NULL");

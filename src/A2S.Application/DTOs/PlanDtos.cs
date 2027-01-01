@@ -76,7 +76,14 @@ public sealed record SessionCompletionDto(
     CardioLogDto? Cardio,
     IReadOnlyList<bool>? DrillTicks,
     Guid? CardioTrackId = null,
-    int? DurationMinutes = null);
+    int? DurationMinutes = null,
+    IReadOnlyList<DrillWorkDto>? Work = null);
+
+/// <summary>What one drill added in a home session: seconds on one side, and sets on both sides together.</summary>
+public sealed record DrillWorkDto(string Drill, string? Area, int Seconds, int Sets);
+
+/// <summary>A finished home session, from any of the person's plans. <c>RoutineName</c> is null once the routine is deleted.</summary>
+public sealed record HomeSessionLogDto(Guid Id, DateOnly Date, Guid? RoutineId, string? RoutineName, int? Minutes, IReadOnlyList<DrillWorkDto>? Work);
 
 public sealed record AllowanceUseDto(DateOnly Date, AllowanceKind Kind);
 
@@ -180,7 +187,8 @@ public sealed record MobilityRoutineDto(
     MobilityRoutineKind Kind = MobilityRoutineKind.Stretch,
     string? FollowAlongUrl = null,
     IReadOnlyList<DrillProgressionEntryDto>? RecentChanges = null,
-    bool CanUndo = false);
+    bool CanUndo = false,
+    string? HomeSession = null);
 
 /// <summary>What recording a session's drill feedback returns: the routine now, and the changes it made.</summary>
 public sealed record DrillFeedbackResultDto(MobilityRoutineDto Routine, IReadOnlyList<DrillProgressionEntryDto> Changes);
