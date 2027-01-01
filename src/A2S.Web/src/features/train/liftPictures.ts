@@ -102,6 +102,7 @@ import plateLoadedLateralRaisePeak from '@repdb/exercises/images/flat/plate-load
 import pullUpPeak from '@repdb/exercises/images/flat/pull-up-peak.webp';
 import pushUpPeak from '@repdb/exercises/images/flat/push-up-peak.webp';
 import rackPullStart from '@repdb/exercises/images/flat/rack-pull-start.webp';
+import reverseCrunchesPeak from '@repdb/exercises/images/flat/reverse-crunches-peak.webp';
 import reverseGripLatPulldownPeak from '@repdb/exercises/images/flat/reverse-grip-lat-pulldown-peak.webp';
 import romanianDeadliftPeak from '@repdb/exercises/images/flat/romanian-deadlift-peak.webp';
 import seatedBarbellOverheadPressPeak from '@repdb/exercises/images/flat/seated-barbell-overhead-press-peak.webp';
@@ -285,6 +286,7 @@ const PICTURES: Record<string, string> = {
   'Seated Calf Raise': seatedCalfRaisePeak,
   'Cable Core Palloff Press': cablePallofPressPeak,
   'Cable Crunch': cableCrunchPeak,
+  'Reverse Crunch': reverseCrunchesPeak,
   'Crunch (Machine)': machineSeatedCrunchPeak,
   'Hanging Leg Raise': hangingLegRaisePeak,
   'Hanging Knee Raise': hangingKneeRaisePeak,

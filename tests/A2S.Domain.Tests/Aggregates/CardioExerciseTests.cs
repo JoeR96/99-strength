@@ -100,6 +100,40 @@ public class CardioExerciseTests
     }
 
     [Fact]
+    public void CompleteDay_SpinIntervals_MoveOnWithoutTouchingTheStairs_ThoughBothAreHard()
+    {
+        static Exercise Spin(DayNumber day, CardioLane lane, CardioLadderKind ladder) =>
+            Exercise.CreateWithCardioStageProgression("Spinning", day, 2, "213AB238", lane, ladder);
+        var workout = Workout.Create(TestUserId, "Cardio", ProgramVariant.FourDay,
+        [
+            Lift("Squat", DayNumber.Day1), Spin(DayNumber.Day1, CardioLane.Easy, CardioLadderKind.EasySpin),
+            Lift("Bench", DayNumber.Day2), Spin(DayNumber.Day2, CardioLane.Hard, CardioLadderKind.SpinIntervals),
+            Lift("Front", DayNumber.Day3), Spin(DayNumber.Day3, CardioLane.Easy, CardioLadderKind.EasySpin),
+            Lift("Incline", DayNumber.Day4),
+            Exercise.CreateWithCardioStageProgression("Stair Machine (Floors)", DayNumber.Day4, 2, "4377A52B", CardioLane.Hard, CardioLadderKind.SteadyStairs)
+        ]);
+        workout.Start();
+        workout.SetCardioSettings(Cardio(workout, DayNumber.Day1).Id, 6m, null);
+        workout.SetCardioSettings(Cardio(workout, DayNumber.Day2).Id, 12m, null);
+        workout.SetCardioSettings(Cardio(workout, DayNumber.Day4).Id, 7m, null);
+
+        workout.CompleteDay(DayNumber.Day1, [Session(Cardio(workout, DayNumber.Day1), EffortRating.Easy)]);
+        workout.CompleteDay(DayNumber.Day2, [Session(Cardio(workout, DayNumber.Day2), EffortRating.Easy)]);
+
+        BlockText(workout, DayNumber.Day2).Should().Contain("L13");
+        BlockText(workout, DayNumber.Day3).Should().Be(BlockText(workout, DayNumber.Day1)).And.Contain("20 min @ level 7");
+        BlockText(workout, DayNumber.Day4).Should().Contain("25 min @ level 7");
+    }
+
+    [Fact]
+    public void A_ladder_on_the_wrong_lane_is_refused()
+    {
+        var act = () => Exercise.CreateWithCardioStageProgression("Spinning", DayNumber.Day1, 2, "213AB238", CardioLane.Hard, CardioLadderKind.EasySpin);
+
+        act.Should().Throw<BusinessRuleViolationException>();
+    }
+
+    [Fact]
     public void Undo_RestoresLaneSiblingToo()
     {
         var workout = Week();

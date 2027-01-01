@@ -79,7 +79,7 @@ What the phone keeps, and how a write sent twice is still done once.
 ## Plan templates
 
 Templates live in `src/A2S.Application/SuggestedPlans/` as classes implementing `IPlanTemplate`
-(`CutTo85Template`, shown as "Lumbridge Lard Shed" but still keyed `cut-to-85`; `PlanV3BaseBuildTransition`); `PlanTemplates.All` finds them by reflection, so a new
+(`CutTo85Template`, shown as "Lumbridge Lard Shed" but still keyed `cut-to-85`; `PlanV3BaseBuildTransition`; `CamelotConditioning`, `plan-v4`); `PlanTemplates.All` finds them by reflection, so a new
 template is one new class plus tests. `Build(PlanTemplateInputs)` is pure and returns a
 `SuggestedPlanSpec` (exercises with `SupersetGroup`/`Tier`/`TrainingMaxPending`, schedule slots with
 `WarmUp`, `FinisherSpec` (track key or `FixedActivity`) and `CardioTrack`, routines, track template keys,
@@ -88,6 +88,8 @@ API: `GET /api/v1/plans/templates[?startDate=]`, `GET /api/v1/plans/templates/{k
 `POST /api/v1/plans/templates/{key}/apply` (409 until `confirmReplace` when another plan is active).
 "Already started" matches the active plan by name: the template's `Name` or one of its `PreviousNames`
 (`PlanTemplates.IsSamePlan`), so a plan created as "Cut to 85 — Nov 2026" is still recognised after the rename.
+A cardio exercise request picks its ladder with `CardioLadder` (`CardioLadderKind`, presets in `CardioLanes`); without one it
+gets its lane's default. Ladders on the same lane progress together only when they are the same machine (Hevy template id).
 A renamed plan (below) is no longer recognised, so applying the template again asks to replace it.
 
 Plans can be renamed: `TrainingPlan.Rename` (non-blank, trimmed, ≤ 200) via `RenamePlanCommand` →

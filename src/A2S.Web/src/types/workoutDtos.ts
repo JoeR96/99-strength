@@ -115,6 +115,7 @@ export interface CardioStageProgressionDto extends ExerciseProgressionDto {
   lane: "Hard" | "Easy";
   stageNumber: number;
   stageName: string;
+  kind?: "Continuous" | "Intervals";
   prescription: string;
   /** The level/incline (or the walk's speed) is not set yet; gym mode asks for it. */
   isSettingsPending: boolean;

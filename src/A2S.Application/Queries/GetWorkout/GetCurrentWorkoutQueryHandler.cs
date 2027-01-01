@@ -165,6 +165,7 @@ public sealed class GetCurrentWorkoutQueryHandler : IRequestHandler<GetCurrentWo
                 Lane = data.CardioLane?.ToString() ?? string.Empty,
                 StageNumber = data.CardioStageNumber ?? 0,
                 StageName = data.CardioStageName ?? string.Empty,
+                Kind = progression.CalculateCardioBlock()?.Kind.ToString() ?? string.Empty,
                 Prescription = data.CardioPrescription ?? string.Empty,
                 IsSettingsPending = progression.IsCardioSettingsPending,
                 IntensityUnit = progression.CalculateCardioBlock()?.IntensityUnit.ToString() ?? string.Empty,

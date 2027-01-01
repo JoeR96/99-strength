@@ -66,7 +66,7 @@ export function CardioSettingsDialog({ open, workoutId, exerciseId, name, block,
   const [speed, setSpeed] = useState(() => (block.speed != null ? String(block.speed) : ''));
   const [error, setError] = useState<string | null>(null);
   const save = useSetCardioSettings();
-  const levelLabel = pending || block.kind === 'Intervals' ? 'Hard level' : 'Level';
+  const levelLabel = block.kind === 'Intervals' ? 'Hard level' : 'Level';
 
   const keepOnPhone = (values: CardioSettingsValues) => {
     onChosen?.(values);
@@ -105,11 +105,13 @@ export function CardioSettingsDialog({ open, workoutId, exerciseId, name, block,
     );
   };
 
-  const title = pending ? (walk ? 'Set up your walk' : 'Pick your hard level') : 'Change settings';
+  const title = pending ? (walk ? 'Set up your walk' : block.kind === 'Intervals' ? 'Pick your hard level' : 'Pick your level') : 'Change settings';
   const description = pending
     ? walk
       ? `${name}: pick a speed for a brisk walk where you can still talk in full sentences. The incline starts at ${STARTING_INCLINE} %.`
-      : `${name}, ${block.stageName.toLowerCase()}: pick a level you could hold for 2 hard minutes, 4 times.`
+      : block.kind === 'Intervals'
+        ? `${name}, ${block.stageName.toLowerCase()}: pick a level you could hold for every hard round.`
+        : `${name}: pick a level where you can still talk in full sentences.`
     : `${name}: the change is kept in its progression history.`;
 
   return (

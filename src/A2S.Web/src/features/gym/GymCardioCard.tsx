@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import type { Effort } from '@/types/gym';
 import type { GymCardio, GymCardioChange } from './gymCardio';
+import { settingsPrompt } from './gymCardio';
 import { EFFORTS, numberOrNull } from './gymInputs';
 import { CardioSettingsDialog, type CardioSettingsValues } from './CardioSettingsDialog';
 
@@ -44,6 +45,7 @@ export function GymCardioCard({ item, workoutId, onChange, onEffort, onTick, onS
   const { block } = item;
   const id = item.exerciseId;
   const hard = item.lane === 'Hard';
+  const stairs = hard && /stair/i.test(item.name);
   const pending = block.isSettingsPending;
   const ticked = item.totalSeconds !== undefined;
   const showLog = !pending && (hard || ticked);
@@ -78,7 +80,7 @@ export function GymCardioCard({ item, workoutId, onChange, onEffort, onTick, onS
         </div>
       ) : (
         <>
-          {pending && <p className="mt-2 text-sm text-foreground">{hard ? 'Pick your hard level first.' : 'Set your speed and incline first.'}</p>}
+          {pending && <p className="mt-2 text-sm text-foreground">{settingsPrompt(block)}.</p>}
 
           {hard ? (
             (pending || onStart) && (
@@ -119,7 +121,7 @@ export function GymCardioCard({ item, workoutId, onChange, onEffort, onTick, onS
 
           {showLog && (
             <>
-              <div className={cn('mt-3 grid gap-2', hard ? 'grid-cols-2' : 'grid-cols-1')}>
+              <div className={cn('mt-3 grid gap-2', stairs ? 'grid-cols-2' : 'grid-cols-1')}>
                 <div>
                   <Label htmlFor={`cardio-minutes-${id}`}>Total min</Label>
                   <Input
@@ -132,7 +134,7 @@ export function GymCardioCard({ item, workoutId, onChange, onEffort, onTick, onS
                     onChange={(e) => onChange({ totalSeconds: Math.round((numberOrNull(e.target.value) ?? 0) * 60) })}
                   />
                 </div>
-                {hard && (
+                {stairs && (
                   <div>
                     <Label htmlFor={`cardio-floors-${id}`}>Floors</Label>
                     <Input

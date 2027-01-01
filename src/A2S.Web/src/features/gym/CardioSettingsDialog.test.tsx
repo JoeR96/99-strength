@@ -52,6 +52,14 @@ describe('CardioSettingsDialog', () => {
     await waitFor(() => expect(save).toHaveBeenCalledWith('w-v3', 'v3-stairs', { intensity: 6 }));
   });
 
+  it('asks for a talking pace, not a hard level, on a steady block', () => {
+    renderDialog({ ...stairStage1Block, intensity: null, isSettingsPending: true }, 'v3-stairs');
+
+    expect(screen.getByRole('dialog')).toHaveTextContent('Pick your level');
+    expect(screen.getByRole('dialog')).toHaveTextContent('you can still talk in full sentences');
+    expect(screen.getByLabelText('Level')).toBeInTheDocument();
+  });
+
   it('with no signal, the first walk setup is kept on the phone and nothing is sent', () => {
     setOnline(false);
     const onChosen = vi.fn();
@@ -80,7 +88,7 @@ describe('CardioSettingsDialog', () => {
   it('asks for the hard level at stage 2 with the suggestion prefilled', async () => {
     const onClose = renderDialog(stairStage2PendingBlock, 'v3-stairs');
 
-    expect(screen.getByRole('dialog')).toHaveTextContent('a level you could hold for 2 hard minutes, 4 times');
+    expect(screen.getByRole('dialog')).toHaveTextContent('a level you could hold for every hard round');
     expect(screen.getByLabelText('Hard level')).toHaveValue(8);
     expect(screen.queryByLabelText('Speed (km/h)')).not.toBeInTheDocument();
     fireEvent.click(screen.getByTestId('cardio-settings-save'));

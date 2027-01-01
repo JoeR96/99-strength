@@ -204,10 +204,14 @@ public sealed class Workout : AggregateRoot<WorkoutId>
             .ToList();
     }
 
-    /// <summary>The other cardio exercises on the same lane as <paramref name="exercise"/> (none for a lift).</summary>
+    /// <summary>
+    /// The other cardio exercises on the same lane and machine as <paramref name="exercise"/> (none for a lift): hard
+    /// spin intervals and hard stairs each keep their own progress.
+    /// </summary>
     private IEnumerable<Exercise> CardioLaneSiblings(Exercise exercise) =>
         exercise.Progression is CardioStageStrategy source
-            ? _exercises.Where(e => e.Id != exercise.Id && e.Progression is CardioStageStrategy other && other.Lane == source.Lane)
+            ? _exercises.Where(e => e.Id != exercise.Id && e.ExternalTemplateId == exercise.ExternalTemplateId
+                && e.Progression is CardioStageStrategy other && other.Lane == source.Lane)
             : [];
 
     /// <summary>A lane progresses once across all its days: copies this cardio exercise's state to its lane siblings.</summary>

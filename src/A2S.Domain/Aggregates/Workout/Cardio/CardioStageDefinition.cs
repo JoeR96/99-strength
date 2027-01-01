@@ -9,6 +9,16 @@ public enum CardioLane
     Easy = 2
 }
 
+/// <summary>A shipped ladder. The first two are their lane's default; the rest are asked for by name.</summary>
+public enum CardioLadderKind
+{
+    StairClimber = 1,
+    InclineWalk = 2,
+    SpinIntervals = 3,
+    EasySpin = 4,
+    SteadyStairs = 5
+}
+
 public enum CardioStageKind
 {
     Continuous = 1,
@@ -31,7 +41,8 @@ public record CardioSegment(int Minutes, decimal Level);
 
 /// <summary>
 /// One stage of a cardio ladder. A step up moves along <see cref="Axis"/>; past its end the
-/// stage repeats (<see cref="RepeatsAtTop"/>) or the next stage is entered.
+/// stage repeats (<see cref="RepeatsAtTop"/>) or the next stage is entered. <see cref="IntensitySteps"/> ends an intensity
+/// stage after that many steps, whatever level it was entered at.
 /// </summary>
 public record CardioStageDefinition(
     string Name,
@@ -51,4 +62,5 @@ public record CardioStageDefinition(
     decimal? IntensityCap,
     decimal? SpeedStepOnEntry,
     bool RepeatsAtTop,
-    decimal? RecoveryLevel);
+    decimal? RecoveryLevel,
+    int? IntensitySteps = null);

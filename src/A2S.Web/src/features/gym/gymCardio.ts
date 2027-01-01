@@ -1,6 +1,6 @@
 /**
- * Gym mode's cardio exercises (Plan v3: the stair climber is the hard lane, the incline walk the easy
- * lane). Each is one item after the lifts: its block (warm-up → work → cool-down) from the week plan,
+ * Gym mode's cardio exercises (hard lane: stairs or spin intervals; easy lane: an incline walk or an
+ * easy ride). Each is one item after the lifts: its block (warm-up → work → cool-down) from the week plan,
  * then how it went. An item is done once Easy / Solid / Brutal is chosen, and only done items are sent,
  * so a cardio exercise left alone keeps its progression. Pure steps, like `gymSession.ts`.
  */
@@ -39,10 +39,16 @@ export interface GymCardio {
 
 export type GymCardioChange = Partial<Pick<GymCardio, 'finished' | 'pain' | 'totalSeconds' | 'workMinutes' | 'intensity' | 'speed' | 'floors'>>;
 
+/** What a block with blank settings asks for. */
+export function settingsPrompt(block: Pick<PlannedCardioBlockDto, 'intensityUnit' | 'kind'>): string {
+  if (block.intensityUnit !== 'Level') return 'Set speed and incline first';
+  return block.kind === 'Intervals' ? 'Set the hard level first' : 'Set the level first';
+}
+
 /** A cardio block in one line for lists and previews: the block's text, or what to set first. */
 export function cardioBlockLine(block: PlannedCardioBlockDto): string {
   if (!block.isSettingsPending) return block.text;
-  return block.lane === 'Hard' ? 'Set the hard level first' : 'Set speed and incline first';
+  return settingsPrompt(block);
 }
 
 export function cardioFromPlan(e: PlannedExerciseDto & { cardioBlock: PlannedCardioBlockDto }): GymCardio {

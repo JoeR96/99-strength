@@ -28,9 +28,9 @@ public class PlanV3TemplateTests
         new Dictionary<string, decimal?> { ["benchTm"] = benchTm }, Mon23Nov2026));
 
     [Fact]
-    public void Both_templates_are_registered()
+    public void All_templates_are_registered_newest_last()
     {
-        PlanTemplates.All.Select(t => t.Key).Should().Equal(CutTo85Nov2026.Key, PlanV3BaseBuildTransition.TemplateKey);
+        PlanTemplates.All.Select(t => t.Key).Should().Equal(CutTo85Nov2026.Key, PlanV3BaseBuildTransition.TemplateKey, CamelotConditioning.TemplateKey);
     }
 
     [Fact]

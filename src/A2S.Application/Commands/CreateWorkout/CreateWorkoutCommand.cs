@@ -72,4 +72,8 @@ public sealed record CreateExerciseRequest
     /// <summary>CardioStage only (required there): Hard = stair climber, Easy = incline walk.</summary>
     [JsonConverter(typeof(JsonStringEnumConverter<CardioLane>))]
     public CardioLane? CardioLane { get; init; }
+
+    /// <summary>CardioStage only: a ladder on that lane other than its default, e.g. SpinIntervals.</summary>
+    [JsonConverter(typeof(JsonStringEnumConverter<CardioLadderKind>))]
+    public CardioLadderKind? CardioLadder { get; init; }
 }

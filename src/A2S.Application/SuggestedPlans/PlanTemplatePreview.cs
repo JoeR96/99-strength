@@ -48,7 +48,7 @@ public static class PlanTemplatePreview
                 day,
                 slot.WarmUp,
                 FinisherText(slot.Finisher),
-                Estimate(exercises).TotalMinutes,
+                Estimate(exercises).TotalMinutes + CardioMinutes(exercises),
                 exercises.Select(x => new TemplateExercisePreviewDto(
                     x.Slot, x.Request.TemplateName, Prescription(x.Request), Progression(x.Request),
                     spec.ExerciseNotes.TryGetValue(x.Request.TemplateName, out var note) ? note : null)).ToList());
@@ -157,7 +157,7 @@ public static class PlanTemplatePreview
     {
         if (e.ProgressionType == CardioStageStrategy.TypeName)
         {
-            return StartingBlock(e.CardioLane ?? CardioLane.Hard).Text;
+            return StartingText(e);
         }
 
         if (e.ProgressionType == "Linear")
@@ -179,9 +179,28 @@ public static class PlanTemplatePreview
         _ => "Reps per set"
     };
 
-    /// <summary>The block a new cardio exercise on <paramref name="lane"/> starts at.</summary>
-    private static PlannedCardioBlock StartingBlock(CardioLane lane) =>
-        CardioStageStrategy.Create(lane == CardioLane.Easy ? CardioLanes.InclineWalk() : CardioLanes.StairClimber()).CalculateCardioBlock();
+    /// <summary>Time on the machines the day finishes with, in the first session.</summary>
+    private static int CardioMinutes(List<SlotExercise> exercises) =>
+        exercises.Where(x => x.Request.ProgressionType == CardioStageStrategy.TypeName).Sum(x => (int)Math.Ceiling((decimal)StartingBlock(x.Request).TotalMinutes));
+
+    private static PlannedCardioBlock StartingBlock(CreateExerciseRequest e)
+    {
+        var preset = e.CardioLadder is { } ladder ? CardioLanes.For(ladder) : CardioLanes.Default(e.CardioLane ?? CardioLane.Hard);
+        return CardioStageStrategy.Create(preset).CalculateCardioBlock();
+    }
+
+    /// <summary>The session a new cardio exercise starts at; the level is asked first, so it is left out while blank.</summary>
+    private static string StartingText(CreateExerciseRequest e)
+    {
+        var block = StartingBlock(e);
+        if (e.CardioLadder is null)
+        {
+            return block.Text;
+        }
+
+        var work = block.Intervals is { } i ? $"{i.Rounds} × {i.HardMinutes} min hard, {i.EasyMinutes} min easy between" : block.StageName.ToLowerInvariant();
+        return $"{block.TotalMinutes} min: {work}";
+    }
 
     private static string? FinisherText(FinisherSpec? finisher) => finisher switch
     {

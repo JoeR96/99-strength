@@ -213,6 +213,9 @@ public sealed record CardioStageProgressionDto : ExerciseProgressionDto
     public string Lane { get; init; } = string.Empty;
     public int StageNumber { get; init; }
     public string StageName { get; init; } = string.Empty;
+
+    /// <summary>Continuous or Intervals.</summary>
+    public string Kind { get; init; } = string.Empty;
     public string Prescription { get; init; } = string.Empty;
     public bool IsSettingsPending { get; init; }
 

@@ -66,7 +66,7 @@ export function progressionGuide(exercise: ExerciseDto): ProgressionGuide {
     };
   }
   return {
-    lead: 'Time goes up first, then the level.',
+    lead: 'Good sessions earn the next step.',
     rules: [
       { when: 'Finished, no pain, not brutal', then: 'Counts as good', tone: 'up' },
       { when: 'Enough good sessions', then: 'One step up', tone: 'up' },
@@ -84,9 +84,10 @@ export function progressionLine(exercise: ExerciseDto, isDeloadWeek: boolean): s
     return isDeloadWeek ? 'Light week, your weight stays' : 'Last set decides your next weight';
   }
   if (p.type === 'RepsPerSet') {
-    const { repRange, targetSets, currentSetCount, isUnilateral, isWeightPending } = p as RepsPerSetProgressionDto;
+    const { repRange, targetSets, currentSetCount, currentWeight, isUnilateral, isWeightPending } = p as RepsPerSetProgressionDto;
     if (isWeightPending) return null;
     const top = Math.min(targetSets, isUnilateral ? 3 : 5);
+    if (currentWeight === 0 && currentSetCount >= top) return `Aim for ${repRange.maximum} on every set`;
     return `Hit ${repRange.maximum} on every set to ${currentSetCount < top ? 'add a set' : 'add weight'}`;
   }
   if (p.type === 'MinimalSets') return `Reach ${(p as MinimalSetsProgressionDto).targetTotalReps} reps in fewer sets to drop a set`;

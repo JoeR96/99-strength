@@ -122,10 +122,15 @@ public static class CardioLadder
             CardioStepAxis.IntervalFormat when state.FormatIndex + 1 < stage.Formats?.Count =>
                 state with { FormatIndex = state.FormatIndex + 1 },
             CardioStepAxis.Intensity when state.Intensity is { } level
-                                          && (stage.IntensityCap is null || level + stage.IntensityStep <= stage.IntensityCap) =>
+                                          && (stage.IntensityCap is null || level + stage.IntensityStep <= stage.IntensityCap)
+                                          && (stage.IntensitySteps is null || StepsTaken(state) < stage.IntensitySteps) =>
                 state with { Intensity = level + stage.IntensityStep },
             _ => null
         };
+
+    /// <summary>Steps taken in the current stage so far: its positions at the end of the history (a step back removes one).</summary>
+    private static int StepsTaken(CardioStageState state) =>
+        state.History.Reverse().TakeWhile(p => p.StageIndex == state.StageIndex).Count();
 
     private static bool SamePrescription(IReadOnlyList<CardioStageDefinition> stages, CardioStageState a, CardioStageState b) =>
         a.Minutes == b.Minutes
