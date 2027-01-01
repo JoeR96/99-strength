@@ -38,8 +38,8 @@ describe('strengthLifts', () => {
         exercise({ exerciseId: 'empty', weeklyHistory: [] }),
       ],
     } as unknown as WorkoutHistoryResponse;
-    expect(strengthLifts(history).map((l) => l.exerciseId)).toEqual(['bench', 'row']);
-    expect(strengthLifts(null)).toEqual([]);
+    expect(strengthLifts(history.exerciseHistories).map((l) => l.exerciseId)).toEqual(['bench', 'row']);
+    expect(strengthLifts([])).toEqual([]);
   });
 });
 

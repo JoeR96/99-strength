@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using A2S.Application.Commands.CreateWorkout;
 using A2S.Application.DTOs;
+using A2S.Application.Queries.GetMusclesWorked;
 using A2S.Domain.Enums;
 using A2S.Tests.Shared;
 using FluentAssertions;
@@ -40,6 +41,35 @@ public class DayBudgetControllerTests
         budget.Time.TotalMinutes.Should().BeGreaterThan(10);
         budget.Time.PerExercise.Select(e => e.Name).Should().Equal("Bench Press (Barbell)", "Lat Pulldown (Cable)");
         budget.Time.BudgetMinutes.Should().Be(55);
+    }
+
+    [Fact]
+    public async Task GetMusclesWorked_ListsThePlansLiftsAndMuscles()
+    {
+        var client = _factory.CreateAuthenticatedClient();
+        await CreateFourDayWorkoutAsync(client);
+
+        var response = await client.GetAsync("/api/v1/workouts/muscles?from=2026-01-05");
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var muscles = await response.Content.ReadFromJsonAsync<MusclesWorkedDto>();
+        var bench = muscles!.Lifts.Single(l => l.Name == "Bench Press (Barbell)");
+        bench.Main.Should().Be("chest");
+        bench.Sets.Should().Be(5);
+        bench.Helps.Should().Contain("triceps");
+    }
+
+    [Fact]
+    public async Task GetEarlierHistory_LeavesOutTheActivePlan()
+    {
+        var client = _factory.CreateAuthenticatedClient();
+        var workoutId = await CreateFourDayWorkoutAsync(client);
+
+        var response = await client.GetAsync("/api/v1/workouts/history/earlier");
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var earlier = await response.Content.ReadFromJsonAsync<List<WorkoutHistoryDto>>();
+        earlier!.Should().NotContain(h => h.WorkoutId == workoutId);
     }
 
     [Fact]

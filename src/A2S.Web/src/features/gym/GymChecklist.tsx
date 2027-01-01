@@ -63,6 +63,8 @@ export interface GymChecklistProps {
   onKeepHardCardio?: () => void;
   /** Last time's sets by exercise id. */
   lastTime?: ReadonlyMap<string, LastSet[]>;
+  /** How each exercise progresses, in one line, by exercise id. */
+  moves?: ReadonlyMap<string, string | null>;
   /** Replaces an exercise for today; undo puts the planned one back, keep changes the plan too. */
   onReplace?: (lift: number, template: ExerciseTemplate) => void;
   onUndoReplace?: (lift: number) => void;
@@ -100,6 +102,7 @@ export function GymChecklist({
   cardioStartLabel,
   onKeepHardCardio,
   lastTime,
+  moves,
   onReplace,
   onUndoReplace,
   onKeepReplacement,
@@ -225,6 +228,7 @@ export function GymChecklist({
               block={block}
               lifts={state.lifts}
               lastTime={lastTime}
+              moves={moves}
               onToggleSet={(l, s) => onToggleSet(l, s)}
               onAmrap={(l, s) => setPrompt({ lift: l, set: s })}
               onEditSet={onEditSet}

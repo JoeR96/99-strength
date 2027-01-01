@@ -1,5 +1,7 @@
 using A2S.Api.Extensions;
+using A2S.Application.Queries.GetEarlierHistory;
 using A2S.Application.Queries.GetExerciseHistory;
+using A2S.Application.Queries.GetMusclesWorked;
 using A2S.Application.Queries.GetWorkoutHistory;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -85,5 +87,23 @@ public class ExerciseHistoryController : ControllerBase
         }
 
         return Ok(result.Value);
+    }
+
+    /// <summary>Histories of the plans before the active one, newest first. Plans with nothing logged are left out.</summary>
+    [HttpGet("history/earlier")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetEarlierHistory(CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(new GetEarlierHistoryQuery(), cancellationToken);
+        return result.IsFailure ? result.ToProblemResult() : Ok(result.Value);
+    }
+
+    /// <summary>The muscles each lift of the active plan works, and the sets done per muscle in every session since <paramref name="from"/>.</summary>
+    [HttpGet("muscles")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetMusclesWorked([FromQuery] DateOnly from, CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(new GetMusclesWorkedQuery(from), cancellationToken);
+        return result.IsFailure ? result.ToProblemResult() : Ok(result.Value);
     }
 }

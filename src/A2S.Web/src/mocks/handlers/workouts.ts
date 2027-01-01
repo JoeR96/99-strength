@@ -5,8 +5,10 @@ import type { WorkoutDto } from '@/types/workout';
 import { installHandlers, never, rejectWith } from './install';
 import { cycleFixture, sessionPlan, type CycleOptions } from '../fixtures/cycle';
 import { exerciseLibraryFixture, planExercises, planHistory, programsFixture } from '../fixtures/trainPlan';
+import { musclesWorkedFixture } from '../fixtures/musclesWorked';
 import { startingNumbers } from '../fixtures/startingNumbers';
-import { workoutHistoryFixture } from '../fixtures/workoutHistory';
+import { earlierPlanFixture, workoutHistoryFixture } from '../fixtures/workoutHistory';
+import { todayLocal } from '@/lib/localDate';
 import type { StartingNumbersSuggestions } from '@/api/workouts';
 
 type WorkoutsHandlers = Partial<typeof workoutsApi>;
@@ -31,8 +33,14 @@ export const activeWorkoutFixture: WorkoutDto = {
   exercises: [],
 };
 
+/** What every set of handlers answers unless it says otherwise: no earlier plans, nothing known about muscles. */
+const QUIET: WorkoutsHandlers = { getEarlierHistory: async () => [], getMusclesWorked: async () => ({ lifts: [], sessions: [] }) };
+const muscles: WorkoutsHandlers = { getMusclesWorked: async () => musclesWorkedFixture(todayLocal()) };
+
 export const workoutsHandlers = {
   default: (): WorkoutsHandlers => ({ getCurrentWorkout: async () => activeWorkoutFixture, getWorkoutHistory: async () => workoutHistoryFixture }),
+  /** A new plan with a finished one behind it. */
+  secondPlan: (): WorkoutsHandlers => ({ ...workoutsHandlers.default(), getEarlierHistory: async () => [earlierPlanFixture] }),
   /** An active workout with nothing logged yet. */
   noHistory: (): WorkoutsHandlers => ({ getCurrentWorkout: async () => activeWorkoutFixture, getWorkoutHistory: async () => ({ ...workoutHistoryFixture, completedActivities: [], exerciseHistories: [] }) }),
   none: (): WorkoutsHandlers => ({ getCurrentWorkout: async () => null, getCurrentCycle: rejectWith(404), getWorkoutHistory: async () => null }),
@@ -40,6 +48,7 @@ export const workoutsHandlers = {
   cycle: (options: CycleOptions & { suggestions?: StartingNumbersSuggestions } = {}): WorkoutsHandlers => {
     const cycle = cycleFixture(options);
     return {
+      ...muscles,
       getCurrentWorkout: async () => ({ ...activeWorkoutFixture, currentWeek: cycle.currentWeek, currentDay: cycle.currentDay }),
       getCurrentCycle: async () => cycle,
       getStartingNumberSuggestions: async () => options.suggestions ?? startingNumbers.none(),
@@ -59,6 +68,7 @@ export const workoutsHandlers = {
       exercises: planExercises,
     };
     return {
+      ...muscles,
       getCurrentWorkout: async () => workout,
       getCurrentCycle: async () => cycle,
       getWeekPlan: async (_id: string, week: number, day: number) => sessionPlan(week, day, { current: week === cycle.currentWeek && day === cycle.currentDay }),
@@ -74,5 +84,5 @@ export const workoutsHandlers = {
 };
 
 export function installWorkoutsHandlers(handlers: WorkoutsHandlers = workoutsHandlers.default()): void {
-  installHandlers(workoutsApi, handlers);
+  installHandlers(workoutsApi, { ...QUIET, ...handlers });
 }
