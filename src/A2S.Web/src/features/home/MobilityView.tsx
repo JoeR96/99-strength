@@ -101,13 +101,18 @@ function WeeksCard() {
             key={w.start}
             type="button"
             aria-pressed={i === picked}
-            aria-label={`${w.minutes} ${formatShortDate(w.start)}, ${w.minutes} minutes`}
             onClick={() => setPicked(i)}
             className={cn('flex h-32 flex-col items-center justify-end gap-1 rounded-md text-xs tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', i === picked ? 'text-foreground' : 'text-muted-foreground')}
           >
-            <span>{w.minutes}</span>
+            <span>
+              {w.minutes}
+              <span className="sr-only"> minutes, week of </span>
+            </span>
             <span className={cn('w-7 rounded', i === picked ? 'bg-primary' : 'bg-foreground/25')} style={{ height: `${Math.max(2, (w.minutes / top) * 72)}px` }} />
-            <span>{w.start.slice(8).replace(/^0/, '')}</span>
+            <span>
+              {formatShortDate(w.start).split(' ')[0]}
+              <span className="sr-only"> {formatShortDate(w.start).split(' ')[1]}</span>
+            </span>
           </button>
         ))}
       </div>
