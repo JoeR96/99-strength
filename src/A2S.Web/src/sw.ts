@@ -9,7 +9,7 @@
 import { clientsClaim } from 'workbox-core';
 import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
-import { NetworkFirst } from 'workbox-strategies';
+import { CacheFirst, NetworkFirst } from 'workbox-strategies';
 import { ExpirationPlugin } from 'workbox-expiration';
 import { CacheableResponsePlugin } from 'workbox-cacheable-response';
 import { installPushHandlers } from './sw-push';
@@ -34,7 +34,7 @@ registerRoute(
 // API data is network-first with a short fallback window so Today/Habits still
 // render the last known state when the connection drops.
 registerRoute(
-  ({ url, request }) => request.method === 'GET' && /\/api\/v1\/(habits|plans|body-weight)(\/|$)/.test(url.pathname),
+  ({ url, request }) => request.method === 'GET' && /\/api\/v1\/(habits|plans|body-weight|mobility-routines)(\/|$)/.test(url.pathname),
   new NetworkFirst({
     cacheName: 'api-today',
     networkTimeoutSeconds: 4,
@@ -43,6 +43,12 @@ registerRoute(
       new ExpirationPlugin({ maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 }),
     ],
   })
+);
+
+// Exercise pictures have hashed names: keep the ones already seen so a home session works offline.
+registerRoute(
+  ({ url }) => url.origin === self.location.origin && url.pathname.endsWith('.webp'),
+  new CacheFirst({ cacheName: 'exercise-pictures', plugins: [new ExpirationPlugin({ maxEntries: 200 })] })
 );
 
 installPushHandlers(self);

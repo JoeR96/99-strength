@@ -32,10 +32,10 @@ export interface PlayerOptions {
   secondsPerBreath?: number;
 }
 
-/** Time to get into position before each step. */
-export const PREP_SECONDS = 5;
+/** Time to get into position before each step, and to hear its cue. */
+export const PREP_SECONDS = 8;
 /** The countdown between pressing Play and the first step. */
-export const START_SECONDS = 3;
+export const START_SECONDS = 8;
 /** Rough seconds per rep, for the time estimate only. */
 const SECONDS_PER_REP = 3;
 
