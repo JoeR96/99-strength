@@ -35,6 +35,7 @@ public sealed class TrainingDataVault : ITrainingDataVault
         // Nothing in the app reads or writes weigh-ins any more; the old rows are still the person's data.
         ("BodyWeightEntries", OwnRow),
         ("ReadinessEntries", OwnRow),
+        ("MobilityChecks", OwnRow),
         ("FinisherSchedules", OwnRow),
         ("HevyWorkoutSnapshots", OwnRow),
         ("HevyWorkoutPosts", OwnRow),

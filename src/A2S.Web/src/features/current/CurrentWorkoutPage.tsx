@@ -33,7 +33,7 @@ import { LastSessionStrip } from './LastSessionStrip';
 import { TodayHabits } from './TodayHabits';
 import { splitCycle } from './cycle';
 import { AlsoToday } from './AlsoToday';
-import { HomeTodayCard } from '@/features/home/HomeTodayCard';
+import { CheckDueRow, HomeTodayCard } from '@/features/home/HomeTodayCard';
 import { sessionFor } from '@/features/home/homeSessions';
 import { SessionPreviewSheet } from './SessionPreviewSheet';
 import { useTodayCardio } from '@/hooks/useCardioTracks';
@@ -223,6 +223,8 @@ export function CurrentWorkoutPage({ pendingSyncCount }: CurrentWorkoutPageProps
         {cycle && !cycle.isCompleted && <HomeTodayCard scheduled={atHome} />}
 
         <AlsoToday tracks={tracks} routines={alsoRoutines} onLog={trackLog.setOpen} />
+
+        {cycle && !cycle.isCompleted && <CheckDueRow />}
           </div>
 
           <div className="space-y-4">

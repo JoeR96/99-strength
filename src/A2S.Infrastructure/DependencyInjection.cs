@@ -72,6 +72,7 @@ public static class DependencyInjection
         services.AddSingleton<PlanCalendarService>();
         services.AddScoped<IHabitRepository, HabitRepository>();
         services.AddScoped<IReadinessRepository, ReadinessRepository>();
+        services.AddScoped<IMobilityCheckRepository, MobilityCheckRepository>();
         services.AddSingleton<HabitStreakService>();
 
         // Web push (PR 7b): subscriptions, the VAPID sender and the minute-by-minute nudge loop. The

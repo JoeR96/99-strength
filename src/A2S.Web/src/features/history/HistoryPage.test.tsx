@@ -54,7 +54,7 @@ describe('pastSessions', () => {
   });
 
   it('exports every set with quotes escaped', () => {
-    const csv = historyCsv({ ...workoutHistoryFixture, exerciseHistories: [{ ...workoutHistoryFixture.exerciseHistories[0], name: 'The "big" one' }] });
+    const csv = historyCsv([{ ...workoutHistoryFixture, exerciseHistories: [{ ...workoutHistoryFixture.exerciseHistories[0], name: 'The "big" one' }] }]);
     expect(csv.split('\n')).toHaveLength(13);
     expect(csv).toContain('"The ""big"" one"');
   });

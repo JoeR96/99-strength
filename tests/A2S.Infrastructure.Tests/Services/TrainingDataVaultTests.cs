@@ -60,7 +60,9 @@ public class TrainingDataVaultTests : IAsyncLifetime
         plan.LinkWorkout(workout.Id);
         plan.CompleteSession(Day, SessionKind.Mobility, CompletionSource.Manual, mobility: routine.Id, drillTicks: [true], recordedAt: At);
         var habit = HabitDefinition.Create(user, "Water", HabitType.Counter, 6, 4, "bottles", 0, null, null);
-        _db.AddRange(workout, routine, plan, habit,
+        var check = MobilityCheck.Create(user, Day);
+        check.Record(13.5m, new SidePair(3, 2), default, default, null);
+        _db.AddRange(workout, routine, plan, habit, check,
             CardioTrackTemplates.Create(CardioTrackTemplates.WalkBuilder, user, Day),
             HabitLog.Create(habit.Id, user, Day, 3, At),
             HevyLink.Create(user, HevyLinkKind.Routine, "plan:x", "r1", At),

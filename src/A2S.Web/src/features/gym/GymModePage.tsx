@@ -56,6 +56,7 @@ import {
   type GymSessionState,
 } from './gymSession';
 import { bestResult } from './gymResult';
+import { progressionLine } from '@/features/train/progression';
 import { lastTimeByExercise } from './lastTime';
 import { keepReplacement, replaceLift, setLiftNote, undoReplace } from './gymSwap';
 import { changesProgression, permanentSwap } from '@/features/exercises/replacement';
@@ -200,6 +201,7 @@ function GymSessionRunner({ workout, plan, day, title, label, warmUp, pairedRout
   const [stats, setStats] = useState<CompletionStats | undefined>(undefined);
   const history = useWorkoutHistory(workout.id, true);
   const lastTime = useMemo(() => lastTimeByExercise(history.data), [history.data]);
+  const moves = useMemo(() => new Map(workout.exercises.map((e) => [e.id, progressionLine(e, plan.isDeloadWeek)])), [workout.exercises, plan.isDeloadWeek]);
   const library = useExerciseLibrary();
   const substitute = useSubstituteExercise();
   const [finishedElsewhere, setFinishedElsewhere] = useState<string | null>(null);
@@ -415,6 +417,7 @@ function GymSessionRunner({ workout, plan, day, title, label, warmUp, pairedRout
         }}
         onSetTrainingMax={setTmLift}
         lastTime={lastTime}
+        moves={moves}
         onReplace={(l, template) => update((s) => replaceLift(s, l, template))}
         onUndoReplace={(l) => update((s) => undoReplace(s, l))}
         onKeepReplacement={onKeepReplacement}

@@ -31,6 +31,8 @@ export interface GymBlockCardProps {
   onMenu?: (lift: number) => void;
   /** Last time's sets by exercise id. */
   lastTime?: ReadonlyMap<string, LastSet[]>;
+  /** How each exercise progresses, in one line, by exercise id. */
+  moves?: ReadonlyMap<string, string | null>;
 }
 
 const GRID = 'grid grid-cols-[2.75rem_minmax(4.5rem,1fr)_minmax(6.5rem,1.4fr)_2.25rem] items-center gap-2 pl-4 pr-3';
@@ -127,7 +129,7 @@ function SetRow({ id, label, spoken, last, summary, done, unit, weight, reps, te
   );
 }
 
-export function GymBlockCard({ block, lifts, onToggleSet, onAmrap, onEditSet, onToggleExtraSet, onSetTrainingMax, onToggleLeft, onMenu, lastTime }: GymBlockCardProps) {
+export function GymBlockCard({ block, lifts, onToggleSet, onAmrap, onEditSet, onToggleExtraSet, onSetTrainingMax, onToggleLeft, onMenu, lastTime, moves }: GymBlockCardProps) {
   const first = block.lifts[0];
   const superset = block.lifts.length > 1;
   const headingId = `lift-${first}-heading`;
@@ -142,6 +144,8 @@ export function GymBlockCard({ block, lifts, onToggleSet, onAmrap, onEditSet, on
     return set && (set.weight > 0 ? `${Math.round(set.weight * 100) / 100} × ${set.reps}` : `${set.reps} reps`);
   };
 
+  const movesOf = (li: number) => (lifts[li].substitution ? null : moves?.get(lifts[li].exerciseId));
+
   return (
     <section className="overflow-hidden rounded-xl border border-primary/40 bg-card" aria-labelledby={headingId} data-testid={superset ? `gym-superset-${first}` : `gym-lift-${first}`}>
       <div className="flex items-start justify-between gap-2 pb-1 pl-4 pr-1 pt-3">
@@ -152,6 +156,7 @@ export function GymBlockCard({ block, lifts, onToggleSet, onAmrap, onEditSet, on
           <p className="text-[0.8125rem] text-muted-foreground">
             {done} of {total} sets
           </p>
+          {!superset && movesOf(first) && <p className="text-[0.8125rem] text-muted-foreground">{movesOf(first)}</p>}
         </div>
         {!superset && onMenu && <MenuButton name={lifts[first].name} onClick={() => onMenu(first)} />}
       </div>
@@ -160,7 +165,10 @@ export function GymBlockCard({ block, lifts, onToggleSet, onAmrap, onEditSet, on
           {block.lifts.map((l) => (
             <li key={l} className="flex items-center gap-2 pl-4 pr-1">
               <span className="w-7 shrink-0 text-sm font-medium text-primary">{labelOf(l)}</span>
-              <span className="min-w-0 flex-1 truncate font-semibold">{lifts[l].name}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold">{lifts[l].name}</span>
+                {movesOf(l) && <span className="block text-[0.8125rem] text-muted-foreground">{movesOf(l)}</span>}
+              </span>
               {onMenu ? <MenuButton name={lifts[l].name} onClick={() => onMenu(l)} /> : <span className="h-11" />}
             </li>
           ))}

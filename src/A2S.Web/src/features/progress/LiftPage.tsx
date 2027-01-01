@@ -1,11 +1,11 @@
-/** One lift (`/progress/lift/:id`): its trend over a range, best sets and last sessions. */
+/** One lift (`/progress/lift/:id`): its trend over a range, best sets and last sessions, earlier plans included. */
 
 import { useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import { SubPage } from '@/components/layout/SubPage';
 import { ListGroup, ListRow } from '@/components/ui/list-group';
 import { SegmentedControl } from '@/components/ui/segmented-control';
-import { useCurrentWorkout, useWorkoutHistory } from '@/hooks/useWorkouts';
+import { useTrainingHistory } from '@/hooks/useTrainingHistory';
 import { shortExerciseName } from '@/lib/exerciseNames';
 import { LiftChart } from './LiftChart';
 import { bestSets, lastWeeks, liftSeries, liftSessions } from './strength';
@@ -19,17 +19,16 @@ const RANGES: { value: Range; label: string }[] = [
 
 export function LiftPage() {
   const { id } = useParams<{ id: string }>();
-  const workout = useCurrentWorkout();
-  const history = useWorkoutHistory(workout.data?.id, Boolean(workout.data));
+  const { lifts, isLoading } = useTrainingHistory();
   const [range, setRange] = useState<Range>('12');
-  if (workout.isLoading || history.isLoading) {
+  if (isLoading) {
     return (
       <SubPage title="Lift" backTo="/progress">
         <div className="h-64 animate-pulse rounded-xl bg-muted" aria-hidden="true" />
       </SubPage>
     );
   }
-  const lift = history.data?.exerciseHistories.find((e) => e.exerciseId === id);
+  const lift = lifts.find((e) => e.exerciseId === id);
   if (!lift) return <Navigate to="/progress" replace />;
   const series = liftSeries(lift);
 

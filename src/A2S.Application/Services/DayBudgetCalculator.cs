@@ -107,7 +107,8 @@ public sealed class DayBudgetCalculator
         };
     }
 
-    private async Task<Func<string, (string Primary, IReadOnlyList<string> Secondary)?>> BuildLookupAsync(CancellationToken ct)
+    /// <summary>Finds a lift's main and helping muscles by its library name; null when the library has none.</summary>
+    public async Task<Func<string, (string Primary, IReadOnlyList<string> Secondary)?>> BuildLookupAsync(CancellationToken ct)
     {
         var templates = await _library.GetAllTemplatesAsync(ct);
         var byName = new Dictionary<string, ExerciseTemplate>(StringComparer.OrdinalIgnoreCase);

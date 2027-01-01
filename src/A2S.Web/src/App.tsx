@@ -17,6 +17,7 @@ import { LiftPage } from './features/progress/LiftPage';
 import { SimulationPage } from './features/workout/SimulationPage';
 import { TrainPage } from './features/train/TrainPage';
 import { HomeSessionPage } from './features/home/HomeSessionPage';
+import { MobilityCheckPage } from './features/home/MobilityCheckPage';
 import { RoutineDetailPage } from './features/routines/RoutineDetailPage';
 import { RoutineEditorPage } from './features/routines/RoutineEditorPage';
 import { RoutinePlayerPage } from './features/routines/RoutinePlayerPage';
@@ -102,6 +103,7 @@ function AppContent() {
         <Route path="/train" element={<ProtectedRoute><TrainPage /></ProtectedRoute>} />
         <Route path="/train/session/:day" element={<ProtectedRoute><SessionPage /></ProtectedRoute>} />
         <Route path="/train/exercise/:id" element={<ProtectedRoute><ExercisePage /></ProtectedRoute>} />
+        <Route path="/mobility-check" element={<ProtectedRoute><MobilityCheckPage /></ProtectedRoute>} />
         <Route path="/home-session" element={<ProtectedRoute><HomeSessionPage /></ProtectedRoute>} />
         <Route path="/routines" element={<Navigate to="/train" replace />} />
         <Route path="/routines/:id" element={<ProtectedRoute><RoutineDetailPage /></ProtectedRoute>} />

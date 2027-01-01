@@ -74,15 +74,16 @@ export function byWeek(sessions: PastSession[]): { week: number; isDeload: boole
   return groups;
 }
 
-/** Every logged set as a CSV file's text. */
-export function historyCsv(history: WorkoutHistoryResponse): string {
-  const rows: (string | number)[][] = [['Exercise', 'Day', 'Week', 'Block', 'Date', 'Set', 'Weight', 'Unit', 'Reps', 'AMRAP', 'Volume']];
-  for (const e of history.exerciseHistories)
-    for (const w of e.weeklyHistory)
-      for (const s of w.sets)
-        rows.push([
-          e.name, e.assignedDay, w.weekNumber, w.blockNumber, w.completedAt ? new Date(w.completedAt).toLocaleDateString('en-GB') : '',
-          s.setNumber, s.weight, s.weightUnit, s.actualReps, s.wasAmrap ? 'Yes' : 'No', s.weight * s.actualReps,
-        ]);
+/** Every logged set of the given plans as a CSV file's text. */
+export function historyCsv(plans: WorkoutHistoryResponse[]): string {
+  const rows: (string | number)[][] = [['Plan', 'Exercise', 'Day', 'Week', 'Block', 'Date', 'Set', 'Weight', 'Unit', 'Reps', 'AMRAP', 'Volume']];
+  for (const plan of plans)
+    for (const e of plan.exerciseHistories)
+      for (const w of e.weeklyHistory)
+        for (const s of w.sets)
+          rows.push([
+            plan.workoutName, e.name, e.assignedDay, w.weekNumber, w.blockNumber, w.completedAt ? new Date(w.completedAt).toLocaleDateString('en-GB') : '',
+            s.setNumber, s.weight, s.weightUnit, s.actualReps, s.wasAmrap ? 'Yes' : 'No', s.weight * s.actualReps,
+          ]);
   return rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
 }

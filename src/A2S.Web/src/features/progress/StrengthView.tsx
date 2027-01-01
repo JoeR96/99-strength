@@ -7,7 +7,8 @@ import { Button } from '@/components/ui/button';
 import { ListGroup, ListRow } from '@/components/ui/list-group';
 import { Sheet } from '@/components/ui/sheet';
 import { useDayBudget } from '@/hooks/useDayBudget';
-import { useCurrentCycle, useCurrentWorkout, useWorkoutHistory } from '@/hooks/useWorkouts';
+import { useTrainingHistory } from '@/hooks/useTrainingHistory';
+import { useCurrentCycle } from '@/hooks/useWorkouts';
 import { SessionRow } from '@/features/history/SessionRow';
 import { pastSessions } from '@/features/history/sessions';
 import { sessionLabel } from '@/features/train/week';
@@ -57,22 +58,24 @@ function LiftRow({ lift }: { lift: LiftSeries }) {
 }
 
 export function StrengthView() {
-  const workoutQuery = useCurrentWorkout();
-  const workout = workoutQuery.data ?? null;
-  const history = useWorkoutHistory(workout?.id, Boolean(workout));
+  const history = useTrainingHistory();
+  const { workout, current } = history;
   const cycle = useCurrentCycle();
   const budget = useDayBudget(workout?.id, workout?.currentDay ?? 1, workout?.currentWeek);
-  const [volumeOpen, setVolumeOpen] = useState(false);
-  const lifts = useMemo(() => strengthLifts(history.data), [history.data]);
-  const recent = useMemo(() => pastSessions(history.data).slice(0, 3), [history.data]);
+  const [open, setOpen] = useState<'volume' | 'earlier' | null>(null);
+  const all = useMemo(() => strengthLifts(history.lifts), [history.lifts]);
+  const inPlan = new Set(current?.exerciseHistories.map((e) => e.exerciseId));
+  const lifts = all.filter((l) => inPlan.has(l.exerciseId));
+  const earlierLifts = all.filter((l) => !inPlan.has(l.exerciseId));
+  const recent = useMemo(() => pastSessions(current).slice(0, 3), [current]);
   const summary = volumeSummary(budget.data);
 
-  if (workoutQuery.isLoading || history.isLoading) return <div className="h-72 animate-pulse rounded-xl bg-muted" aria-hidden="true" />;
-  if (workoutQuery.isError || history.isError) {
+  if (history.isLoading) return <div className="h-72 animate-pulse rounded-xl bg-muted" aria-hidden="true" />;
+  if (history.isError) {
     return (
       <div role="alert" className="space-y-3 rounded-xl border border-destructive/50 bg-card p-4">
         <p>Couldn't load your lifts.</p>
-        <Button variant="outline" onClick={() => void (workoutQuery.isError ? workoutQuery.refetch() : history.refetch())}>
+        <Button variant="outline" onClick={history.retry}>
           <RefreshCw aria-hidden="true" />
           Try again
         </Button>
@@ -82,15 +85,20 @@ export function StrengthView() {
 
   return (
     <>
-      {lifts.length === 0 ? (
+      {lifts.length === 0 && earlierLifts.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border p-6 text-center text-muted-foreground" data-testid="strength-empty">
           Finish a workout and your lifts show up here.
         </p>
-      ) : (
+      ) : lifts.length > 0 && (
         <ListGroup label="Estimated 1RM">
           {lifts.map((lift) => (
             <LiftRow key={lift.exerciseId} lift={lift} />
           ))}
+        </ListGroup>
+      )}
+      {earlierLifts.length > 0 && (
+        <ListGroup>
+          <ListRow label="Lifts from earlier plans" value={String(earlierLifts.length)} onClick={() => setOpen('earlier')} />
         </ListGroup>
       )}
       {summary && (
@@ -98,7 +106,7 @@ export function StrengthView() {
           <ListRow
             label="Hard sets this week"
             description={<span className={cn(summary.over && 'text-warning')}>{summary.text}</span>}
-            onClick={() => setVolumeOpen(true)}
+            onClick={() => setOpen('volume')}
           />
         </ListGroup>
       )}
@@ -116,9 +124,18 @@ export function StrengthView() {
           ))}
         </ListGroup>
       )}
-      {volumeOpen && budget.data && (
-        <Sheet title="Hard sets this week" description="Against your weekly cap for each muscle" onClose={() => setVolumeOpen(false)}>
+      {open === 'volume' && budget.data && (
+        <Sheet title="Hard sets this week" description="Against your weekly cap for each muscle" onClose={() => setOpen(null)}>
           <VolumeThisWeek budget={budget.data} />
+        </Sheet>
+      )}
+      {open === 'earlier' && (
+        <Sheet title="Lifts from earlier plans" onClose={() => setOpen(null)}>
+          <ListGroup>
+            {earlierLifts.map((lift) => (
+              <LiftRow key={lift.exerciseId} lift={lift} />
+            ))}
+          </ListGroup>
         </Sheet>
       )}
     </>

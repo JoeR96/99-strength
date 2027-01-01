@@ -21,6 +21,7 @@ import {
 import { keepReplacement, replaceLift, setLiftNote, undoReplace } from './gymSwap';
 import { SetTrainingMaxDialog } from './SetTrainingMaxDialog';
 
+const moves = new Map([...['ex-bench', 'ex-row'].entries()].map(([i, id]) => [id, i === 0 ? 'Last set decides your next weight' : 'Hit 12 on every set to add a set'] as const));
 const lastTime = new Map([
   ['ex-bench', [5, 5, 5, 5, 8].map((reps, i) => ({ weight: 72.5, reps, wasAmrap: i === 4 }))],
   ['ex-row', [10, 10, 9].map((reps) => ({ weight: 40, reps, wasAmrap: false }))],
@@ -61,6 +62,7 @@ function Checklist({
         onToggleLeft={(l, s) => setState((st) => toggleSide(st, l, s, 'Left'))}
         onSetTrainingMax={() => {}}
         lastTime={lastTime}
+        moves={moves}
         onReplace={(l, t) => setState((st) => replaceLift(st, l, t))}
         onUndoReplace={(l) => setState((st) => undoReplace(st, l))}
         onKeepReplacement={(l) => setState((st) => keepReplacement(st, l, true))}

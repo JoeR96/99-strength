@@ -70,7 +70,7 @@ public sealed class GetWorkoutHistoryQueryHandler : IRequestHandler<GetWorkoutHi
         }
     }
 
-    private static WorkoutHistoryDto MapToHistoryDto(Workout workout)
+    internal static WorkoutHistoryDto MapToHistoryDto(Workout workout)
     {
         var completedActivities = workout.CompletedActivities
             .OrderBy(a => a.WeekNumber)
