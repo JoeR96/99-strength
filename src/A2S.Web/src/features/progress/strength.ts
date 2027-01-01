@@ -4,12 +4,13 @@
  */
 
 import { formatWeight } from '@/lib/exerciseNames';
-import type { CompletedSetHistoryDto, ExerciseHistoryDto, WeeklyPerformanceDto, WorkoutHistoryResponse } from '@/types/workoutDtos';
+import type { CompletedSetHistoryDto, ExerciseHistoryDto, WeeklyPerformanceDto } from '@/types/workoutDtos';
 
 export interface StrengthPoint {
   week: number;
   e1rm: number;
   isDeloadWeek: boolean;
+  completedAt?: string;
 }
 
 export interface LiftSeries {
@@ -29,24 +30,21 @@ export function estimateOneRepMax(weight: number, reps: number): number {
 
 const isLiftRow = (e: ExerciseHistoryDto) => !/cardio/i.test(e.category) && e.weeklyHistory.some((w) => w.sets.some((s) => s.weight > 0 && s.actualReps > 0));
 
-/** One point per logged week: the best set's estimate that week. */
+/** One point per logged week: the best set's estimate that week. An earlier plan can have trained a lift twice in one. */
 export function liftSeries(e: ExerciseHistoryDto): LiftSeries {
-  const points = e.weeklyHistory
-    .map((w) => ({
-      week: w.weekNumber,
-      isDeloadWeek: w.isDeloadWeek,
-      e1rm: Math.max(0, ...w.sets.map((s) => estimateOneRepMax(s.weight, s.actualReps))),
-    }))
-    .filter((p) => p.e1rm > 0)
-    .sort((a, b) => a.week - b.week);
+  const byWeek = new Map<number, StrengthPoint>();
+  for (const w of e.weeklyHistory) {
+    const e1rm = Math.max(0, ...w.sets.map((s) => estimateOneRepMax(s.weight, s.actualReps)));
+    if (e1rm > (byWeek.get(w.weekNumber)?.e1rm ?? 0)) byWeek.set(w.weekNumber, { week: w.weekNumber, isDeloadWeek: w.isDeloadWeek, e1rm, completedAt: w.completedAt });
+  }
+  const points = [...byWeek.values()].sort((a, b) => a.week - b.week);
   const unit = e.weeklyHistory.find((w) => w.sets.length > 0)?.sets[0].weightUnit ?? e.weightUnit;
   return { exerciseId: e.exerciseId, name: e.name, unit: /pound|lb/i.test(unit) ? 'lbs' : 'kg', points };
 }
 
 /** Lifts with logged sets, main lifts first, then by how often they were logged. */
-export function strengthLifts(history: WorkoutHistoryResponse | null | undefined): LiftSeries[] {
-  if (!history) return [];
-  return history.exerciseHistories
+export function strengthLifts(lifts: ExerciseHistoryDto[]): LiftSeries[] {
+  return lifts
     .filter(isLiftRow)
     .map((e) => ({ e, s: liftSeries(e) }))
     .filter(({ s }) => s.points.length > 0)
@@ -94,7 +92,7 @@ export interface BestSet {
 /** The heaviest set at each rep count worth beating: a lighter set for fewer reps is left out. At most five. */
 export function bestSets(e: ExerciseHistoryDto): BestSet[] {
   const best = new Map<number, { weight: number; unit: string; date: string }>();
-  for (const w of [...e.weeklyHistory].sort((a, b) => a.weekNumber - b.weekNumber))
+  for (const w of [...e.weeklyHistory].sort(oldestFirst))
     for (const s of w.sets)
       if (s.weight > 0 && s.actualReps > 0 && s.weight > (best.get(s.actualReps)?.weight ?? 0))
         best.set(s.actualReps, { weight: s.weight, unit: s.weightUnit, date: sessionDate(w) });
@@ -105,6 +103,8 @@ export function bestSets(e: ExerciseHistoryDto): BestSet[] {
     .map((x) => ({ reps: x.reps, weight: formatWeight(x.weight, x.unit), date: x.date }));
 }
 
+const oldestFirst = (a: WeeklyPerformanceDto, b: WeeklyPerformanceDto) => a.weekNumber - b.weekNumber || (a.completedAt ?? '').localeCompare(b.completedAt ?? '');
+
 const sessionDate = (w: WeeklyPerformanceDto) =>
   w.completedAt ? new Date(w.completedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : `Week ${w.weekNumber}`;
 
@@ -112,7 +112,7 @@ const sessionDate = (w: WeeklyPerformanceDto) =>
 export function liftSessions(e: ExerciseHistoryDto | undefined): LiftSession[] {
   return (e?.weeklyHistory ?? [])
     .filter((w) => w.sets.length > 0)
-    .sort((a, b) => b.weekNumber - a.weekNumber)
+    .sort((a, b) => oldestFirst(b, a))
     .map((w) => {
       const day = sessionDate(w);
       return { key: `${w.weekNumber}-${w.completedAt ?? ''}`, date: w.isDeloadWeek ? `${day} · Deload` : day, sets: setsText(w.sets) };

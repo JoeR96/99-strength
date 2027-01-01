@@ -10,6 +10,9 @@ import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Play } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { WorkedMap } from '@/features/home/BodyMap';
+import { dayWorks } from '@/features/train/muscleSets';
+import { useMusclesWorked } from '@/hooks/useTrainingHistory';
 import { cn } from '@/lib/utils';
 import type { CycleSessionDto } from '@/api/workouts';
 import { SetTrainingMaxDialog } from '@/features/gym/SetTrainingMaxDialog';
@@ -29,6 +32,7 @@ export interface CurrentSessionCardProps {
 export function CurrentSessionCard({ session, daysPerWeek, warmUp }: CurrentSessionCardProps) {
   const [tmFor, setTmFor] = useState<string | null>(null);
   const plan = session.plan;
+  const worked = dayWorks(useMusclesWorked().data, session.day);
   const minutes = estimateMinutes(plan, warmUp ? routineMinutes(warmUp) : 0);
   const tmExercise = plan.exercises.find((e) => e.exerciseId === tmFor) ?? null;
   const pending = plan.exercises.filter((e) => e.metadata.isTrainingMaxPending);
@@ -66,6 +70,7 @@ export function CurrentSessionCard({ session, daysPerWeek, warmUp }: CurrentSess
           <span key={n} className={cn('h-1.5 flex-1 rounded-full', n < session.position ? 'bg-success' : n === session.position ? 'bg-primary/50' : 'bg-foreground/15')} />
         ))}
       </div>
+      {worked && <WorkedMap worked={worked} decorative className="float-right ml-3 mt-3 w-24" />}
       <h2 id="current-session-heading" className="mt-3 text-[1.75rem] font-bold leading-tight tracking-tight text-foreground">
         {session.label}
       </h2>
@@ -79,7 +84,7 @@ export function CurrentSessionCard({ session, daysPerWeek, warmUp }: CurrentSess
         )}
       </p>
 
-      <ul className="mt-4 divide-y divide-border border-y border-border" aria-label="Exercises">
+      <ul className="clear-both mt-4 divide-y divide-border border-y border-border" aria-label="Exercises">
         {plan.exercises.map((exercise) => (
           <li key={exercise.exerciseId} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-2.5 text-[0.9375rem]">
             <span className="min-w-0 truncate font-medium text-foreground">{exercise.name}</span>

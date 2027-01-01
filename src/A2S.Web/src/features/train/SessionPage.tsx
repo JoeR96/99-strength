@@ -1,6 +1,6 @@
 /**
- * One session of the plan (`/train/session/:day?week=N`): the warm-up, one line per exercise and the cardio.
- * Tap an exercise for its page. Start shows only on the session that is next.
+ * One session of the plan (`/train/session/:day?week=N`): what it works, the warm-up, one line per exercise and the
+ * cardio. Tap an exercise for its page. Start shows only on the session that is next.
  */
 
 import { useState } from 'react';
@@ -19,7 +19,8 @@ import { ReplaceExerciseSheet } from '@/features/exercises/ReplaceExerciseSheet'
 import { ExerciseGroupingEditor } from '@/features/workout/ExerciseGroupingEditor';
 import { shortExerciseName } from '@/lib/exerciseNames';
 import { ExerciseCategory, type DayNumber, type ExerciseTemplate } from '@/types/workout';
-import { sessionLabel, setsAndWeight } from './week';
+import { SessionLifts, SessionMap } from './SessionLifts';
+import { sessionLabel } from './week';
 
 export function SessionPage() {
   const day = Number(useParams<{ day: string }>().day);
@@ -32,6 +33,7 @@ export function SessionPage() {
   const planQuery = useWeekPlan(workout?.id, week, day);
   const routines = useMobilityRoutines();
   const [open, setOpen] = useState<'add' | 'menu' | 'supersets' | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
   const add = useAddExercise();
 
   if (!workoutQuery.isLoading && (!workout || !(day >= 1 && day <= workout.daysPerWeek))) return <Navigate to="/train" replace />;
@@ -102,6 +104,7 @@ export function SessionPage() {
         </div>
       )}
 
+      {plan && <SessionMap exercises={plan.exercises} picked={picked} />}
       {plan && (
         <ListGroup>
           {warmUp && (
@@ -112,10 +115,7 @@ export function SessionPage() {
               to={`/routines/${warmUp.id}`}
             />
           )}
-          {plan.exercises.map((e) => {
-            const { sets, weight } = setsAndWeight(e);
-            return <ListRow key={e.exerciseId} label={e.name} description={sets} value={weight ?? undefined} to={`/train/exercise/${e.exerciseId}`} />;
-          })}
+          <SessionLifts exercises={plan.exercises} picked={picked} onPick={setPicked} />
           {plan.cardio && <ListRow label={plan.cardio.name} description={plan.cardio.prescription} to={plan.cardio.kind === 'Track' ? '/cardio' : undefined} />}
         </ListGroup>
       )}

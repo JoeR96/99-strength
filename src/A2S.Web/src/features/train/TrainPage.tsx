@@ -15,6 +15,7 @@ import { useMobilityRoutines } from '@/hooks/useMobilityRoutines';
 import { MobilityRoutineKind, routineKindLabel, type MobilityRoutineDto } from '@/types/mobility';
 import type { WorkoutDto } from '@/types/workoutDtos';
 import { routineMinutes } from '@/features/routines/routinePlayer';
+import { MusclesCard } from './MusclesCard';
 import { ProgramMenu, SwitchProgramSheet } from './ProgramSheets';
 import { WeekSessions } from './WeekSessions';
 import { YourWeekRow } from './YourWeek';
@@ -92,6 +93,7 @@ export function TrainPage() {
           <>
             <ProgramCard workout={workout} onMenu={() => setSheet('menu')} />
             <WeekSessions workout={workout} cycle={cycle} />
+            <MusclesCard />
             <YourWeekRow />
           </>
         ) : (

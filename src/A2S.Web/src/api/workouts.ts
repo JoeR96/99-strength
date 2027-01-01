@@ -1,3 +1,4 @@
+import type { MusclesWorkedDto } from '@/types/musclesWorked';
 import apiClient from "./apiClient";
 import type { TrackSegmentDto } from "@/types/cardioTracks";
 import type {
@@ -269,6 +270,17 @@ export const workoutsApi = {
     }
   },
 
+  /** Histories of the plans before the active one, newest first. */
+  getEarlierHistory: async (): Promise<WorkoutHistoryResponse[]> => {
+    const response = await apiClient.get<WorkoutHistoryResponse[]>('/workouts/history/earlier');
+    return response.data;
+  },
+
+  /** The muscles each lift of the active plan works, and every gym session's sets per muscle since `from`. */
+  getMusclesWorked: async (from: string): Promise<MusclesWorkedDto> => {
+    const response = await apiClient.get<MusclesWorkedDto>('/workouts/muscles', { params: { from } });
+    return response.data;
+  },
 };
 
 /**

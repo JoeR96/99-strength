@@ -20,3 +20,6 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+/** The same lift in an earlier plan, with the gap between the two. */
+export const AcrossPlans: Story = { decorators: [withApiMocks(() => installWorkoutsHandlers(workoutsHandlers.secondPlan()))] };

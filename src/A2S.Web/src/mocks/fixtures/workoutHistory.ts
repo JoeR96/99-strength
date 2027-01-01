@@ -68,3 +68,20 @@ export const workoutHistoryFixture: WorkoutHistoryResponse = {
   completedActivities: activities,
   exerciseHistories: [...lifts, { ...lifts[1], exerciseId: 'ex-stairs', name: 'Stair Machine (Floors)', category: 'Cardio', weeklyHistory: [] }],
 };
+
+const shifted = (iso: string, weeks: number) => new Date(Date.parse(iso) - weeks * 7 * 86_400_000).toISOString();
+const lighter = <T extends { weight: number }>(s: T): T => ({ ...s, weight: s.weight - 15 });
+
+/** The plan before it, ten weeks earlier: a lighter squat under the same name, and a row the new plan dropped. */
+export const earlierPlanFixture: WorkoutHistoryResponse = {
+  ...workoutHistoryFixture,
+  workoutId: 'w-0',
+  workoutName: 'Strength Phase',
+  completedActivities: activities
+    .filter((a) => a.dayNumber === 2)
+    .map((a) => ({ ...a, completedAt: shifted(a.completedAt, 10), performances: a.performances.slice(0, 1).map((p) => ({ ...p, exerciseId: 'old-squat', completedSets: p.completedSets.map(lighter) })) })),
+  exerciseHistories: [
+    { ...lifts[1], exerciseId: 'old-squat', weeklyHistory: lifts[1].weeklyHistory.map((w) => ({ ...w, completedAt: shifted(w.completedAt!, 10), sets: w.sets.map(lighter) })) },
+    { ...lifts[0], exerciseId: 'old-row', name: 'Pendlay Row', weeklyHistory: lifts[0].weeklyHistory.map((w) => ({ ...w, completedAt: shifted(w.completedAt!, 10) })) },
+  ],
+};
