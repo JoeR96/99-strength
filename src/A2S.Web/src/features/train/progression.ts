@@ -76,6 +76,23 @@ export function progressionGuide(exercise: ExerciseDto): ProgressionGuide {
   };
 }
 
+/** The guide in one line, for under the exercise's sets. Null while its weight is not set, and for cardio (it has its own). */
+export function progressionLine(exercise: ExerciseDto, isDeloadWeek: boolean): string | null {
+  const p = exercise.progression;
+  if (p.type === 'Linear') {
+    if (exercise.isTrainingMaxPending || !(p as LinearProgressionDto).useAmrap) return null;
+    return isDeloadWeek ? 'Light week, your weight stays' : 'Last set decides your next weight';
+  }
+  if (p.type === 'RepsPerSet') {
+    const { repRange, targetSets, currentSetCount, isUnilateral, isWeightPending } = p as RepsPerSetProgressionDto;
+    if (isWeightPending) return null;
+    const top = Math.min(targetSets, isUnilateral ? 3 : 5);
+    return `Hit ${repRange.maximum} on every set to ${currentSetCount < top ? 'add a set' : 'add weight'}`;
+  }
+  if (p.type === 'MinimalSets') return `Reach ${(p as MinimalSetsProgressionDto).targetTotalReps} reps in fewer sets to drop a set`;
+  return null;
+}
+
 /** The rule that explains a training max's last move, when the change matches one closely enough. */
 export function lastRule(before: number | undefined, now: number | undefined): ProgressionRule | null {
   if (!before || !now) return null;

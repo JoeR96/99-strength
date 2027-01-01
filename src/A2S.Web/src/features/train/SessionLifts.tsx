@@ -36,7 +36,7 @@ export function SessionMap({ exercises, picked }: { exercises: PlannedExerciseDt
   );
 }
 
-function Lift({ exercise, picked, onPick, canPick }: { exercise: PlannedExerciseDto; picked: boolean; onPick: () => void; canPick: boolean }) {
+function Lift({ exercise, moves, picked, onPick, canPick }: { exercise: PlannedExerciseDto; /** How it progresses, in one line. */ moves?: string | null; picked: boolean; onPick: () => void; canPick: boolean }) {
   const { sets, weight } = setsAndWeight(exercise);
   const picture = liftPicture(exercise.name);
   return (
@@ -63,6 +63,7 @@ function Lift({ exercise, picked, onPick, canPick }: { exercise: PlannedExercise
         <span className="min-w-0 flex-1">
           <span className="line-clamp-2">{exercise.name}</span>
           <span className="block text-sm text-muted-foreground">{sets}</span>
+          {moves && <span className="block text-sm text-muted-foreground">{moves}</span>}
         </span>
         {weight && <span className="shrink-0 text-sm text-muted-foreground">{weight}</span>}
       </Link>
@@ -71,9 +72,9 @@ function Lift({ exercise, picked, onPick, canPick }: { exercise: PlannedExercise
 }
 
 /** The rows, for inside a `ListGroup`. */
-export function SessionLifts({ exercises, picked, onPick }: { exercises: PlannedExerciseDto[]; picked: string | null; onPick: (id: string | null) => void }) {
+export function SessionLifts({ exercises, moves, picked, onPick }: { exercises: PlannedExerciseDto[]; moves: ReadonlyMap<string, string | null>; picked: string | null; onPick: (id: string | null) => void }) {
   const worked = useWorked(exercises);
   return exercises.map((e) => (
-    <Lift key={e.exerciseId} exercise={e} picked={picked === e.exerciseId} canPick={worked.has(e.exerciseId)} onPick={() => onPick(picked === e.exerciseId ? null : e.exerciseId)} />
+    <Lift key={e.exerciseId} exercise={e} moves={moves.get(e.exerciseId)} picked={picked === e.exerciseId} canPick={worked.has(e.exerciseId)} onPick={() => onPick(picked === e.exerciseId ? null : e.exerciseId)} />
   ));
 }

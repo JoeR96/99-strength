@@ -19,6 +19,7 @@ import { ReplaceExerciseSheet } from '@/features/exercises/ReplaceExerciseSheet'
 import { ExerciseGroupingEditor } from '@/features/workout/ExerciseGroupingEditor';
 import { shortExerciseName } from '@/lib/exerciseNames';
 import { ExerciseCategory, type DayNumber, type ExerciseTemplate } from '@/types/workout';
+import { progressionLine } from './progression';
 import { SessionLifts, SessionMap } from './SessionLifts';
 import { sessionLabel } from './week';
 
@@ -115,7 +116,7 @@ export function SessionPage() {
               to={`/routines/${warmUp.id}`}
             />
           )}
-          <SessionLifts exercises={plan.exercises} picked={picked} onPick={setPicked} />
+          <SessionLifts exercises={plan.exercises} moves={new Map(inDay.map((e) => [e.id, progressionLine(e, plan.isDeloadWeek)]))} picked={picked} onPick={setPicked} />
           {plan.cardio && <ListRow label={plan.cardio.name} description={plan.cardio.prescription} to={plan.cardio.kind === 'Track' ? '/cardio' : undefined} />}
         </ListGroup>
       )}
