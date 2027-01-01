@@ -15,6 +15,8 @@ public static class CardioTrackTemplates
     public const string WalkToRun = "walk-to-run";
     public const string StairFinisher = "stair-finisher";
 
+    public const string LongRide = "long-ride";
+
     public const string SafetyLine = "Build up gradually, and stop for chest pain, dizziness or unusual breathlessness.";
 
     public static IReadOnlyList<CardioTrackTemplate> All { get; } =
@@ -24,7 +26,9 @@ public static class CardioTrackTemplates
         new(WalkToRun, "Walk → run", CardioModality.Run,
             "Couch to 5K over 9 weeks (2 runs a week, move on after 3 good sessions), then a 5 K builder: continuous running +10 % a step up to 35 min."),
         new(StairFinisher, "Stair finisher", CardioModality.StairClimber,
-            "After lifting: 3 min easy, then zone 4–5 work, then 3 min easy. Work: continuous 5 → 15 min, then level +1 and back to 10; then 1 min hard / 1 min easy intervals, 6 → 10 rounds, then hard level +1 and back to 8.")
+            "After lifting: 3 min easy, then zone 4–5 work, then 3 min easy. Work: continuous 5 → 15 min, then level +1 and back to 10; then 1 min hard / 1 min easy intervals, 6 → 10 rounds, then hard level +1 and back to 8."),
+        new(LongRide, "Long easy ride", CardioModality.Bike,
+            "Spin bike, easy zone 2: 45 → 75 min, +5 min after 2 good rides. Test your fitness every 7 weeks: same level and cadence for the first 20 min, lower heart rate is fitter.")
     ];
 
     /// <summary>The stair finisher's easy minutes before the work block (level 3, zone 2).</summary>
@@ -107,6 +111,17 @@ public static class CardioTrackTemplates
             new TrackBenchmark("Floors in 5 min, all out", "floors", HigherIsBetter: true),
             StairFinisher,
             "Finisher for upper-body days."),
+
+        LongRide => CardioTrack.Create(userId, "Long easy ride", CardioModality.Bike,
+            [
+                TrackStage.Double("Build duration", TrackEffortTarget.Easy,
+                    new DoubleProgressionSettings(VolumeUnit.Minutes, 45, 75, 5, null, IntensityUnit.None, null, null, null, 2),
+                    hrCeilingZone: 2, note: "Easy: you can talk in full sentences.")
+            ],
+            startedOn,
+            new TrackBenchmark("Avg HR, first 20 min at a fixed level and cadence", "bpm", HigherIsBetter: false),
+            LongRide,
+            "Spin bike. Do the fitness test in weeks 1, 8, 15 and 22."),
 
         _ => throw new BusinessRuleViolationException($"Unknown cardio track template '{key}'")
     };

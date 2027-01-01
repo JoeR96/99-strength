@@ -182,7 +182,7 @@ export function ExercisePage() {
           workoutId={workout.id}
           exerciseId={exercise.id}
           name={exercise.name}
-          block={{ ...cardio, kind: cardio.lane === 'Hard' && cardio.stageNumber > 1 ? 'Intervals' : 'Continuous' }}
+          block={{ ...cardio, kind: cardio.kind ?? (cardio.lane === 'Hard' && cardio.stageNumber > 1 ? 'Intervals' : 'Continuous') }}
           onClose={close}
         />
       )}

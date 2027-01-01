@@ -57,7 +57,7 @@ Workout (AggregateRoot<WorkoutId>)
 │       ├── LinearProgressionStrategy
 │       ├── RepsPerSetStrategy
 │       ├── MinimalSetsStrategy
-│       └── CardioStageStrategy — cardio as an exercise (stair climber / incline walk); no sets
+│       └── CardioStageStrategy — cardio as an exercise (stairs / incline walk / spin bike); no sets
 ├── WorkoutActivity (VO) — completed day records
 ├── ProgressionAuditEntry (VO) — audit trail
 └── BlockSequence (List<int>) — block ordering
@@ -201,6 +201,7 @@ The fourth exercise strategy: cardio as an exercise on a lift day (Plan v3), las
 
 - **Hard lane (stair climber)**: warm-up 3 min at level 3, cool-down 2 min at level 3. Stage 1 continuous 6 → 12 min at level 6, +1 min. Stage 2 intervals 4 × 2/2 → 4 × 3/3 → 4 × 4/3 (hard/easy min, easy at level 3; recoveries only between rounds, so sessions run 11 → 17, 19, 26, 30 min); the hard level is asked on entry, suggestion = continuous level + 2. Stage 3 4 × 4/3 with hard level +1 per step (cap 20).
 - **Easy lane (incline walk)**: no warm-up or cool-down. Stage 1 10 → 30 min, +2 min, at the starting incline (asked, 5 % suggested). Stage 2 30 min, incline +1 % to 12 %. Stage 3 30 min, speed +0.3 km/h and incline back to 8 %, then +1 % to 12 % again, repeating. Speed is asked on the first session (no cap).
+- **Other ladders** (`CardioLadderKind`, used by Camelot Conditioning): `SpinIntervals` (hard: 5 min easy, 4 × 4/3, 5 min easy; level asked, +1), `EasySpin` (easy: 20 min; level asked, +1), `SteadyStairs` (hard: 25 min steady, three +1 steps, then 4 × 3/3 for two, then 4 × 4/3). The same lane on another machine keeps its own progress.
 - **Hard rule**: Easy → step up now; Solid → bank one, 2 banked → step up; Brutal → hold (banked Solids kept); pain or stopped early → hold, 2 in a row → step back one. **Easy rule**: Easy → step up; Solid → hold; Brutal → step back one; pain/stopped early → hold, 2 in a row → step back one.
 - Stage changes are automatic (no accept prompt). "Step back one" returns to the exact previous prescription, across a stage boundary if needed.
 - **Starting values are blank** until gym mode asks (`IsSettingsPending`); while blank, sessions change nothing. They can be edited later ("Change settings" on the gym mode card and in the progression modal, prefilled with the current values; `CardioStageProgressionDto` carries `intensityUnit`, `intensity`, `suggestedIntensity`, `speed`); every edit is a `CardioSettingsChanged` audit entry ("progression history").
@@ -334,7 +335,7 @@ Personal API tokens (`[AllowApiToken]`) may read `GET /plans/today?date=`, `GET 
 | `GetTodayCardio` | Active tracks' prescriptions, this week's zone 4–5 minutes and guardrail warnings |
 | `GetHeartRateZones` | Max HR and zones |
 | `GetPlanTemplates` | Every template previewed from a start date: phases with dates, schedule slots, sessions with 2a/2b slots and prescriptions, warm-ups, home routines, cardio tracks, `toFillIn` — `GET /api/v1/plans/templates[?startDate=]`, `GET /api/v1/plans/templates/{key}` |
-| `GetSuggestedPlans` | Previews every plan template (Lumbridge Lard Shed, Falador Fat Furnace) for today (start Monday, week, lifting-day time estimates, inputs needed, already started) — `GET /api/v1/plans/suggested` |
+| `GetSuggestedPlans` | Previews every plan template (Lumbridge Lard Shed, Falador Fat Furnace, Camelot Conditioning) for today (start Monday, week, lifting-day time estimates, inputs needed, already started) — `GET /api/v1/plans/suggested` |
 
 ## Gym mode
 

@@ -32,7 +32,7 @@ export const homeSessionsFixture: MobilityRoutineDto[] = [
   {
     id: PELVIS_ID,
     name: 'Pelvis and hips',
-    targetMinutes: 16,
+    targetMinutes: 17,
     kind: MobilityRoutineKind.Corrective,
     homeSession: 'pelvis',
     drills: [
@@ -40,6 +40,7 @@ export const homeSessionsFixture: MobilityRoutineDto[] = [
       hipFlexor(2),
       bridge(3),
       drill('Dead bug', 2, 40, 'Lower back stays down. Breathe out as the arm and leg reach, then swap sides.', { easier: 'Move only the legs, heels tapping' }),
+      drill('Reverse crunch', 1, 40, 'On your back, knees bent. Curl the pelvis up off the floor, lower slowly. About ten reps.', { easier: 'Smaller curl, feet touch down between reps' }),
       drill('Long-lever plank', 2, 30, 'Elbows a little ahead of the shoulders. Tuck the pelvis, squeeze the glutes.', { easier: 'Elbows under the shoulders' }),
       drill('Side plank', 2, 20, 'One straight line, hips forward. The left side gets one more set.', { perSide: true, extraLeft: true, easier: 'Knees bent and down' }),
       drill('Seated figure-4', 1, 60, 'Sit on a chair, ankle on the other knee. Hinge forward with a long back.', { perSide: true, easier: 'Stay upright' }),

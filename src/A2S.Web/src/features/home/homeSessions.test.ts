@@ -13,8 +13,8 @@ const TODAY = '2026-11-12'; // a Thursday
 
 describe('session lengths', () => {
   it('short is one set of each, long one more of what counts', () => {
-    expect(withLength(pelvis, 'short').drills.map((d) => d.sets)).toEqual([1, 1, 1, 1, 1, 1, 1]);
-    expect(withLength(pelvis, 'long').drills.map((d) => d.sets)).toEqual([1, 3, 4, 3, 3, 3, 2]);
+    expect(withLength(pelvis, 'short').drills.map((d) => d.sets)).toEqual([1, 1, 1, 1, 1, 1, 1, 1]);
+    expect(withLength(pelvis, 'long').drills.map((d) => d.sets)).toEqual([1, 3, 4, 3, 2, 3, 3, 2]);
     expect(withLength(whole, 'short').drills).toHaveLength(4);
   });
 
@@ -70,7 +70,7 @@ describe('the catalogue on the server', () => {
     const file = '../A2S.Application/Mobility/HomeSessionCatalog.cs';
     expect(existsSync(file)).toBe(true);
     const names = [...readFileSync(file, 'utf8').matchAll(/(?:Plain|Levelled)\("([^"]+)"/g)].map((m) => m[1]);
-    expect(names).toHaveLength(14);
+    expect(names).toHaveLength(15);
     expect(names.filter((n) => !drillInfo(n))).toEqual([]);
   });
 });

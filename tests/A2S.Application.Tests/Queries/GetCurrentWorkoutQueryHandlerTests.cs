@@ -106,6 +106,7 @@ public class GetCurrentWorkoutQueryHandlerTests
             Lane = "Hard",
             StageNumber = 1,
             StageName = "Continuous",
+            Kind = "Continuous",
             Prescription = "3 min easy (L3) → 6 min @ level 6 → 2 min easy (L3)",
             IsSettingsPending = false,
             IntensityUnit = "Level",

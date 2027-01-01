@@ -92,7 +92,7 @@ public static class ConfiguredExerciseFactory
             baseSetsPerExercise: template.DefaultSets ?? 4,
             tier: request.Tier ?? ProgramTier.Primary);
 
-    /// <summary>Equipment is always Machine (the stair climber and the treadmill); the lane is required.</summary>
+    /// <summary>Equipment is always Machine (stairs, treadmill, bike); the lane is required.</summary>
     private static Exercise CardioStage(ExerciseTemplate template, CreateExerciseRequest request) =>
         Exercise.CreateWithCardioStageProgression(
             name: template.Name,
@@ -100,7 +100,8 @@ public static class ConfiguredExerciseFactory
             orderInDay: request.OrderInDay,
             externalTemplateId: request.ExternalTemplateId,
             lane: request.CardioLane
-                ?? throw new InvalidOperationException($"{template.Name}: a CardioStage exercise needs a CardioLane (Hard or Easy)."));
+                ?? throw new InvalidOperationException($"{template.Name}: a CardioStage exercise needs a CardioLane (Hard or Easy)."),
+            ladder: request.CardioLadder);
 
     private static Exercise MinimalSets(ExerciseTemplate template, CreateExerciseRequest request) =>
         Exercise.CreateWithMinimalSetsProgression(

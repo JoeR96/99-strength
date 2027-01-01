@@ -268,6 +268,10 @@ public sealed class PlanTemplateApplier
                 session = HomeSessionCatalog.Create(userId, key);
                 await _routines.AddAsync(session, ct);
             }
+            else if (HomeSessionCatalog.AddMissingDrills(session))
+            {
+                _routines.Update(session);
+            }
 
             routines[key] = session;
         }

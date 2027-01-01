@@ -15,6 +15,8 @@ import hipFlexor from '@repdb/exercises/images/flat/kneeling-hip-flexor-stretch-
 import longPlank from '@repdb/exercises/images/flat/plank-main.webp';
 import plank from '@repdb/exercises/images/flat/side-plank-main.webp';
 import puppy from '@repdb/exercises/images/flat/puppy-pose-main.webp';
+import crunchPeak from '@repdb/exercises/images/flat/reverse-crunches-peak.webp';
+import crunchStart from '@repdb/exercises/images/flat/reverse-crunches-start.webp';
 import type { FigureName } from './figures';
 import type { Worked } from './muscles';
 
@@ -36,6 +38,7 @@ const DRILLS: Record<string, DrillInfo> = {
   'Half-kneeling hip flexor': { pictures: [hipFlexor], main: ['quadriceps'], helps: [], area: 'Hip flexors' },
   'Bridge hold': { pictures: [bridge], main: ['glutes'], helps: ['hamstrings'], area: 'Pelvis' },
   'Dead bug': { pictures: [bugStart, bugPeak], main: ['abdominals'], helps: [], area: 'Pelvis' },
+  'Reverse crunch': { pictures: [crunchStart, crunchPeak], main: ['abdominals'], helps: [], area: 'Pelvis' },
   'Long-lever plank': { pictures: [longPlank], main: ['abdominals'], helps: ['glutes', 'shoulders'], area: 'Pelvis' },
   'Side plank': { pictures: [plank], main: ['abdominals'], helps: ['abductors'], area: 'Pelvis' },
   'Seated figure-4': { pictures: [figureFour], main: ['glutes'], helps: ['abductors'], area: 'Glutes' },

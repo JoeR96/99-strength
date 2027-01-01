@@ -296,7 +296,8 @@ public sealed class HevyWorkoutPoster
                 Sets = logged.Select(s => new HevyWorkoutSetDraft
                 {
                     Type = s.WasAmrap ? HevySetTypes.Failure : HevySetTypes.Normal,
-                    WeightKg = s.WeightUnit == WeightUnit.Kilograms ? s.Weight : Math.Round(Weight.Create(s.Weight, s.WeightUnit).ConvertTo(WeightUnit.Kilograms).Value, 2),
+                    // Bodyweight sets carry no weight, as in the routine.
+                    WeightKg = s.Weight <= 0 ? null : s.WeightUnit == WeightUnit.Kilograms ? s.Weight : Math.Round(Weight.Create(s.Weight, s.WeightUnit).ConvertTo(WeightUnit.Kilograms).Value, 2),
                     Reps = s.ActualReps
                 }).ToList()
             });

@@ -23,10 +23,10 @@ public class CardioTrackTests
     private static CardioTrack Stair() => CardioTrackTemplates.Create(CardioTrackTemplates.StairFinisher, Owner, Start);
 
     [Fact]
-    public void Templates_ShipWalkBuilderWalkToRunAndStairFinisher()
+    public void Templates_ShipWalkBuilderWalkToRunStairFinisherAndLongRide()
     {
         CardioTrackTemplates.All.Select(t => t.Key).Should().Equal(
-            CardioTrackTemplates.WalkBuilder, CardioTrackTemplates.WalkToRun, CardioTrackTemplates.StairFinisher);
+            CardioTrackTemplates.WalkBuilder, CardioTrackTemplates.WalkToRun, CardioTrackTemplates.StairFinisher, CardioTrackTemplates.LongRide);
 
         var walk = Walk();
         walk.Modality.Should().Be(CardioModality.Walk);

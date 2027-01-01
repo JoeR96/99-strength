@@ -47,8 +47,8 @@ public class PlanTemplatesControllerTests
         var suggested = await client.GetFromJsonAsync<List<SuggestedPlanPreviewDto>>("/api/v1/plans/suggested");
         var preview = await client.GetFromJsonAsync<SuggestedPlanPreviewDto>("/api/v1/plans/templates/plan-v3?startDate=2030-01-09");
 
-        all!.Select(t => t.Key).Should().Equal("cut-to-85", "plan-v3");
-        suggested!.Select(t => t.Key).Should().Equal("cut-to-85", "plan-v3");
+        all!.Select(t => t.Key).Should().Equal("cut-to-85", "plan-v3", "plan-v4");
+        suggested!.Select(t => t.Key).Should().Equal("cut-to-85", "plan-v3", "plan-v4");
         preview!.StartDate.Should().Be(new DateOnly(2030, 1, 14));
         preview.Phases.Should().HaveCount(3);
         preview.Sessions.Should().HaveCount(4);
@@ -131,6 +131,48 @@ public class PlanTemplatesControllerTests
         var db = scope.ServiceProvider.GetRequiredService<A2SDbContext>();
         var saved = await db.TrainingPlans.AsNoTracking().Include(p => p.Completions).SingleAsync(p => p.Id == new TrainingPlanId(applied.PlanId));
         saved.Completions.Should().ContainSingle(c => c.Kind == SessionKind.Lift).And.NotContain(c => c.Kind == SessionKind.Cardio);
+    }
+
+    [Fact]
+    public async Task Camelot_applies_from_the_real_library_and_a_finished_day_moves_only_its_own_cardio()
+    {
+        var client = _factory.CreateAuthenticatedClient($"user_{Guid.NewGuid():N}");
+        var response = await client.PostAsJsonAsync("/api/v1/plans/templates/plan-v4/apply", PlanV3());
+        response.StatusCode.Should().Be(HttpStatusCode.Created, await response.Content.ReadAsStringAsync());
+        var applied = (await response.Content.ReadFromJsonAsync<StartSuggestedPlanResult>())!;
+        var workoutId = applied.WorkoutId!.Value;
+        Task<WeekPlanDto?> Day(int day) => client.GetFromJsonAsync<WeekPlanDto>($"/api/v1/workouts/{workoutId}/weeks/1/days/{day}/plan");
+
+        var lowerA = (await Day(1))!;
+        var squat = lowerA.Exercises.Single(e => e.Name == "Pause Squat (Barbell)");
+        var spin = lowerA.Exercises[^1];
+        spin.CardioBlock!.IsSettingsPending.Should().BeTrue();
+        var level = await client.PutAsJsonAsync($"/api/v1/workouts/{workoutId}/exercises/{spin.ExerciseId}/cardio-settings", new { intensity = 6 });
+        level.IsSuccessStatusCode.Should().BeTrue(await level.Content.ReadAsStringAsync());
+
+        var started = new DateTimeOffset(applied.StartDate.ToDateTime(new TimeOnly(18, 0)), TimeSpan.Zero);
+        var finished = await client.PostAsJsonAsync("/api/v1/gym-sessions", new FinishGymSessionCommand(
+            Guid.NewGuid(), workoutId, DayNumber.Day1, started, started.AddMinutes(70),
+            [
+                new ExercisePerformanceRequest
+                {
+                    ExerciseId = squat.ExerciseId,
+                    CompletedSets = squat.PlannedSets.Select(s => new CompletedSetRequest
+                    {
+                        SetNumber = s.SetNumber, Weight = 80m, WeightUnit = WeightUnit.Kilograms, ActualReps = s.TargetReps, WasAmrap = false
+                    }).ToList()
+                },
+                new ExercisePerformanceRequest
+                {
+                    ExerciseId = spin.ExerciseId, CompletedSets = [],
+                    Cardio = new CardioResultRequest(true, Effort.Easy, TotalSeconds: 1200)
+                }
+            ]), Json);
+        finished.StatusCode.Should().Be(HttpStatusCode.OK, await finished.Content.ReadAsStringAsync());
+
+        (await Day(3))!.Exercises[^1].CardioBlock!.Text.Should().Contain("level 7");
+        (await Day(2))!.Exercises[^1].CardioBlock!.IsSettingsPending.Should().BeTrue();
+        (await Day(4))!.Exercises[^1].CardioBlock!.Text.Should().Contain("25 min");
     }
 
     [Fact]

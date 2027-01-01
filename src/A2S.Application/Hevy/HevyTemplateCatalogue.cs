@@ -60,6 +60,7 @@ public sealed class HevyTemplateCatalogue
     public const string Walking = "33EDD7DB";            // distance_duration
     public const string Treadmill = "243710DE";          // distance_duration
     public const string Running = "AC1BB830";            // distance_duration
+    public const string Spinning = "213AB238";           // duration
     public const string Stretching = "527DA061";         // duration
     public const string Yoga = "8C9D2928";               // duration
 
@@ -71,6 +72,7 @@ public sealed class HevyTemplateCatalogue
         {
             CardioModality.StairClimber => StairMachineFloors,
             CardioModality.Run => Running,
+            CardioModality.Bike => Spinning,
             CardioModality.Walk when track.CurrentStage.DoubleProgression?.IntensityUnit is IntensityUnit.InclinePercent or IntensityUnit.SpeedKmh
                 || (track.Notes?.Contains("treadmill", StringComparison.OrdinalIgnoreCase) ?? false) => Treadmill,
             _ => Walking
@@ -83,6 +85,7 @@ public sealed class HevyTemplateCatalogue
         StairMachineFloors or StairMachineSteps => [CardioModality.StairClimber],
         Walking => [CardioModality.Walk],
         Running => [CardioModality.Run],
+        Spinning => [CardioModality.Bike],
         Treadmill => [CardioModality.Walk, CardioModality.Run],
         _ => []
     };

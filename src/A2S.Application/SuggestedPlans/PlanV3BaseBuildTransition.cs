@@ -246,7 +246,7 @@ public sealed class PlanV3BaseBuildTransition : IPlanTemplate
 
     // ---- Warm-ups (8 min, one set of each) -------------------------------------------------------
 
-    private static MobilityRoutineSpec WarmUpUpperRoutine() => new(WarmUpUpper, 8, Kind: MobilityRoutineKind.WarmUp, Drills:
+    internal static MobilityRoutineSpec WarmUpUpperRoutine() => new(WarmUpUpper, 8, Kind: MobilityRoutineKind.WarmUp, Drills:
     [
         Drill("90/90 breathing, feet on a bench", 1, DrillDose.Breaths(5),
             "Exhale fully until the ribs drop; tongue on the roof of your mouth, jaw loose"),
@@ -255,7 +255,7 @@ public sealed class PlanV3BaseBuildTransition : IPlanTemplate
         Drill("Band pull-apart", 1, DrillDose.Reps(15), "Arms straight, shoulders down away from the ears")
     ]);
 
-    private static MobilityRoutineSpec WarmUpLowerRoutine() => new(WarmUpLower, 8, Kind: MobilityRoutineKind.WarmUp, Drills:
+    internal static MobilityRoutineSpec WarmUpLowerRoutine() => new(WarmUpLower, 8, Kind: MobilityRoutineKind.WarmUp, Drills:
     [
         Drill("90/90 breathing, feet on a bench", 1, DrillDose.Breaths(5),
             "Exhale fully until the ribs drop; tongue on the roof of your mouth, jaw loose"),

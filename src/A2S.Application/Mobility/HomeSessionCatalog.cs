@@ -20,7 +20,7 @@ public static class HomeSessionCatalog
 
     public static IReadOnlyDictionary<string, MobilityRoutineSpec> Sessions { get; } = new Dictionary<string, MobilityRoutineSpec>
     {
-        [Pelvis] = new("Pelvis and hips", 16, [Breathing(), HipFlexor(2), Bridge(3), DeadBug(), LongLeverPlank(), SidePlank(), FigureFour()], MobilityRoutineKind.Corrective),
+        [Pelvis] = new("Pelvis and hips", 17, [Breathing(), HipFlexor(2), Bridge(3), DeadBug(), ReverseCrunch(), LongLeverPlank(), SidePlank(), FigureFour()], MobilityRoutineKind.Corrective),
         [Posture] = new("Head, neck and upper back", 12, [CatCow(), ChinNods(2), WallSlides(), Doorway(2), Puppy(2)], MobilityRoutineKind.Corrective),
         [Whole] = new("Whole body", 18, [ChinNods(2), HipFlexor(1), Bridge(1), Doorway(1), Puppy(1), HamstringFold(), CalfStretch()], MobilityRoutineKind.Stretch)
     };
@@ -30,6 +30,32 @@ public static class HomeSessionCatalog
     {
         var spec = Sessions[key];
         return MobilityRoutine.Create(userId, spec.Name, spec.TargetMinutes, spec.Drills.Select(d => d.ToDomain()), spec.Kind ?? MobilityRoutineKind.Stretch, homeSessionKey: key);
+    }
+
+    /// <summary>
+    /// Adds the built-in drills a person's copy of the session lacks, each after the drill it follows in the catalogue.
+    /// Their own changes stay.
+    /// </summary>
+    public static bool AddMissingDrills(MobilityRoutine routine)
+    {
+        var drills = Sessions[routine.HomeSessionKey!].Drills;
+        var added = false;
+        for (var i = 0; i < drills.Count; i++)
+        {
+            bool Has(string name) => routine.Drills.Any(d => string.Equals(d.Name, name, StringComparison.OrdinalIgnoreCase));
+            if (Has(drills[i].Name))
+            {
+                continue;
+            }
+
+            var before = drills.Take(i).LastOrDefault(d => Has(d.Name));
+            var at = before is null ? 0 : routine.Drills.ToList().FindIndex(d => string.Equals(d.Name, before.Name, StringComparison.OrdinalIgnoreCase)) + 1;
+            routine.AddDrill(drills[i].ToDomain());
+            routine.MoveDrill(drills[i].Name, at);
+            added = true;
+        }
+
+        return added;
     }
 
     private static DoseRangeDto Stretch => new(30, 60, 15);
@@ -48,6 +74,10 @@ public static class HomeSessionCatalog
     private static MobilityDrillDto DeadBug() => Levelled("Dead bug", 2, 40, new DoseRangeDto(20, 60, 10),
         "Lower back stays down. Breathe out as the arm and leg reach, then swap sides.",
         "Move only the legs, heels tapping", "Squeeze a cushion between hand and knee");
+
+    private static MobilityDrillDto ReverseCrunch() => Levelled("Reverse crunch", 1, 40, new DoseRangeDto(20, 60, 10),
+        "On your back, knees bent. Curl the pelvis up off the floor, lower slowly. About ten reps.",
+        "Smaller curl, feet touch down between reps", "Legs straighter");
 
     private static MobilityDrillDto LongLeverPlank() => Levelled("Long-lever plank", 2, 30, new DoseRangeDto(20, 40, 5),
         "Elbows a little ahead of the shoulders. Tuck the pelvis, squeeze the glutes.",

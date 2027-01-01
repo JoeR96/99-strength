@@ -238,7 +238,7 @@ public sealed class Exercise : Entity<ExerciseId>
     }
 
     /// <summary>
-    /// Creates a cardio exercise on a lane's ladder: the stair climber (hard) or the incline walk (easy).
+    /// Creates a cardio exercise on a ladder: the lane's default, or <paramref name="ladder"/> (which must be on that lane).
     /// Category <see cref="ExerciseCategory.Cardio"/>, equipment <see cref="EquipmentType.Machine"/>.
     /// </summary>
     public static Exercise CreateWithCardioStageProgression(
@@ -246,14 +246,11 @@ public sealed class Exercise : Entity<ExerciseId>
         DayNumber assignedDay,
         int orderInDay,
         string externalTemplateId,
-        CardioLane lane)
+        CardioLane lane,
+        CardioLadderKind? ladder = null)
     {
-        var preset = lane switch
-        {
-            CardioLane.Hard => CardioLanes.StairClimber(),
-            CardioLane.Easy => CardioLanes.InclineWalk(),
-            _ => throw new ArgumentOutOfRangeException(nameof(lane), lane, "Unknown cardio lane")
-        };
+        var preset = ladder is { } kind ? CardioLanes.For(kind) : CardioLanes.Default(lane);
+        CheckRule(preset.Lane == lane, $"The {ladder} ladder is not on the {lane} lane");
 
         return new Exercise(
             new ExerciseId(Guid.NewGuid()),
