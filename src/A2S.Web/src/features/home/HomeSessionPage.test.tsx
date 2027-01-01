@@ -97,7 +97,7 @@ describe('playing a built-in session', () => {
       expect(complete.mock.calls[0][1]).toMatchObject({
         durationMinutes: 2,
         work: [{ drill: 'Half-kneeling hip flexor', area: 'Hip flexors', seconds: 60, sets: 1 }],
-        drillTicks: [false, true, false, false, false, false],
+        drillTicks: [false, true, false, false, false, false, false],
       });
       expect(screen.getByText('Stretching this week, a side')).toBeInTheDocument();
       fireEvent.click(screen.getByRole('button', { name: 'Half-kneeling hip flexor' }));

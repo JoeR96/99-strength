@@ -12,6 +12,7 @@ import bugStart from '@repdb/exercises/images/flat/dead-bug-start.webp';
 import figureFour from '@repdb/exercises/images/flat/bench-figure-4-glute-stretch-main.webp';
 import fold from '@repdb/exercises/images/flat/head-to-knee-pose-main.webp';
 import hipFlexor from '@repdb/exercises/images/flat/kneeling-hip-flexor-stretch-main.webp';
+import longPlank from '@repdb/exercises/images/flat/plank-main.webp';
 import plank from '@repdb/exercises/images/flat/side-plank-main.webp';
 import puppy from '@repdb/exercises/images/flat/puppy-pose-main.webp';
 import type { FigureName } from './figures';
@@ -35,6 +36,7 @@ const DRILLS: Record<string, DrillInfo> = {
   'Half-kneeling hip flexor': { pictures: [hipFlexor], main: ['quadriceps'], helps: [], area: 'Hip flexors' },
   'Bridge hold': { pictures: [bridge], main: ['glutes'], helps: ['hamstrings'], area: 'Pelvis' },
   'Dead bug': { pictures: [bugStart, bugPeak], main: ['abdominals'], helps: [], area: 'Pelvis' },
+  'Long-lever plank': { pictures: [longPlank], main: ['abdominals'], helps: ['glutes', 'shoulders'], area: 'Pelvis' },
   'Side plank': { pictures: [plank], main: ['abdominals'], helps: ['abductors'], area: 'Pelvis' },
   'Seated figure-4': { pictures: [figureFour], main: ['glutes'], helps: ['abductors'], area: 'Glutes' },
   'Cat-cow': { pictures: [catCow], main: ['lower_back'], helps: ['abdominals'], area: null },

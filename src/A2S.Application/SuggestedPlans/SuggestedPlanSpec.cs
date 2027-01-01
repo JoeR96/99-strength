@@ -1,3 +1,4 @@
+using A2S.Application.Mobility;
 using A2S.Application.Commands.CreateWorkout;
 using A2S.Application.DTOs;
 using A2S.Domain.Aggregates.Cardio;
@@ -24,7 +25,8 @@ public sealed record SuggestedPlanInputSpec(string Key, string Label, string Uni
 /// <summary>
 /// One slot of the weekly template before the cardio protocols and mobility routines exist.
 /// <see cref="Cardio"/> names the protocol kind the slot points at (null = open slot, "C25K or LISS");
-/// <see cref="MobilityRoutine"/> names the routine by its spec name.
+/// <see cref="MobilityRoutine"/> names the routine by its spec name, or a built-in home session
+/// by its <see cref="HomeSessionCatalog"/> key (the plan then needs no routine of its own for it).
 /// </summary>
 public sealed record ScheduledSessionSpec(
     DayOfWeek Day,
@@ -104,6 +106,10 @@ public sealed record SuggestedPlanSpec(
     /// <summary>The start gate a track starts behind in this plan, overriding the template default (<see cref="TrackGates"/> by track key).</summary>
     public IReadOnlyList<GateCondition> GateFor(string trackKey) =>
         TrackGates is not null && TrackGates.TryGetValue(trackKey, out var gate) ? gate : CardioTrackTemplates.DefaultGate(trackKey);
+
+    /// <summary>The built-in home sessions the week uses, by key.</summary>
+    public IReadOnlyList<string> HomeSessions =>
+        Schedule.Select(s => s.MobilityRoutine).OfType<string>().Where(HomeSessionCatalog.Sessions.ContainsKey).Distinct().ToList();
 
     public IReadOnlyList<MobilityRoutineSpec> Routines => [MobilityA, MobilityB, .. ExtraRoutines ?? []];
 }

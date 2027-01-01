@@ -37,10 +37,9 @@ public sealed class AddHomeSessionsCommandHandler : IRequestHandler<AddHomeSessi
 
         var all = (await _routines.ListForUserAsync(user.Value, cancellationToken)).ToList();
         var have = all.Select(r => r.HomeSessionKey).ToHashSet();
-        foreach (var (key, spec) in HomeSessionCatalog.Sessions.Where(s => !have.Contains(s.Key)))
+        foreach (var key in HomeSessionCatalog.Sessions.Keys.Where(k => !have.Contains(k)))
         {
-            var routine = MobilityRoutine.Create(user.Value, spec.Name, spec.TargetMinutes, spec.Drills.Select(d => d.ToDomain()),
-                spec.Kind ?? MobilityRoutineKind.Stretch, homeSessionKey: key);
+            var routine = HomeSessionCatalog.Create(user.Value, key);
             await _routines.AddAsync(routine, cancellationToken);
             all.Add(routine);
         }

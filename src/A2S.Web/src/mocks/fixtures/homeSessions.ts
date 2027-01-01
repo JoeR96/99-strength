@@ -23,7 +23,7 @@ function drill(name: string, sets: number, seconds: number, cues: string, option
 
 const hipFlexor = (sets: number) => drill('Half-kneeling hip flexor', sets, 60, 'Tuck your tail under, squeeze the back glute, then ease forward.', { perSide: true, easier: 'Cushion under the knee, smaller shift forward' });
 const bridge = (sets: number) => drill('Bridge hold', sets, 30, 'Tuck the pelvis first, then lift. Glutes work, not the lower back.', { easier: 'Smaller lift' });
-const chinNods = (sets: number) => drill('Chin nods', sets, 30, 'On your back. Nod as if making a small double chin. Hold 5 seconds, relax, repeat.', { easier: 'Folded towel under the head' });
+const chinNods = (sets: number) => drill('Chin nods', sets, 60, 'On your back. Nod as if making a small double chin. Hold 5 seconds, relax, ten times.', { easier: 'Folded towel under the head' });
 const doorway = (sets: number) => drill('Doorway chest stretch', sets, 60, 'Step through gently. Shoulder stays down and back.', { perSide: true, easier: 'Smaller step' });
 const puppy = (sets: number) => drill('Puppy pose', sets, 60, 'Hips over knees. Melt the chest down, ribs in.', { easier: 'Forearms on the floor' });
 
@@ -32,7 +32,7 @@ export const homeSessionsFixture: MobilityRoutineDto[] = [
   {
     id: PELVIS_ID,
     name: 'Pelvis and hips',
-    targetMinutes: 14,
+    targetMinutes: 16,
     kind: MobilityRoutineKind.Corrective,
     homeSession: 'pelvis',
     drills: [
@@ -40,6 +40,7 @@ export const homeSessionsFixture: MobilityRoutineDto[] = [
       hipFlexor(2),
       bridge(3),
       drill('Dead bug', 2, 40, 'Lower back stays down. Breathe out as the arm and leg reach, then swap sides.', { easier: 'Move only the legs, heels tapping' }),
+      drill('Long-lever plank', 2, 30, 'Elbows a little ahead of the shoulders. Tuck the pelvis, squeeze the glutes.', { easier: 'Elbows under the shoulders' }),
       drill('Side plank', 2, 20, 'One straight line, hips forward. The left side gets one more set.', { perSide: true, extraLeft: true, easier: 'Knees bent and down' }),
       drill('Seated figure-4', 1, 60, 'Sit on a chair, ankle on the other knee. Hinge forward with a long back.', { perSide: true, easier: 'Stay upright' }),
     ],
@@ -52,7 +53,7 @@ export const homeSessionsFixture: MobilityRoutineDto[] = [
     homeSession: 'posture',
     drills: [
       drill('Cat-cow', 1, 60, 'Slowly round, then lift the chest, one breath each way.'),
-      chinNods(3),
+      chinNods(2),
       drill('Wall slides', 2, 45, 'Back to the wall, ribs down, chin in. Slide the arms up without arching.', { easier: 'Stop where the hands leave the wall' }),
       doorway(2),
       puppy(2),
@@ -61,11 +62,11 @@ export const homeSessionsFixture: MobilityRoutineDto[] = [
   {
     id: WHOLE_ID,
     name: 'Whole body',
-    targetMinutes: 16,
+    targetMinutes: 18,
     kind: MobilityRoutineKind.Stretch,
     homeSession: 'whole',
     drills: [
-      chinNods(1),
+      chinNods(2),
       hipFlexor(1),
       bridge(1),
       doorway(1),

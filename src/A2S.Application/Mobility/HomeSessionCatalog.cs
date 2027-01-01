@@ -1,6 +1,7 @@
 using A2S.Application.DTOs;
 using A2S.Application.SuggestedPlans;
 using A2S.Domain.Aggregates.Mobility;
+using A2S.Domain.Common;
 
 namespace A2S.Application.Mobility;
 
@@ -19,10 +20,17 @@ public static class HomeSessionCatalog
 
     public static IReadOnlyDictionary<string, MobilityRoutineSpec> Sessions { get; } = new Dictionary<string, MobilityRoutineSpec>
     {
-        [Pelvis] = new("Pelvis and hips", 14, [Breathing(), HipFlexor(2), Bridge(3), DeadBug(), SidePlank(), FigureFour()], MobilityRoutineKind.Corrective),
-        [Posture] = new("Head, neck and upper back", 12, [CatCow(), ChinNods(3), WallSlides(), Doorway(2), Puppy(2)], MobilityRoutineKind.Corrective),
-        [Whole] = new("Whole body", 16, [ChinNods(1), HipFlexor(1), Bridge(1), Doorway(1), Puppy(1), HamstringFold(), CalfStretch()], MobilityRoutineKind.Stretch)
+        [Pelvis] = new("Pelvis and hips", 16, [Breathing(), HipFlexor(2), Bridge(3), DeadBug(), LongLeverPlank(), SidePlank(), FigureFour()], MobilityRoutineKind.Corrective),
+        [Posture] = new("Head, neck and upper back", 12, [CatCow(), ChinNods(2), WallSlides(), Doorway(2), Puppy(2)], MobilityRoutineKind.Corrective),
+        [Whole] = new("Whole body", 18, [ChinNods(2), HipFlexor(1), Bridge(1), Doorway(1), Puppy(1), HamstringFold(), CalfStretch()], MobilityRoutineKind.Stretch)
     };
+
+    /// <summary>The session as a new routine of the person.</summary>
+    public static MobilityRoutine Create(UserId userId, string key)
+    {
+        var spec = Sessions[key];
+        return MobilityRoutine.Create(userId, spec.Name, spec.TargetMinutes, spec.Drills.Select(d => d.ToDomain()), spec.Kind ?? MobilityRoutineKind.Stretch, homeSessionKey: key);
+    }
 
     private static DoseRangeDto Stretch => new(30, 60, 15);
 
@@ -41,6 +49,10 @@ public static class HomeSessionCatalog
         "Lower back stays down. Breathe out as the arm and leg reach, then swap sides.",
         "Move only the legs, heels tapping", "Squeeze a cushion between hand and knee");
 
+    private static MobilityDrillDto LongLeverPlank() => Levelled("Long-lever plank", 2, 30, new DoseRangeDto(20, 40, 5),
+        "Elbows a little ahead of the shoulders. Tuck the pelvis, squeeze the glutes.",
+        "Elbows under the shoulders", "Elbows further ahead");
+
     private static MobilityDrillDto SidePlank() => Levelled("Side plank", 2, 20, new DoseRangeDto(10, 40, 5),
         "One straight line, hips forward. The left side gets one more set.",
         "Knees bent and down", "Lift the top leg", perSide: true) with { ExtraSetSide = SideBias.Left };
@@ -52,8 +64,8 @@ public static class HomeSessionCatalog
     private static MobilityDrillDto CatCow() => Plain("Cat-cow", 1, 60,
         "Slowly round, then lift the chest, one breath each way.");
 
-    private static MobilityDrillDto ChinNods(int sets) => Levelled("Chin nods", sets, 30, new DoseRangeDto(20, 40, 10),
-        "On your back. Nod as if making a small double chin. Hold 5 seconds, relax, repeat.",
+    private static MobilityDrillDto ChinNods(int sets) => Levelled("Chin nods", sets, 60, new DoseRangeDto(30, 60, 15),
+        "On your back. Nod as if making a small double chin. Hold 5 seconds, relax, ten times.",
         "Folded towel under the head", "Lift the head a centimetre, chin still tucked");
 
     private static MobilityDrillDto WallSlides() => Levelled("Wall slides", 2, 45, new DoseRangeDto(30, 60, 15),
