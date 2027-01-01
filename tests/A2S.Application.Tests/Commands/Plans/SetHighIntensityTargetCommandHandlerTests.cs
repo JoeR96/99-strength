@@ -21,7 +21,7 @@ public class SetHighIntensityTargetCommandHandlerTests
     {
         _currentUser.UserId.Returns(Owner.Value);
         var plan = TrainingPlan.Create(Owner, "Cut", new DateOnly(2026, 11, 16),
-            [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A")], 95m);
+            [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A")]);
         _plans.GetByIdAsync(plan.Id, Arg.Any<CancellationToken>()).Returns(plan);
         return plan;
     }

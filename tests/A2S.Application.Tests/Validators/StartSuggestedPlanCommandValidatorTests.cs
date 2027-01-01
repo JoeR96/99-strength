@@ -12,14 +12,8 @@ public class StartSuggestedPlanCommandValidatorTests
     [Fact]
     public void Valid_Command_ShouldPassValidation()
     {
-        var result = _validator.TestValidate(new StartSuggestedPlanCommand(100m, 140m, 60m, 180m, 95m));
+        var result = _validator.TestValidate(new StartSuggestedPlanCommand(100m, 140m, 60m, 180m));
         result.ShouldNotHaveAnyValidationErrors();
-    }
-
-    [Fact]
-    public void DefaultStartWeight_IsNinetyFive()
-    {
-        new StartSuggestedPlanCommand(100m, 140m, 60m, 180m).StartWeightKg.Should().Be(95m);
     }
 
     [Theory]
@@ -40,13 +34,5 @@ public class StartSuggestedPlanCommandValidatorTests
     public void TrainingMaxOnTheBoundary_ShouldPass(decimal tm)
     {
         _validator.TestValidate(new StartSuggestedPlanCommand(tm, tm, tm, tm)).ShouldNotHaveAnyValidationErrors();
-    }
-
-    [Theory]
-    [InlineData(29.9)]
-    [InlineData(300.1)]
-    public void StartWeightOutsideThirtyToThreeHundred_ShouldFail(decimal kg)
-    {
-        _validator.TestValidate(new StartSuggestedPlanCommand(100m, 140m, 60m, 180m, kg)).ShouldHaveValidationErrorFor(x => x.StartWeightKg);
     }
 }

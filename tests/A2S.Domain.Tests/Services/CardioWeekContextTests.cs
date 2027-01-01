@@ -20,7 +20,7 @@ public class CardioWeekContextTests
         ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A", finisher: SessionFinisher.ForTrack(Stairs)),
         ScheduledSession.Cardio(DayOfWeek.Tuesday, null, "Run", Run),
         ScheduledSession.Cardio(DayOfWeek.Thursday, null, "Run", Run)
-    ], 95m);
+    ]);
 
     [Fact]
     public void CountsPlannedSlots_AndMissedPastDays()

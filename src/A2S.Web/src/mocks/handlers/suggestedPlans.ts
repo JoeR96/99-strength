@@ -5,14 +5,13 @@ import type { StartSuggestedPlanResult, SuggestedPlanPreview } from '@/api/sugge
 export const cutTo85Preview: SuggestedPlanPreview = {
   key: 'cut-to-85',
   name: 'Lumbridge Lard Shed',
-  description: 'A2S2 on the four main lifts, cardio twice a week, Mobility A as every warm-up, five daily habits.',
+  description: 'A2S2 on the four main lifts, cardio twice a week, Mobility A as every warm-up, four daily habits.',
   startDate: '2026-11-16',
   inputs: [
     { key: 'benchTm', label: 'Bench press TM', unit: 'kg', default: null, minimum: 20, maximum: 400 },
     { key: 'squatTm', label: 'Squat TM', unit: 'kg', default: null, minimum: 20, maximum: 400 },
     { key: 'ohpTm', label: 'Overhead press TM', unit: 'kg', default: null, minimum: 20, maximum: 400 },
     { key: 'deadliftTm', label: 'Deadlift TM', unit: 'kg', default: null, minimum: 20, maximum: 400 },
-    { key: 'startWeightKg', label: 'Start weight', unit: 'kg', default: 95, minimum: 30, maximum: 300 },
   ],
   schedule: [
     { day: 1, kind: 'Lift', label: 'Upper A' },
@@ -25,13 +24,7 @@ export const cutTo85Preview: SuggestedPlanPreview = {
     { day: 0, kind: 'Rest', label: 'Rest — walk only' },
   ],
   liftingDays: [],
-  habits: ['Water', 'Walks', 'Morning weigh-in', 'Mobility A', 'Creatine'],
-  checkpoints: [
-    { date: '2026-12-07', targetKg: 92, note: '4 cutting weeks' },
-    { date: '2026-12-21', targetKg: 91, note: 'Cut pauses after this' },
-    { date: '2027-02-01', targetKg: 88, note: null },
-    { date: '2027-03-08', targetKg: 85, note: 'Goal' },
-  ],
+  habits: ['Water', 'Walks', 'Mobility A', 'Creatine'],
   alreadyStarted: false,
 };
 

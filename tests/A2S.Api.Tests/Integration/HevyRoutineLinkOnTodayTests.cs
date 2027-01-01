@@ -39,8 +39,7 @@ public class HevyRoutineLinkOnTodayTests
             new ScheduledSessionDto(DayOfWeek.Wednesday, SessionKind.Cardio, null, null, null, "Norwegian 4×4"),
             new ScheduledSessionDto(DayOfWeek.Wednesday, SessionKind.Mobility, null, null, null, "Mobility B"),
             new ScheduledSessionDto(DayOfWeek.Sunday, SessionKind.Rest, null, null, null, "Rest")
-        ],
-        95m);
+        ]);
 
     [Fact]
     public async Task Today_WithoutAPush_HasNullHevyRoutineId()

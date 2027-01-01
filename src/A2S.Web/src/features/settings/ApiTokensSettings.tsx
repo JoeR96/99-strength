@@ -52,7 +52,7 @@ export function ApiTokensRow() {
       {open && (
         <Sheet
           title="Desktop widget tokens"
-          description="A token lets a program on your computer, such as the Terran CC widget, read and log your habits and weigh-ins and read today's plan. It can't change anything else."
+          description="A token lets a program on your computer, such as the Terran CC widget, read and log your habits and read today's plan. It can't change anything else."
           onClose={() => setOpen(false)}
         >
           <ApiTokensSettings />

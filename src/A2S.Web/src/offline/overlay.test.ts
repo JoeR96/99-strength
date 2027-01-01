@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { habitsTodayFixture, WALKS_ID, WATER_ID } from '@/mocks/fixtures/habits';
 import { todayCardio, todayUpperA } from '@/mocks/fixtures/plan';
 import { SessionKind, SessionStatus } from '@/types/plan';
-import { overlayCardioOps, overlayHabitOps, overlayPlanOps, overlayTrendOps } from './overlay';
+import { overlayCardioOps, overlayHabitOps, overlayPlanOps } from './overlay';
 import { runTrack, walkTrack, WALK_TRACK_ID } from '@/mocks/fixtures/cardioTracks';
 import type { LogTrackSessionRequest } from '@/types/cardioTracks';
 import type { OfflineOp } from './types';
@@ -82,20 +82,6 @@ describe('overlayPlanOps', () => {
 
   it('passes null through', () => {
     expect(overlayPlanOps(null, [])).toBeNull();
-  });
-});
-
-describe('overlayTrendOps', () => {
-  it('replaces the day’s kg or adds the point', () => {
-    const trend = { points: [{ date: '2026-11-08', kg: 95, movingAverage7: null, ewma: 95 }], pace: null };
-    const result = overlayTrendOps(trend, [
-      { ...base, kind: 'bodyweight.put', localDate: '2026-11-08', target: {}, payload: { kg: 94.8 } },
-      { ...base, id: 'y', kind: 'bodyweight.put', localDate: '2026-11-09', target: {}, payload: { kg: 94.6 } },
-    ]);
-    expect(result.points.map((p) => [p.date, p.kg])).toEqual([
-      ['2026-11-08', 94.8],
-      ['2026-11-09', 94.6],
-    ]);
   });
 });
 

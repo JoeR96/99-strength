@@ -1,4 +1,3 @@
-using A2S.Domain.Aggregates.BodyWeight;
 using A2S.Domain.Aggregates.Habits;
 using A2S.Domain.Common;
 using A2S.Infrastructure.Persistence;
@@ -231,31 +230,5 @@ public class HabitRepositoryTests : IAsyncLifetime
 
         await using var verify = Reopen();
         (await verify.HabitLogs.CountAsync()).Should().Be(0);
-    }
-
-    [Fact]
-    public async Task BodyWeight_RoundTrips_ListsInDateOrder_AndIsUniquePerDate()
-    {
-        var repo = new BodyWeightRepository(_db);
-        var day1 = new DateOnly(2026, 11, 9);
-        await repo.AddAsync(BodyWeightEntry.Create(Joe, day1.AddDays(1), 94.6m, At));
-        await repo.AddAsync(BodyWeightEntry.Create(Joe, day1, 95m, At));
-        await repo.AddAsync(BodyWeightEntry.Create(Joe, day1.AddDays(5), 94m, At));
-        await repo.AddAsync(BodyWeightEntry.Create(Other, day1, 80m, At));
-        await _db.SaveChangesAsync();
-
-        await using var verify = Reopen();
-        var verifyRepo = new BodyWeightRepository(verify);
-        var listed = await verifyRepo.ListAsync(Joe, day1, day1.AddDays(1));
-        var single = await verifyRepo.GetForDateAsync(Joe, day1);
-
-        listed.Select(e => e.Kg).Should().Equal(95m, 94.6m);
-        single!.Kg.Should().Be(95m);
-        single.RecordedAtUtc.Should().Be(At);
-
-        await using var dup = Reopen();
-        await new BodyWeightRepository(dup).AddAsync(BodyWeightEntry.Create(Joe, day1, 96m, At));
-        var act = () => dup.SaveChangesAsync();
-        await act.Should().ThrowAsync<DbUpdateException>();
     }
 }

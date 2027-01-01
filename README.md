@@ -1,7 +1,7 @@
 # 99 Strength
 
 A phone-first training planner. It runs your whole week from one screen: lifting on Greg Nuckols'
-Average to Savage 2 (A2S2) programme, cardio, mobility, daily habits and body-weight checkpoints.
+Average to Savage 2 (A2S2) programme, cardio, mobility and daily habits.
 At the gym you log your session in 99 Strength, it sends the workout to Hevy, and it works out what comes next.
 
 Live at **https://99-strength.enjoeneer.dev**. Install it to your home screen (steps below).
@@ -14,8 +14,8 @@ weights (or **Set TM** while a main lift has no training max), the cardio finish
 prescription ("5 min continuous @ level 6, 2 more sessions to step up"), the warm-up, an estimated time and a
 big **Start workout**. Finish a session and the page moves straight on to the next one. Under it: the home
 routine the plan pairs with that session ("After this workout: Mobility B, Play"), the rest of this week's
-sessions and **Preview next week** (tap any session to see it set by set, read-only), and today's habits and
-weigh-in (only while you have a weigh-in habit). A session you just finished shows **In Hevy ✓** or **Not in
+sessions and **Preview next week** (tap any session to see it set by set, read-only), and today's
+habits. A session you just finished shows **In Hevy ✓** or **Not in
 Hevy yet** with **Retry**. The full week view and history are one link away.
 
 **Train** (second tab) shows your current program and your routines; **Manage routines** lists them by kind (warm-ups, corrective, stretch, yoga flow,
@@ -25,7 +25,7 @@ and the easier and harder versions, and **Play** starts it.
 **Cardio** (from Progress, `/cardio`) holds your walk, run and finisher tracks, the running gate and the
 week's zone 4–5 warning.
 
-**Plan** is the weekly schedule plus phases (cut, maintenance, pause, deload) and weight checkpoints.
+**Plan** is the weekly schedule plus phases (training, pause, deload).
 Pausing for a holiday freezes the programme, and missed sessions during a pause aren't counted as failures.
 
 **Lifting** follows A2S2: a 21-week cycle of three 7-week blocks, each ending in a deload. The last set of
@@ -56,10 +56,10 @@ same Accept / Not yet appears on the finish screen when a session earns a new le
 A **follow-along** routine is just a title, a link and the minutes it usually takes. Start opens the video in a
 new tab; when you come back, "I'm back — log it" records the minutes you actually did.
 
-**Habits** come in three types: counters (water 3/6), numbers (weight) and checkboxes. A counter can have a step, so one tap adds 25 g of protein instead of 1. Each habit has a minimum
+**Habits** come in three types: counters (water 3/6), numbers (hours slept) and checkboxes. A counter can have a step, so one tap adds 25 g of protein instead of 1. Each habit has a minimum
 for bad days, and the streak uses a "never miss twice" rule: one missed day keeps it, two in a row breaks it.
 
-**Progress** shows your weight trend against the checkpoints, plus hard sets per muscle group this
+**Progress** shows your strength and cardio, plus hard sets per muscle group this
 week against your caps.
 
 ## Gym mode
@@ -95,7 +95,7 @@ type it in as before.
 ## Plan templates
 
 **Plan templates** (in Settings next to Programmes, on the Programmes page, or on the Workout page when you have no plan) lists the ready-made plans:
-"Lumbridge Lard Shed" (a cut to 85 kg by March 2027) and "Falador Fat Furnace" (first shipped as "Plan v3 — Base/Build/Transition"). Each shows its phases with dates, the week, every
+"Lumbridge Lard Shed" and "Falador Fat Furnace" (first shipped as "Plan v3 — Base/Build/Transition"). Each shows its phases with dates, the week, every
 session's exercises, warm-ups, home routines, cardio tracks and what's left to fill in. Pick a start date
 (it moves to a Monday), enter training maxes now or leave them for later, and apply. If you already have a
 plan, the app asks first; your old plan and its history are kept. Applying the plan you already have offers a
@@ -103,7 +103,7 @@ plan, the app asks first; your old plan and its history are kept. Applying the p
 
 Plan v3 runs A2S2 on bench, incline Smith press and front squat; the pause squat is reps per set (4 × 4–6, weight
 set after the first session). Exercises are straight sets at normal rest (no supersets). There is no Walk builder
-track (walks stay a habit); Walk → run waits behind its own gate: trend weight at or under 90 kg and no knee, shin
+track (walks stay a habit); Walk → run waits behind its own gate: no knee, shin
 or Achilles pain for four weeks.
 
 To rename your plan, tap the pencil next to its name at the top of Progress, type the new name and tap Save.
@@ -112,12 +112,12 @@ To rename your plan, tap the pencil next to its name at the top of Progress, typ
 
 | Integration | Direction | What flows |
 |---|---|---|
-| **Hevy** | both ways | Each scheduled session is pushed to Hevy as a routine, with warm-up drills first. Sessions you finish in gym mode are sent to Hevy as finished workouts. Finished Hevy workouts are pulled back and matched to the planned session, and AMRAP results drive the A2S2 progression as if you'd entered them by hand. A workout that matches nothing goes to an inbox, where one tap assigns it. Weigh-ins are mirrored to Hevy. Needs a Hevy Pro API key, which the server stores encrypted. The browser never sees it. |
+| **Hevy** | both ways | Each scheduled session is pushed to Hevy as a routine, with warm-up drills first. Sessions you finish in gym mode are sent to Hevy as finished workouts. Finished Hevy workouts are pulled back and matched to the planned session, and AMRAP results drive the A2S2 progression as if you'd entered them by hand. A workout that matches nothing goes to an inbox, where one tap assigns it. Needs a Hevy Pro API key, which the server stores encrypted. The browser never sees it. |
 | **Push notifications** | server → phone | "Time to train" at the session's start time, and an evening nudge when a habit is still under its minimum. Uses standard Web Push. On iPhone it only works from the installed home-screen app (iOS 16.4+). |
-| **Desktop widgets and scripts** | both ways, limited | Personal API tokens (`nns_pat_…`, created in Settings) can read and log habits and weigh-ins and read the plan for any day (today's sessions, and the coming days with each lift's planned sets), and follow a live change feed, and nothing else. The Terran CC habit widget uses one. |
+| **Desktop widgets and scripts** | both ways, limited | Personal API tokens (`nns_pat_…`, created in Settings) can read and log habits and read the plan for any day (today's sessions, and the coming days with each lift's planned sets), and follow a live change feed, and nothing else. The Terran CC habit widget uses one. |
 | **Live updates** | server → app and widgets | Tick a habit in Terran CC and the open app updates within a second or two, and the other way round. Coming back to the app also refreshes habits and today. If the live feed is down, nothing breaks: the app just refreshes on its usual triggers. |
 | **Sign-in** | — | Clerk. |
-| **Offline** | — | The app shell is cached. Habit taps, weigh-ins, finished sessions, cardio track logs and how a routine's drills felt, made without signal are queued on the phone and synced later, each one dated to the day it was made and counted once even if it is sent twice. A track waiting to sync says so. If you leave a routine or a track's settings half edited, the app keeps your changes on the phone and offers **Restore unsaved changes?** next time, and asks before you navigate away. |
+| **Offline** | — | The app shell is cached. Habit taps, finished sessions, cardio track logs and how a routine's drills felt, made without signal are queued on the phone and synced later, each one dated to the day it was made and counted once even if it is sent twice. A track waiting to sync says so. If you leave a routine or a track's settings half edited, the app keeps your changes on the phone and offers **Restore unsaved changes?** next time, and asks before you navigate away. |
 
 Not connected, by design: MacroFactor (it has no usable API) and calorie or protein tracking.
 
@@ -185,7 +185,7 @@ in with the minutes and level; add your floors and how it felt. Stop part way an
 These only ever suggest. They never change your lifting or cardio numbers.
 
 - **Recovery colour.** The recovery card is gone from the main page; the API (`/readiness`) stays, and gym mode still leaves out the finisher on a red day recorded there.
-- **Running gate.** Walk → run can wait behind a gate: trend weight at or under 90 kg, the walk builder at 45 minutes and 8 % incline rated Easy for two weeks, and no knee, shin or Achilles pain for four weeks. (Plan v3 uses the gate without the walk-builder condition.) The Cardio page shows each condition's progress and offer **Start** once they're all met. You decide when to start. On the Cardio page, **Wait for the running gate** adds it to an existing Walk → run track.
+- **Running gate.** Walk → run can wait behind a gate: the walk builder at 45 minutes and 8 % incline rated Easy for two weeks, and no knee, shin or Achilles pain for four weeks. (Plan v3 uses the gate without the walk-builder condition.) The Cardio page shows each condition's progress and offer **Start** once they're all met. You decide when to start. On the Cardio page, **Wait for the running gate** adds it to an existing Walk → run track.
 - **Phase heads-up.** A plan phase (for example Base, Build, Transition) can list what changes when it starts. The Workout page shows them the week before and on the first day, and a push notification goes out once. If the phase swaps an exercise (Pause Squat → Squat (Barbell)), tap **Swap** and confirm to make the swap in your workout.
 
 ## Install on your phone
@@ -200,7 +200,7 @@ the home screen. Notifications only work from there, and only after you turn the
 A .NET 10 API (Clean Architecture, CQRS, PostgreSQL) and a React 19 PWA. Its seams:
 
 - **Domain**: the A2S2 workout and its progression strategies, the training plan, cardio protocols, mobility
-  routines, habits and body weight. No framework dependencies.
+  routines, and habits. No framework dependencies.
 - **Hevy anti-corruption layer**: every call to Hevy goes through the server, with retries and rate-limit handling.
 - **Push sender**: a background job that sends each nudge at most once per person per local day, and a second one that sends the live finisher's phase changes on time.
 - **Local time**: all dates are Europe/London local dates, so streaks and week rollover stay correct across clock changes.

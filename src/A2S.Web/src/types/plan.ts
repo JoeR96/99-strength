@@ -13,7 +13,7 @@ export type SessionKind = (typeof SessionKind)[keyof typeof SessionKind];
 export const SessionStatus = { Planned: 0, Done: 1, Missed: 2, Paused: 3, Rest: 4 } as const;
 export type SessionStatus = (typeof SessionStatus)[keyof typeof SessionStatus];
 
-export const PhaseType = { Cut: 0, Maintenance: 1, Pause: 2, Deload: 3 } as const;
+export const PhaseType = { Cut: 0, Maintenance: 1, Pause: 2, Deload: 3, Training: 4 } as const;
 export type PhaseType = (typeof PhaseType)[keyof typeof PhaseType];
 
 export const AllowanceKind = { FlexibleMeal: 0, Alcohol: 1 } as const;
@@ -88,12 +88,6 @@ export interface PhaseHeadsUpDto {
   swaps: PhaseSwapActionDto[];
 }
 
-export interface CheckpointDto {
-  date: LocalDate;
-  targetKg: number;
-  note: string | null;
-}
-
 export interface WeeklyAllowancesDto {
   flexibleMeals: number;
   alcoholOccasions: number;
@@ -146,12 +140,10 @@ export interface TrainingPlanDto {
   startDate: LocalDate;
   isActive: boolean;
   linkedWorkoutId: string | null;
-  startWeightKg: number;
   allowances: WeeklyAllowancesDto;
   highIntensityTarget: HighIntensityTargetDto;
   schedule: ScheduledSessionDto[];
   phases: PlanPhaseDto[];
-  checkpoints: CheckpointDto[];
   completions: SessionCompletionDto[];
   allowanceUses: AllowanceUseDto[];
 }
@@ -267,8 +259,10 @@ export const sessionKindLabel: Record<SessionKind, string> = {
 };
 
 export const phaseTypeLabel: Record<PhaseType, string> = {
-  [PhaseType.Cut]: 'Cut',
-  [PhaseType.Maintenance]: 'Maintenance',
+  // Older plans were split by how you ate; the app only follows the training.
+  [PhaseType.Cut]: 'Training',
+  [PhaseType.Maintenance]: 'Training',
   [PhaseType.Pause]: 'Paused',
   [PhaseType.Deload]: 'Deload',
+  [PhaseType.Training]: 'Training',
 };

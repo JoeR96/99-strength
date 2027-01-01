@@ -6,18 +6,15 @@ namespace A2S.Domain.Aggregates.Plan;
 
 /// <summary>
 /// The Whole Plan beside the A2S2 <c>Workout</c>: a weekly schedule template, dated phases,
-/// trend-weight checkpoints, weekly allowances and the sessions actually done. It reads the linked
+/// weekly allowances and the sessions actually done. It reads the linked
 /// workout's history through the calendar service; it never writes the workout.
 /// </summary>
 public sealed class TrainingPlan : AggregateRoot<TrainingPlanId>
 {
-    public const decimal MinimumStartWeightKg = 30m;
-    public const decimal MaximumStartWeightKg = 300m;
     public const int MaximumNameLength = 200;
 
     private readonly List<ScheduledSession> _schedule = new();
     private readonly List<PlanPhase> _phases = new();
-    private readonly List<Checkpoint> _checkpoints = new();
     private readonly List<SessionCompletion> _completions = new();
     private readonly List<AllowanceUse> _allowanceUses = new();
 
@@ -27,7 +24,6 @@ public sealed class TrainingPlan : AggregateRoot<TrainingPlanId>
         string name,
         DateOnly startDate,
         List<ScheduledSession> schedule,
-        decimal startWeightKg,
         WeeklyAllowances allowances)
         : base(id)
     {
@@ -36,7 +32,6 @@ public sealed class TrainingPlan : AggregateRoot<TrainingPlanId>
         StartDate = startDate;
         IsActive = true;
         _schedule = schedule;
-        StartWeightKg = startWeightKg;
         Allowances = allowances;
         HighIntensityTarget = HighIntensityTarget.Default;
     }
@@ -57,7 +52,6 @@ public sealed class TrainingPlan : AggregateRoot<TrainingPlanId>
 
     public bool IsActive { get; private set; }
     public WorkoutId? LinkedWorkoutId { get; private set; }
-    public decimal StartWeightKg { get; private set; }
     public WeeklyAllowances Allowances { get; private set; }
 
     /// <summary>Weekly zone 4–5 minutes band (default 15–30).</summary>
@@ -69,9 +63,6 @@ public sealed class TrainingPlan : AggregateRoot<TrainingPlanId>
     /// <summary>Non-overlapping, ordered by start date.</summary>
     public IReadOnlyList<PlanPhase> Phases => _phases.AsReadOnly();
 
-    /// <summary>Unique dates, ordered by date.</summary>
-    public IReadOnlyList<Checkpoint> Checkpoints => _checkpoints.AsReadOnly();
-
     public IReadOnlyList<SessionCompletion> Completions => _completions.AsReadOnly();
     public IReadOnlyList<AllowanceUse> AllowanceUses => _allowanceUses.AsReadOnly();
 
@@ -80,13 +71,9 @@ public sealed class TrainingPlan : AggregateRoot<TrainingPlanId>
         string name,
         DateOnly requestedStart,
         IEnumerable<ScheduledSession> schedule,
-        decimal startWeightKg,
         WeeklyAllowances? allowances = null)
     {
         CheckRule(!string.IsNullOrWhiteSpace(name), "Plan name is required");
-        CheckRule(
-            startWeightKg >= MinimumStartWeightKg && startWeightKg <= MaximumStartWeightKg,
-            $"Start weight must be between {MinimumStartWeightKg} and {MaximumStartWeightKg} kg");
 
         var plan = new TrainingPlan(
             new TrainingPlanId(Guid.NewGuid()),
@@ -94,7 +81,6 @@ public sealed class TrainingPlan : AggregateRoot<TrainingPlanId>
             name.Trim(),
             LocalDates.ComingMonday(requestedStart),
             OrderedSchedule(schedule),
-            startWeightKg,
             allowances ?? WeeklyAllowances.Default);
 
         plan.AddDomainEvent(new TrainingPlanStarted(plan.Id, userId, plan.StartDate));
@@ -142,17 +128,6 @@ public sealed class TrainingPlan : AggregateRoot<TrainingPlanId>
         _phases[index] = _phases[index].WithChanges(label, changes, swaps);
         return _phases[index];
     }
-
-    public void AddCheckpoint(Checkpoint checkpoint)
-    {
-        CheckRule(checkpoint is not null, "Checkpoint is required");
-        CheckRule(_checkpoints.All(c => c.Date != checkpoint!.Date), "Checkpoint dates must be unique");
-
-        _checkpoints.Add(checkpoint!);
-        _checkpoints.Sort((a, b) => a.Date.CompareTo(b.Date));
-    }
-
-    public bool RemoveCheckpoint(DateOnly date) => _checkpoints.RemoveAll(c => c.Date == date) > 0;
 
     public void SetHighIntensityTarget(HighIntensityTarget target)
     {

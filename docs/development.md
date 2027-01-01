@@ -52,7 +52,7 @@ What the phone keeps, and how a write sent twice is still done once.
 
 - **Offline queue** (`src/A2S.Web/src/offline`). `useOfflineMutation` tries the request; offline, or when it
   dies on the wire, the write is stored in IndexedDB (`a2s-offline`) as an op and replayed by `syncManager`.
-  Op kinds: `habit.increment`, `habit.set`, `bodyweight.put`, `plan.complete`, `gym.finish`, `cardio.log`.
+  Op kinds: `habit.increment`, `habit.set`, `plan.complete`, `gym.finish`, `cardio.log`.
   Queries overlay pending ops (`overlay.ts`) so the screen shows server + pending; a track with queued logs
   shows **Waiting to sync**. A 4xx on replay drops the op with a toast (`reconcile.ts`).
 - **Idempotency keys.** Each mutation call makes one key (nanoid) before the first attempt. It is sent as
@@ -97,7 +97,7 @@ the plan name on Progress opens `RenamePlanDialog` (`features/plans/`).
 template is already active it is returned unchanged unless `confirmReplace` is true, which replaces it with a fresh
 copy: old plan kept inactive, its workout paused; `PlanTemplateApplier.ApplyAsync(refreshSameName:)`, never used by
 the legacy Cut to 85 endpoint). `SuggestedPlanSpec.TrackGates` overrides a track's default gate per plan: Plan v3 has
-no Walk builder, so its Walk → run uses `StartGate.WeightAndPainRunningGate()` (trend ≤ 90 kg, no knee/shin/Achilles
+no Walk builder, so its Walk → run uses `StartGate.PainOnlyRunningGate()` (no knee/shin/Achilles
 pain for 4 weeks). `CardioTrackTemplates.DefaultGate` / `StartGate.RunningGate` keep the walk-builder condition,
 because the Tracks page's "Wait for the running gate" (`SetCardioTrackGate` with `UseDefault`) still relies on it. A
 reused track that is still gated moves onto the plan's gate when it differs. Plan v3 has no supersets; its pause squat
@@ -273,7 +273,6 @@ Send it as `Authorization: Bearer nns_pat_…`. You can have ten active tokens.
 A token can:
 
 - call everything under `/api/v1/habits` (today, history, log, increment, create, edit, archive, import);
-- record a weigh-in and read the trend under `/api/v1/body-weight`;
 - read `GET /api/v1/plans/today` (optionally `?date=yyyy-MM-dd`);
 - read `GET /api/v1/plans/upcoming?from=yyyy-MM-dd&days=14` (the coming days, with each lift's planned sets);
 - read `GET /api/v1/readiness?date=yyyy-MM-dd` (the day's recovery colour and what it suggests);

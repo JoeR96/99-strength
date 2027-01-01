@@ -34,7 +34,7 @@ public class CompleteSessionCommandHandlerTests
 
     private static TrainingPlan PlanFor(UserId owner) =>
         TrainingPlan.Create(owner, "Plan", Mon16Nov,
-            [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A"), ScheduledSession.Rest(DayOfWeek.Sunday)], 95m);
+            [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A"), ScheduledSession.Rest(DayOfWeek.Sunday)]);
 
     private TrainingPlan GivenOwnedPlan()
     {

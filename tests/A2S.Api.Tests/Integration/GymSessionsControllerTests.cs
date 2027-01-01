@@ -76,7 +76,6 @@ public class GymSessionsControllerTests
                 new ScheduledSessionDto(DayOfWeek.Monday, SessionKind.Lift, DayNumber.Day1, null, null, "Upper A", null, finisherProtocol),
                 new ScheduledSessionDto(DayOfWeek.Sunday, SessionKind.Rest, null, null, null, "Rest")
             ],
-            95m,
             LinkedWorkoutId: workoutId);
         var created = await client.PostAsJsonAsync("/api/v1/plans", body);
         created.EnsureSuccessStatusCode();

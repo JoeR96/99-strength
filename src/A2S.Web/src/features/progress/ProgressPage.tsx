@@ -1,17 +1,15 @@
-/** Progress (`/progress?view=strength|body|cardio|mobility`): one question at a time, each with its details behind a tap. */
+/** Progress (`/progress?view=strength|cardio|mobility`): one question at a time, each with its details behind a tap. */
 
 import { useSearchParams } from 'react-router-dom';
 import { Navbar } from '@/components/layout/Navbar';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { CardioView } from '@/features/cardio/CardioView';
 import { MobilityView } from '@/features/home/MobilityView';
-import { BodyView } from './BodyView';
 import { StrengthView } from './StrengthView';
 
-type View = 'strength' | 'body' | 'cardio' | 'mobility';
+type View = 'strength' | 'cardio' | 'mobility';
 const VIEWS: { value: View; label: string }[] = [
   { value: 'strength', label: 'Strength' },
-  { value: 'body', label: 'Body' },
   { value: 'cardio', label: 'Cardio' },
   { value: 'mobility', label: 'Mobility' },
 ];
@@ -27,7 +25,6 @@ export function ProgressPage() {
         <h1 className="text-hero">Progress</h1>
         <SegmentedControl label="Show" options={VIEWS} value={view} onChange={(v) => setParams(v === 'strength' ? {} : { view: v }, { replace: true })} />
         {view === 'strength' && <StrengthView />}
-        {view === 'body' && <BodyView />}
         {view === 'cardio' && <CardioView />}
         {view === 'mobility' && <MobilityView />}
       </main>

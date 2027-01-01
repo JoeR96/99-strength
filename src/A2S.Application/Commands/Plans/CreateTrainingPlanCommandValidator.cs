@@ -1,4 +1,3 @@
-using A2S.Domain.Aggregates.Plan;
 using FluentValidation;
 
 namespace A2S.Application.Commands.Plans;
@@ -15,8 +14,6 @@ public sealed class CreateTrainingPlanCommandValidator : AbstractValidator<Creat
             session.RuleFor(s => s.Kind).IsInEnum();
             session.RuleFor(s => s.Day).IsInEnum();
         });
-        RuleFor(x => x.StartWeightKg)
-            .InclusiveBetween(TrainingPlan.MinimumStartWeightKg, TrainingPlan.MaximumStartWeightKg);
         RuleFor(x => x.FlexibleMeals).GreaterThanOrEqualTo(0);
         RuleFor(x => x.AlcoholOccasions).GreaterThanOrEqualTo(0);
     }

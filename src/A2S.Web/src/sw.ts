@@ -34,7 +34,7 @@ registerRoute(
 // API data is network-first with a short fallback window so Today/Habits still
 // render the last known state when the connection drops.
 registerRoute(
-  ({ url, request }) => request.method === 'GET' && /\/api\/v1\/(habits|plans|body-weight|mobility-routines)(\/|$)/.test(url.pathname),
+  ({ url, request }) => request.method === 'GET' && /\/api\/v1\/(habits|plans|mobility-routines)(\/|$)/.test(url.pathname),
   new NetworkFirst({
     cacheName: 'api-today',
     networkTimeoutSeconds: 4,

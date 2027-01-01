@@ -5,7 +5,6 @@
 
 import { habitsApi } from '@/api/habits';
 import { plansApi } from '@/api/plans';
-import { bodyWeightApi } from '@/api/bodyWeight';
 import { gymSessionsApi } from '@/api/gymSessions';
 import { cardioTracksApi } from '@/api/cardioTracks';
 import { mobilityRoutinesApi } from '@/api/mobilityRoutines';
@@ -17,8 +16,6 @@ export function executeOp(op: OfflineOp): Promise<unknown> {
       return habitsApi.increment(op.target.habitId, op.localDate, op.payload, op.id);
     case 'habit.set':
       return habitsApi.setLog(op.target.habitId, op.localDate, op.payload, op.id);
-    case 'bodyweight.put':
-      return bodyWeightApi.record(op.localDate, op.payload.kg, op.id);
     case 'plan.complete':
       return plansApi.completeSession(op.target.planId, op.payload, op.id);
     case 'gym.finish':
@@ -27,5 +24,8 @@ export function executeOp(op: OfflineOp): Promise<unknown> {
       return cardioTracksApi.logSession(op.target.trackId, op.payload, op.id);
     case 'mobility.feedback':
       return mobilityRoutinesApi.recordFeedback(op.target.routineId, op.payload, op.id);
+    default:
+      // A weigh-in queued by an older version: the app no longer keeps them, so it just leaves the queue.
+      return Promise.resolve();
   }
 }

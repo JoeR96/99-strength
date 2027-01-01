@@ -82,7 +82,7 @@ public class CoachSignalsControllerTests
 
         created.StatusCode.Should().Be(HttpStatusCode.Created);
         track.Status.Should().Be(CardioTrackStatus.Gated);
-        list!.Single().Gate!.Conditions.Should().HaveCount(3);
+        list!.Single().Gate!.Conditions.Should().HaveCount(2);
         today!.Tracks.Should().BeEmpty();
         today.Gated!.Single().Gate!.AllMet.Should().BeFalse();
         start.StatusCode.Should().Be(HttpStatusCode.OK);

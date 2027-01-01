@@ -8,7 +8,6 @@ import { installWorkoutsHandlers, workoutsHandlers } from '@/mocks/handlers/work
 import { habitsApi } from '@/api/habits';
 import { installPlansHandlers, plansHandlers } from '@/mocks/handlers/plans';
 import { installHabitsHandlers, habitsHandlers, statefulHabitsHandlers } from '@/mocks/handlers/habits';
-import { installBodyWeightHandlers, bodyWeightHandlers } from '@/mocks/handlers/bodyWeight';
 import { habitsTodayFixture, WATER_ID } from '@/mocks/fixtures/habits';
 import { OfflineProvider } from '@/offline/OfflineProvider';
 import { createQueue, type OfflineQueue } from '@/offline/queue';
@@ -57,7 +56,6 @@ describe('CurrentWorkoutPage offline', () => {
     installPlansHandlers(plansHandlers.default());
     installWorkoutsHandlers(workoutsHandlers.cycle());
     installHabitsHandlers(habitsHandlers.default());
-    installBodyWeightHandlers(bodyWeightHandlers.empty());
   });
 
   afterEach(async () => {

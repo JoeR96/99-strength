@@ -19,7 +19,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace A2S.Api.Controllers;
 
 /// <summary>
-/// The Whole Plan beside the A2S2 workout: schedule, phases, checkpoints, completions, allowances,
+/// The Whole Plan beside the A2S2 workout: schedule, phases, completions, allowances,
 /// and the today / calendar / weekly-goals views. Every date is a Europe/London local date (yyyy-MM-dd).
 /// </summary>
 [ApiController]
@@ -64,7 +64,7 @@ public class PlansController : ControllerBase
     }
 
     /// <summary>
-    /// Starts "Lumbridge Lard Shed" (template key cut-to-85) from four training maxes and a start weight (default 95 kg): workout,
+    /// Starts "Lumbridge Lard Shed" (template key cut-to-85) from four training maxes: workout,
     /// cardio protocols, mobility routines, habits and the plan, starting the coming Monday.
     /// 201 on creation; 200 with the existing plan when it is already the active one.
     /// </summary>
@@ -78,8 +78,7 @@ public class PlansController : ControllerBase
             request.BenchTm,
             request.SquatTm,
             request.OhpTm,
-            request.DeadliftTm,
-            request.StartWeightKg ?? Application.SuggestedPlans.CutTo85Nov2026.DefaultStartWeightKg);
+            request.DeadliftTm);
         var result = await _mediator.Send(command, cancellationToken);
         if (result.IsFailure)
         {
@@ -130,7 +129,7 @@ public class PlansController : ControllerBase
     public async Task<IActionResult> ApplyTemplate([FromRoute] string key, [FromBody] ApplyPlanTemplateRequest request, CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(
-            new ApplyPlanTemplateCommand(key, request.StartDate, request.TrainingMaxes, request.StartWeightKg, request.ConfirmReplace), cancellationToken);
+            new ApplyPlanTemplateCommand(key, request.StartDate, request.TrainingMaxes, request.ConfirmReplace), cancellationToken);
         if (result.IsFailure)
         {
             return result.ToProblemResult();
@@ -179,22 +178,6 @@ public class PlansController : ControllerBase
     public async Task<IActionResult> RemovePhase([FromRoute] Guid id, [FromRoute] DateOnly from, CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(new RemovePhaseCommand(id, from), cancellationToken);
-        return result.IsFailure ? result.ToProblemResult() : NoContent();
-    }
-
-    [HttpPost("{id:guid}/checkpoints")]
-    [ProducesResponseType(typeof(TrainingPlanDto), StatusCodes.Status200OK)]
-    public async Task<IActionResult> AddCheckpoint([FromRoute] Guid id, [FromBody] AddCheckpointRequest request, CancellationToken cancellationToken)
-    {
-        var result = await _mediator.Send(new AddCheckpointCommand(id, request.Date, request.TargetKg, request.Note), cancellationToken);
-        return result.IsFailure ? result.ToProblemResult() : Ok(result.Value);
-    }
-
-    [HttpDelete("{id:guid}/checkpoints/{date}")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    public async Task<IActionResult> RemoveCheckpoint([FromRoute] Guid id, [FromRoute] DateOnly date, CancellationToken cancellationToken)
-    {
-        var result = await _mediator.Send(new RemoveCheckpointCommand(id, date), cancellationToken);
         return result.IsFailure ? result.ToProblemResult() : NoContent();
     }
 

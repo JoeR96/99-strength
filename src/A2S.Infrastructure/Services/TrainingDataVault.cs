@@ -32,6 +32,7 @@ public sealed class TrainingDataVault : ITrainingDataVault
         ("TrainingPlans", OwnRow),
         ("SessionCompletions", "t.\"TrainingPlanId\" IN (SELECT \"Id\" FROM \"TrainingPlans\" WHERE \"UserId\" = {0})"),
         ("HabitLogs", OwnRow),
+        // Nothing in the app reads or writes weigh-ins any more; the old rows are still the person's data.
         ("BodyWeightEntries", OwnRow),
         ("ReadinessEntries", OwnRow),
         ("MobilityChecks", OwnRow),

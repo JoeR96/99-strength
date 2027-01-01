@@ -69,7 +69,6 @@ export interface ApplyPlanTemplateRequest {
   startDate?: string;
   /** Input key → value; null leaves a training max pending. */
   trainingMaxes: Record<string, number | null>;
-  startWeightKg?: number;
   confirmReplace: boolean;
 }
 

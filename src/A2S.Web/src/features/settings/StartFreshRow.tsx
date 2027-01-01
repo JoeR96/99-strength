@@ -68,7 +68,7 @@ function StartFreshSheet({ onClose, onDone }: { onClose: () => void; onDone: () 
   const wipe = async () => {
     const yes = await confirm({
       title: 'Wipe your training data?',
-      description: 'Plans, sessions, cardio, routines, weigh-ins and habit ticks all go. A backup is kept here so you can put them back. Nothing is deleted from Hevy.',
+      description: 'Plans, sessions, cardio, routines and habit ticks all go. A backup is kept here so you can put them back. Nothing is deleted from Hevy.',
       confirmLabel: 'Wipe it',
       variant: 'destructive',
     });

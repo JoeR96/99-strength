@@ -26,9 +26,9 @@ public static class PlanTemplatePreview
         ArgumentNullException.ThrowIfNull(template);
         var values = template.Inputs.ToDictionary(
             i => i.Key,
-            i => i.Key == "startWeightKg" ? i.Default : i.Optional ? null : i.Default ?? (decimal?)PreviewTrainingMax,
+            i => i.Optional ? null : i.Default ?? (decimal?)PreviewTrainingMax,
             StringComparer.OrdinalIgnoreCase);
-        return template.Build(new PlanTemplateInputs(values, template.DefaultStartWeightKg, startDate));
+        return template.Build(new PlanTemplateInputs(values, startDate));
     }
 
     public static SuggestedPlanPreviewDto Build(IPlanTemplate template, DateOnly startDate, bool alreadyStarted)
@@ -80,7 +80,6 @@ public static class PlanTemplatePreview
             spec.Schedule.Select(s => new SuggestedSessionPreviewDto(s.Day, s.Kind, s.Label)).ToList(),
             liftingDays,
             spec.Habits.Select(h => h.Name).ToList(),
-            spec.Checkpoints,
             alreadyStarted)
         {
             Phases = spec.Phases,

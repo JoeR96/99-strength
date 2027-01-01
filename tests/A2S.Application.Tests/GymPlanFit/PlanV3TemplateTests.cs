@@ -25,7 +25,7 @@ public class PlanV3TemplateTests
     private static readonly IPlanTemplate Template = new PlanV3BaseBuildTransition();
 
     private static SuggestedPlanSpec Spec(decimal? benchTm = null) => Template.Build(new PlanTemplateInputs(
-        new Dictionary<string, decimal?> { ["benchTm"] = benchTm }, 95m, Mon23Nov2026));
+        new Dictionary<string, decimal?> { ["benchTm"] = benchTm }, Mon23Nov2026));
 
     [Fact]
     public void Both_templates_are_registered()
@@ -37,9 +37,9 @@ public class PlanV3TemplateTests
     public void Phases_are_base_build_transition_over_26_weeks()
     {
         Spec().Phases.Select(p => (p.Type, p.From, p.To)).Should().Equal(
-            (PhaseType.Cut, Mon23Nov2026, new DateOnly(2027, 1, 17)),
-            (PhaseType.Cut, new DateOnly(2027, 1, 18), new DateOnly(2027, 3, 14)),
-            (PhaseType.Maintenance, new DateOnly(2027, 3, 15), new DateOnly(2027, 5, 23)));
+            (PhaseType.Training, Mon23Nov2026, new DateOnly(2027, 1, 17)),
+            (PhaseType.Training, new DateOnly(2027, 1, 18), new DateOnly(2027, 3, 14)),
+            (PhaseType.Training, new DateOnly(2027, 3, 15), new DateOnly(2027, 5, 23)));
     }
 
     [Fact]
@@ -80,7 +80,7 @@ public class PlanV3TemplateTests
         spec.Schedule.Where(s => s.Day is DayOfWeek.Wednesday or DayOfWeek.Saturday).Select(s => (s.Kind, s.MobilityRoutine, s.Label)).Should().Equal(
             (SessionKind.Mobility, PlanV3BaseBuildTransition.FullBodyFlow, "Full-body flow (20 min)"),
             (SessionKind.Mobility, PlanV3BaseBuildTransition.FullBodyFlow, "Full-body flow (20 min), or a follow-along video"));
-        spec.TrackGates![CardioTrackTemplates.WalkToRun].Should().BeEquivalentTo(StartGate.WeightAndPainRunningGate(), o => o.WithStrictOrdering());
+        spec.TrackGates![CardioTrackTemplates.WalkToRun].Should().BeEquivalentTo(StartGate.PainOnlyRunningGate(), o => o.WithStrictOrdering());
     }
 
     [Fact]
@@ -177,7 +177,7 @@ public class PlanV3TemplateTests
     [Fact]
     public void Cut_to_85_can_start_without_training_maxes()
     {
-        var result = PlanTemplateInputBinder.Bind(new CutTo85Template(), new Dictionary<string, decimal?>(), null, null, new DateOnly(2026, 11, 22));
+        var result = PlanTemplateInputBinder.Bind(new CutTo85Template(), new Dictionary<string, decimal?>(), null, new DateOnly(2026, 11, 22));
 
         result.IsSuccess.Should().BeTrue();
         new CutTo85Template().Build(result.Value).Exercises.Should().Contain(e => e.TrainingMaxPending);
@@ -186,7 +186,7 @@ public class PlanV3TemplateTests
     [Fact]
     public void Cut_to_85_still_rejects_an_impossible_training_max()
     {
-        var result = PlanTemplateInputBinder.Bind(new CutTo85Template(), new Dictionary<string, decimal?> { ["benchTm"] = 5000m }, null, null, new DateOnly(2026, 11, 22));
+        var result = PlanTemplateInputBinder.Bind(new CutTo85Template(), new Dictionary<string, decimal?> { ["benchTm"] = 5000m }, null, new DateOnly(2026, 11, 22));
 
         result.IsFailure.Should().BeTrue();
     }
@@ -219,7 +219,7 @@ public class PlanTemplateApplierTests
     }
 
     private static ApplyPlanTemplateCommand Apply(bool confirm = false) =>
-        new(PlanV3BaseBuildTransition.TemplateKey, new DateOnly(2026, 11, 25), new Dictionary<string, decimal?>(), null, confirm);
+        new(PlanV3BaseBuildTransition.TemplateKey, new DateOnly(2026, 11, 25), new Dictionary<string, decimal?>(), confirm);
 
     [Fact]
     public async Task Applies_plan_v3_with_pending_tms_cardio_exercises_and_tracks_without_supersets()
@@ -259,7 +259,7 @@ public class PlanTemplateApplierTests
         result.IsSuccess.Should().BeTrue(result.IsFailure ? result.Error : null);
         var run = added.Single(t => t.TemplateKey == CardioTrackTemplates.WalkToRun);
         run.Status.Should().Be(CardioTrackStatus.Gated);
-        run.StartGate.Select(c => c.Type).Should().Equal(GateConditionType.TrendWeightAtOrBelow, GateConditionType.NoPainInAreas);
+        run.StartGate.Select(c => c.Type).Should().Equal(GateConditionType.NoPainInAreas);
         added.Should().NotContain(t => t.TemplateKey == CardioTrackTemplates.WalkBuilder);
         added.Where(t => t.TemplateKey != CardioTrackTemplates.WalkToRun).Should().OnlyContain(t => t.StartGate.Count == 0);
         var phases = _added.Single().Phases;
@@ -275,7 +275,7 @@ public class PlanTemplateApplierTests
         _routines.ListForUserAsync(Joe, Arg.Any<CancellationToken>()).Returns(new List<MobilityRoutine> { pelvis });
         var created = new List<MobilityRoutine>();
         _routines.AddAsync(Arg.Do<MobilityRoutine>(created.Add), Arg.Any<CancellationToken>()).Returns(Task.CompletedTask);
-        var v3 = new PlanV3BaseBuildTransition().Build(new PlanTemplateInputs(new Dictionary<string, decimal?>(), 95m, new DateOnly(2026, 11, 30)));
+        var v3 = new PlanV3BaseBuildTransition().Build(new PlanTemplateInputs(new Dictionary<string, decimal?>(), new DateOnly(2026, 11, 30)));
         var spec = v3 with
         {
             ExtraRoutines = null,
@@ -302,7 +302,7 @@ public class PlanTemplateApplierTests
     [Fact]
     public async Task Replacing_another_active_plan_needs_confirmation_and_keeps_it()
     {
-        var old = TrainingPlan.Create(Joe, "My old plan", new DateOnly(2026, 11, 2), [ScheduledSession.Mobility(DayOfWeek.Sunday, null, "Stretch")], 95m, new WeeklyAllowances(1, 1));
+        var old = TrainingPlan.Create(Joe, "My old plan", new DateOnly(2026, 11, 2), [ScheduledSession.Mobility(DayOfWeek.Sunday, null, "Stretch")], new WeeklyAllowances(1, 1));
         _plans.GetActiveForUserAsync(Joe, Arg.Any<CancellationToken>()).Returns(old);
 
         var refused = await _handler.Handle(Apply(), CancellationToken.None);
@@ -320,7 +320,7 @@ public class PlanTemplateApplierTests
     [Fact]
     public async Task Applying_the_active_template_again_is_idempotent()
     {
-        var active = TrainingPlan.Create(Joe, PlanV3BaseBuildTransition.TemplateName, new DateOnly(2026, 11, 30), [ScheduledSession.Mobility(DayOfWeek.Sunday, null, "Stretch")], 95m, new WeeklyAllowances(1, 1));
+        var active = TrainingPlan.Create(Joe, PlanV3BaseBuildTransition.TemplateName, new DateOnly(2026, 11, 30), [ScheduledSession.Mobility(DayOfWeek.Sunday, null, "Stretch")], new WeeklyAllowances(1, 1));
         _plans.GetActiveForUserAsync(Joe, Arg.Any<CancellationToken>()).Returns(active);
 
         var result = await _handler.Handle(Apply(), CancellationToken.None);
@@ -335,7 +335,7 @@ public class PlanTemplateApplierTests
     {
         PlanV3BaseBuildTransition.TemplateName.Should().Be("Falador Fat Furnace");
         PlanTemplates.IsSamePlan("Plan v3 — Base/Build/Transition", PlanV3BaseBuildTransition.TemplateName).Should().BeTrue();
-        var active = TrainingPlan.Create(Joe, "Plan v3 — Base/Build/Transition", new DateOnly(2026, 11, 30), [ScheduledSession.Mobility(DayOfWeek.Sunday, null, "Stretch")], 95m, new WeeklyAllowances(1, 1));
+        var active = TrainingPlan.Create(Joe, "Plan v3 — Base/Build/Transition", new DateOnly(2026, 11, 30), [ScheduledSession.Mobility(DayOfWeek.Sunday, null, "Stretch")], new WeeklyAllowances(1, 1));
         _plans.GetActiveForUserAsync(Joe, Arg.Any<CancellationToken>()).Returns(active);
 
         var result = await _handler.Handle(Apply(), CancellationToken.None);
@@ -347,7 +347,7 @@ public class PlanTemplateApplierTests
     [Fact]
     public async Task Applying_the_active_template_again_with_confirm_replace_starts_a_fresh_copy_and_keeps_the_old_one()
     {
-        var active = TrainingPlan.Create(Joe, PlanV3BaseBuildTransition.TemplateName, new DateOnly(2026, 11, 30), [ScheduledSession.Mobility(DayOfWeek.Sunday, null, "Stretch")], 95m, new WeeklyAllowances(1, 1));
+        var active = TrainingPlan.Create(Joe, PlanV3BaseBuildTransition.TemplateName, new DateOnly(2026, 11, 30), [ScheduledSession.Mobility(DayOfWeek.Sunday, null, "Stretch")], new WeeklyAllowances(1, 1));
         (await _handler.Handle(Apply(), CancellationToken.None)).IsSuccess.Should().BeTrue();
         var oldWorkout = _addedWorkouts.Single();
         _added.Clear();
@@ -373,7 +373,7 @@ public class PlanTemplateApplierTests
         var result = await _handler.Handle(Apply(confirm: true), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue(result.IsFailure ? result.Error : null);
-        oldRun.StartGate.Should().BeEquivalentTo(StartGate.WeightAndPainRunningGate(), o => o.WithStrictOrdering());
+        oldRun.StartGate.Should().BeEquivalentTo(StartGate.PainOnlyRunningGate(), o => o.WithStrictOrdering());
         oldRun.Status.Should().Be(CardioTrackStatus.Gated);
         _tracks.Received(1).Update(oldRun);
     }

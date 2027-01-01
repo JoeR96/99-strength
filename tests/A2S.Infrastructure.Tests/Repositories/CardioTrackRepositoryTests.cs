@@ -134,7 +134,7 @@ public class CardioTrackRepositoryTests : IAsyncLifetime
         var plan = TrainingPlan.Create(Owner, "Plan", Start,
             [ScheduledSession.Cardio(DayOfWeek.Monday, null, "Stairs", trackId),
              ScheduledSession.Lift(DayOfWeek.Tuesday, DayNumber.Day1, "Upper A", finisher: SessionFinisher.ForTrack(trackId))],
-            95m, new WeeklyAllowances(1, 1));
+            new WeeklyAllowances(1, 1));
         plan.CompleteSession(Start, SessionKind.Cardio, CompletionSource.Manual, log: new CardioLog(600, 150, null, null, null, 6,
             effort: EffortRating.Brutal, intensityUnit: IntensityUnit.Level, intensityValue: 8, floors: 55, zone5Minutes: 2,
             pain: PainFlag.Niggle, painArea: "knee", source: CardioLogSource.Hevy), recordedAt: At, cardioTrack: trackId);

@@ -41,7 +41,7 @@ public class HevyPollRunnerTests
     }
 
     private static TrainingPlan PlanWith(UserId owner, params ScheduledSession[] sessions) =>
-        TrainingPlan.Create(owner, "Cut", new DateOnly(2026, 11, 9), sessions, 95m);
+        TrainingPlan.Create(owner, "Cut", new DateOnly(2026, 11, 9), sessions);
 
     [Fact]
     public async Task PullsOnlyUsersWithAKey_AndASessionToday_AsThatUser()

@@ -2,7 +2,7 @@ import toast from 'react-hot-toast';
 import { trainingDataApi } from '@/api/trainingData';
 import { todayLocal } from '@/lib/localDate';
 
-/** Downloads everything the app holds about your training (plans, sessions, cardio, routines, habits, weigh-ins) as JSON. */
+/** Downloads everything the app holds about your training (plans, sessions, cardio, routines, habits) as JSON. */
 export async function exportData(): Promise<void> {
   try {
     const url = URL.createObjectURL(await trainingDataApi.export());

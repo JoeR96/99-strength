@@ -50,7 +50,7 @@ public class PlanCalendarEdgeCaseTests
             ScheduledSession.Lift(DayOfWeek.Friday, DayNumber.Day4, "Lower B"),
             ScheduledSession.Cardio(DayOfWeek.Saturday, null, "C25K or LISS"),
             ScheduledSession.Rest(DayOfWeek.Sunday, "Rest — walk only")
-        ], 95m);
+        ]);
 
     /// <summary>A Saturday/Sunday lifter, for the clock-change weekends.</summary>
     private static TrainingPlan WeekendPlan(DateOnly monday) =>
@@ -58,7 +58,7 @@ public class PlanCalendarEdgeCaseTests
         [
             ScheduledSession.Lift(DayOfWeek.Saturday, DayNumber.Day1, "Saturday"),
             ScheduledSession.Lift(DayOfWeek.Sunday, DayNumber.Day2, "Sunday")
-        ], 95m);
+        ]);
 
     private static WorkoutActivity Activity(DayNumber day, string completedAtUtcIso)
     {
@@ -412,7 +412,7 @@ public class PlanCalendarEdgeCaseTests
         [
             ScheduledSession.Lift(DayOfWeek.Thursday, DayNumber.Day1, "Thursday"),
             ScheduledSession.Lift(DayOfWeek.Friday, DayNumber.Day2, "Friday")
-        ], 95m);
+        ]);
         var history = new[]
         {
             Activity(DayNumber.Day1, "2026-12-31T23:59:00Z"), // New Year's Eve, 23:59 GMT

@@ -53,7 +53,6 @@ public sealed class CreateTrainingPlanCommandHandler : IRequestHandler<CreateTra
                 request.Name,
                 request.RequestedStart,
                 request.Schedule.Select(s => s.ToDomain()),
-                request.StartWeightKg,
                 new WeeklyAllowances(request.FlexibleMeals, request.AlcoholOccasions));
 
             if (linkedWorkoutId is { } id)

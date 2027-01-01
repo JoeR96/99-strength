@@ -14,7 +14,6 @@ public sealed record CreateTrainingPlanCommand(
     string Name,
     DateOnly RequestedStart,
     IReadOnlyList<ScheduledSessionDto> Schedule,
-    decimal StartWeightKg,
     int FlexibleMeals = 1,
     int AlcoholOccasions = 1,
     Guid? LinkedWorkoutId = null) : ICommand<Result<TrainingPlanDto>>;

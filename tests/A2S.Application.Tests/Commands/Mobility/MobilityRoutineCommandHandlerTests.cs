@@ -37,7 +37,7 @@ public class MobilityRoutineCommandHandlerTests
 
     private TrainingPlan PlanScheduling(MobilityRoutineId routine) =>
         TrainingPlan.Create(Owner, "Cut to 85", new DateOnly(2026, 11, 16),
-            [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A"), ScheduledSession.Mobility(DayOfWeek.Wednesday, routine, "Mobility A")], 95m);
+            [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A"), ScheduledSession.Mobility(DayOfWeek.Wednesday, routine, "Mobility A")]);
 
     [Fact]
     public async Task Update_RenamesAndSetsMinutes_AndSaves()

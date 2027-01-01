@@ -20,8 +20,6 @@ public class ApiTokenAllowListTests
 {
     private static readonly string[] TokenReachable =
     [
-        "GET api/v1/body-weight/trend",
-        "PUT api/v1/body-weight/{date}",
         "GET api/v1/habits",
         "POST api/v1/habits",
         "GET api/v1/habits/history",
@@ -76,7 +74,7 @@ public class ApiTokenAllowListTests
     }
 
     [Fact]
-    public void EveryHabitAndBodyWeightAction_IsOnTheList_AndOnlyPlansTodayUpcomingReadinessSyncAndWhoAmIBesides()
+    public void EveryHabitAction_IsOnTheList_AndOnlyPlansTodayUpcomingReadinessSyncAndWhoAmIBesides()
     {
         var reachable = ControllerEndpoints(isProduction: true)
             .Where(endpoint => endpoint.Metadata.GetMetadata<AllowApiTokenAttribute>() is not null)
@@ -86,14 +84,11 @@ public class ApiTokenAllowListTests
             .Select(endpoint => endpoint.Metadata.GetMetadata<ControllerActionDescriptor>()!)
             .ToList();
 
-        foreach (var controller in new[] { typeof(HabitsController), typeof(BodyWeightController) })
-        {
-            reachable.Count(a => a.ControllerTypeInfo == controller)
-                .Should().Be(all.Count(a => a.ControllerTypeInfo == controller));
-        }
+        reachable.Count(a => a.ControllerTypeInfo == typeof(HabitsController))
+            .Should().Be(all.Count(a => a.ControllerTypeInfo == typeof(HabitsController)));
 
         reachable
-            .Where(a => a.ControllerTypeInfo != typeof(HabitsController) && a.ControllerTypeInfo != typeof(BodyWeightController))
+            .Where(a => a.ControllerTypeInfo != typeof(HabitsController))
             .Select(a => $"{a.ControllerTypeInfo.Name}.{a.ActionName}")
             .Should().BeEquivalentTo(
                 $"{nameof(PlansController)}.{nameof(PlansController.GetToday)}",

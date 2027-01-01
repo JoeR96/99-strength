@@ -71,7 +71,7 @@ public class HomeSessionTests
     {
         await Add();
         var pelvis = _stored[0];
-        TrainingPlan Plan(string name, DateOnly start) => TrainingPlan.Create(Joe, name, start, [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A")], 90m);
+        TrainingPlan Plan(string name, DateOnly start) => TrainingPlan.Create(Joe, name, start, [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A")]);
         var old = Plan("Old", Monday.AddDays(-28));
         old.CompleteSession(Monday.AddDays(-7), SessionKind.Mobility, CompletionSource.Manual, mobility: pelvis.Id);
         var now = Plan("Now", Monday);
@@ -92,7 +92,7 @@ public class HomeSessionTests
     [Fact]
     public void OnlyAHomeSession_CarriesDrillWork()
     {
-        var plan = TrainingPlan.Create(Joe, "Plan", Monday, [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A")], 90m);
+        var plan = TrainingPlan.Create(Joe, "Plan", Monday, [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A")]);
 
         var act = () => plan.CompleteSession(Monday, SessionKind.Lift, CompletionSource.Manual, liftDay: DayNumber.Day1, work: [new DrillWork("Bridge hold", null, 30, 1)]);
 

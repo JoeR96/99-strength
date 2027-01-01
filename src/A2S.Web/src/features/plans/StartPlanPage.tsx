@@ -17,7 +17,7 @@ import { ListGroup, ListRow } from '@/components/ui/list-group';
 import { hevyFallbackNote } from '@/features/suggestions/startingNumbers';
 import { useCurrentWorkout } from '@/hooks/useWorkouts';
 import { LiftSheet } from './LiftSheet';
-import { buildApplyRequest, daysPerWeek, formatLongDate, liftName, mondaysFrom, snapToMonday, START_WEIGHT_KEY } from './planTemplateForm';
+import { buildApplyRequest, daysPerWeek, formatLongDate, liftName, mondaysFrom, snapToMonday } from './planTemplateForm';
 import { StepPage } from './StepPage';
 
 type Step = 'date' | 'lifts' | 'review';
@@ -86,7 +86,7 @@ export function StartPlanPage() {
   }
 
   const monday = picked ?? template.startDate;
-  const lifts = template.inputs.filter((i) => i.key !== START_WEIGHT_KEY);
+  const lifts = template.inputs;
 
   if (step === 'date') {
     const choices = mondaysFrom(template.startDate, 4);
@@ -132,7 +132,6 @@ export function StartPlanPage() {
   if (step === 'lifts') {
     const note = hevyFallbackNote(numbers.data && { ...numbers.data, hevyMessage: null, items: [] }, numbers.isError);
     const describe = (input: SuggestedPlanInput) => {
-      if (input.key === START_WEIGHT_KEY) return 'Your weight trend starts here';
       if (valueOf(input) === '') return 'Before its first session';
       return typed[input.key] === undefined ? 'From Hevy' : 'Set by you';
     };

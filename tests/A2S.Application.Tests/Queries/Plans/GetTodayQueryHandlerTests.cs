@@ -46,7 +46,7 @@ public class GetTodayQueryHandlerTests
             ScheduledSession.Mobility(DayOfWeek.Wednesday, MobilityB, "Mobility B"),
             ScheduledSession.Lift(DayOfWeek.Thursday, DayNumber.Day3, "Upper B"),
             ScheduledSession.Rest(DayOfWeek.Sunday)
-        ], 95m);
+        ]);
 
     [Fact]
     public async Task Handle_OnAPausedDay_ReturnsPausedSessions()
@@ -98,7 +98,7 @@ public class GetTodayQueryHandlerTests
     {
         _currentUser.UserId.Returns(TestUserId.Value);
         var plan = TrainingPlan.Create(TestUserId, "Plan", Mon16Nov,
-            [ScheduledSession.Lift(DayOfWeek.Thursday, DayNumber.Day3, "Upper B", MobilityB, new SessionFinisher(FourByFour))], 95m);
+            [ScheduledSession.Lift(DayOfWeek.Thursday, DayNumber.Day3, "Upper B", MobilityB, new SessionFinisher(FourByFour))]);
         _plans.GetActiveForUserAsync(TestUserId, Arg.Any<CancellationToken>()).Returns(plan);
 
         var result = await _handler.Handle(new GetTodayQuery(Thu19Nov), CancellationToken.None);

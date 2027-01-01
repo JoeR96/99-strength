@@ -1,6 +1,6 @@
 /**
  * Habit fixtures matching the brief's seed: water 2/6 (min 4), walks 1/2 (min 1),
- * morning weigh-in 94.6 kg, Mobility A and Creatine ticks; streak 5 (best 12).
+ * Mobility A and Creatine ticks; streak 5 (best 12).
  */
 
 import { addDays, type LocalDate } from '@/lib/localDate';
@@ -8,14 +8,12 @@ import type { HabitDto, HabitHistoryDto, HabitHistoryEntryDto, HabitTodayDto, Ha
 
 export const WATER_ID = 'habit-water-0000-4000-8000-000000000001';
 export const WALKS_ID = 'habit-walks-0000-4000-8000-000000000002';
-export const WEIGH_IN_ID = 'habit-weigh-0000-4000-8000-000000000003';
 export const MOBILITY_A_HABIT_ID = 'habit-mobil-0000-4000-8000-000000000004';
 export const CREATINE_ID = 'habit-creat-0000-4000-8000-000000000005';
 
 export const habitDefinitions: HabitDto[] = [
   { id: WATER_ID, name: 'Water', type: 'Counter', target: 6, minimum: 4, unit: 'bottles', order: 1, archived: false, icon: 'droplets', externalKey: 'terran:water' },
   { id: WALKS_ID, name: 'Walks', type: 'Counter', target: 2, minimum: 1, unit: 'walks', order: 2, archived: false, icon: 'footprints', externalKey: 'terran:walks' },
-  { id: WEIGH_IN_ID, name: 'Morning weigh-in', type: 'Numeric', target: 1, minimum: 1, unit: 'kg', order: 3, archived: false, icon: 'scale', externalKey: null },
   { id: MOBILITY_A_HABIT_ID, name: 'Mobility A', type: 'Checkbox', target: 1, minimum: 1, unit: null, order: 4, archived: false, icon: 'stretch-horizontal', externalKey: null },
   { id: CREATINE_ID, name: 'Creatine', type: 'Checkbox', target: 1, minimum: 1, unit: null, order: 5, archived: false, icon: 'pill', externalKey: null },
 ];
@@ -40,7 +38,6 @@ export function habitsTodayFixture(date: LocalDate, values: Partial<Record<strin
   const defaults: Record<string, number> = {
     [WATER_ID]: 2,
     [WALKS_ID]: 1,
-    [WEIGH_IN_ID]: 94.6,
     [MOBILITY_A_HABIT_ID]: 0,
     [CREATINE_ID]: 1,
   };

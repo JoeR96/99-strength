@@ -11,7 +11,7 @@ namespace A2S.Infrastructure.Tests.Repositories;
 
 /// <summary>
 /// Round-trips the TrainingPlan aggregate through a fresh EnsureCreated database (no migration yet):
-/// JSON-owned schedule, phases, checkpoints and allowance uses, plus the SessionCompletions child table.
+/// JSON-owned schedule, phases and allowance uses, plus the SessionCompletions child table.
 /// </summary>
 [Collection("Database")]
 public class TrainingPlanRepositoryTests : IAsyncLifetime
@@ -53,12 +53,10 @@ public class TrainingPlanRepositoryTests : IAsyncLifetime
             ScheduledSession.Mobility(DayOfWeek.Wednesday, MobilityB, "Mobility B"),
             ScheduledSession.Cardio(DayOfWeek.Saturday, null, "C25K or LISS"),
             ScheduledSession.Rest(DayOfWeek.Sunday, "Rest — walk only")
-        ], 95m, new WeeklyAllowances(1, 1));
+        ], new WeeklyAllowances(1, 1));
 
         plan.AddPhase(new PlanPhase(PhaseType.Cut, Mon16Nov, new DateOnly(2026, 12, 21), null));
         plan.AddPhase(new PlanPhase(PhaseType.Maintenance, new DateOnly(2026, 12, 22), new DateOnly(2027, 1, 3), "Christmas"));
-        plan.AddCheckpoint(new Checkpoint(new DateOnly(2026, 12, 7), 92m, "4 cutting weeks"));
-        plan.AddCheckpoint(new Checkpoint(new DateOnly(2027, 3, 8), 85m, "Goal"));
         plan.LinkWorkout(LinkedWorkout);
         plan.UseAllowance(new DateOnly(2026, 11, 20), AllowanceKind.FlexibleMeal);
         plan.CompleteSession(Mon16Nov, SessionKind.Lift, CompletionSource.Hevy,
@@ -71,7 +69,7 @@ public class TrainingPlanRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task RoundTrip_ReloadsScheduleePhasesCheckpointsAllowancesAndCompletions()
+    public async Task RoundTrip_ReloadsScheduleePhasesAllowancesAndCompletions()
     {
         var plan = FullPlan(Owner);
         await new TrainingPlanRepository(_db).AddAsync(plan);
@@ -86,12 +84,10 @@ public class TrainingPlanRepositoryTests : IAsyncLifetime
         loaded.StartDate.Should().Be(Mon16Nov);
         loaded.IsActive.Should().BeTrue();
         loaded.LinkedWorkoutId.Should().Be(LinkedWorkout);
-        loaded.StartWeightKg.Should().Be(95m);
         loaded.Allowances.Should().Be(new WeeklyAllowances(1, 1));
 
         loaded.Schedule.Should().Equal(plan.Schedule);
         loaded.Phases.Should().Equal(plan.Phases);
-        loaded.Checkpoints.Should().Equal(plan.Checkpoints);
         loaded.AllowanceUses.Should().Equal(plan.AllowanceUses);
 
         loaded.Completions.Should().HaveCount(3);

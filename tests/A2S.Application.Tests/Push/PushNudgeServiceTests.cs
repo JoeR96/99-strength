@@ -69,7 +69,7 @@ public class PushNudgeServiceTests
 
     private TrainingPlan PlanWithMondayLift()
     {
-        var plan = TrainingPlan.Create(Joe, "Cut", new DateOnly(2026, 11, 2), new[] { ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A") }, 95m);
+        var plan = TrainingPlan.Create(Joe, "Cut", new DateOnly(2026, 11, 2), new[] { ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A") });
         _plans.GetActiveForUserAsync(Joe, Arg.Any<CancellationToken>()).Returns(plan);
         return plan;
     }
@@ -253,7 +253,7 @@ public class PushNudgeServiceTests
     {
         // 16:30 UTC on 8 June 2026 is 17:30 BST in London: due. (Monday.)
         Subscribe("https://push.example.com/phone");
-        var plan = TrainingPlan.Create(Joe, "Cut", new DateOnly(2026, 6, 1), new[] { ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A") }, 95m);
+        var plan = TrainingPlan.Create(Joe, "Cut", new DateOnly(2026, 6, 1), new[] { ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A") });
         _plans.GetActiveForUserAsync(Joe, Arg.Any<CancellationToken>()).Returns(plan);
         _time.SetUtcNow(new DateTimeOffset(2026, 6, 8, 16, 30, 0, TimeSpan.Zero));
 

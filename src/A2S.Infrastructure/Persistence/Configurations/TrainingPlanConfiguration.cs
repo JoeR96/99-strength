@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace A2S.Infrastructure.Persistence.Configurations;
 
 /// <summary>
-/// EF Core configuration for the TrainingPlan aggregate root. Schedule, phases, checkpoints and
+/// EF Core configuration for the TrainingPlan aggregate root. Schedule, phases and
 /// allowance uses are owned JSON collections; completions live in the SessionCompletions child table.
 /// </summary>
 public class TrainingPlanConfiguration : IEntityTypeConfiguration<TrainingPlan>
@@ -44,10 +44,6 @@ public class TrainingPlanConfiguration : IEntityTypeConfiguration<TrainingPlan>
                 id => id.HasValue ? id.Value.Value : null,
                 value => value.HasValue ? new WorkoutId(value.Value) : null));
 
-        builder.Property(p => p.StartWeightKg)
-            .HasPrecision(6, 2)
-            .IsRequired();
-
         builder.OwnsOne(p => p.Allowances, allowances =>
         {
             allowances.Property(a => a.FlexibleMeals).HasColumnName("FlexibleMealsPerWeek").IsRequired();
@@ -78,16 +74,6 @@ public class TrainingPlanConfiguration : IEntityTypeConfiguration<TrainingPlan>
             .HasColumnName("Phases")
             .HasColumnType("jsonb")
             .HasConversion(JsonColumn.Converter<PlanPhase>(), JsonColumn.Comparer<PlanPhase>())
-            .HasDefaultValueSql("'[]'::jsonb")
-            .IsRequired()
-            .UsePropertyAccessMode(PropertyAccessMode.Field);
-
-        // Checkpoints: one jsonb value (see JsonColumn) so the aggregate can reorder or replace the list freely.
-        builder.Ignore(x => x.Checkpoints);
-        builder.Property<List<Checkpoint>>("_checkpoints")
-            .HasColumnName("Checkpoints")
-            .HasColumnType("jsonb")
-            .HasConversion(JsonColumn.Converter<Checkpoint>(), JsonColumn.Comparer<Checkpoint>())
             .HasDefaultValueSql("'[]'::jsonb")
             .IsRequired()
             .UsePropertyAccessMode(PropertyAccessMode.Field);

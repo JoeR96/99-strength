@@ -29,33 +29,8 @@ public class StartGateTests
         return track;
     }
 
-    private static GateInputs Inputs(decimal? trendKg = 89.5m, IReadOnlyList<CardioTrack>? tracks = null, IReadOnlyList<PainReport>? pain = null) =>
-        new(Today, trendKg, tracks ?? [], pain ?? []);
-
-    [Fact]
-    public void TrendWeight_AtOrBelowTarget_IsMet()
-    {
-        var spec = StartGate.SpecFor(GateCondition.TrendWeightAtOrBelow(90m));
-
-        spec.Evaluate(Inputs(90m)).Met.Should().BeTrue();
-        spec.Evaluate(Inputs(89.4m)).Progress.Should().Be("Trend 89.4 kg");
-    }
-
-    [Fact]
-    public void TrendWeight_AboveTarget_ShowsKgToGo()
-    {
-        var result = StartGate.SpecFor(GateCondition.TrendWeightAtOrBelow(90m)).Evaluate(Inputs(91.3m));
-
-        result.Met.Should().BeFalse();
-        result.Label.Should().Be("Trend weight ≤ 90 kg");
-        result.Progress.Should().Be("Trend 91.3 kg, 1.3 kg to go");
-    }
-
-    [Fact]
-    public void TrendWeight_WithNoWeighIns_IsNotMet()
-    {
-        StartGate.SpecFor(GateCondition.TrendWeightAtOrBelow(90m)).Evaluate(Inputs(null)).Met.Should().BeFalse();
-    }
+    private static GateInputs Inputs(IReadOnlyList<CardioTrack>? tracks = null, IReadOnlyList<PainReport>? pain = null) =>
+        new(Today, tracks ?? [], pain ?? []);
 
     [Fact]
     public void TrackAtOrAbove_TwoConsecutiveWeeksOfQualifyingSessions_IsMet()
@@ -147,32 +122,30 @@ public class StartGateTests
             (Today.AddDays(-9), Walk(45, 8, EffortRating.Easy)),
             (Today.AddDays(-2), Walk(45, 8, EffortRating.Easy)));
 
-        StartGate.Evaluate(StartGate.RunningGate(), Inputs(89.9m, [walk])).AllMet.Should().BeTrue();
+        StartGate.Evaluate(StartGate.RunningGate(), Inputs([walk])).AllMet.Should().BeTrue();
 
-        var heavy = StartGate.Evaluate(StartGate.RunningGate(), Inputs(90.4m, [walk]));
-        heavy.AllMet.Should().BeFalse();
-        heavy.MetCount.Should().Be(2);
+        var sore = StartGate.Evaluate(StartGate.RunningGate(), Inputs([walk], [new(Today.AddDays(-3), PainFlag.Niggle, "knee")]));
+        sore.AllMet.Should().BeFalse();
+        sore.MetCount.Should().Be(1);
     }
 
     [Fact]
-    public void Evaluate_WeightAndPainRunningGate_NeedsNoWalkBuilderHistory()
+    public void Evaluate_PainOnlyRunningGate_NeedsNoWalkBuilderHistory()
     {
-        var gate = StartGate.WeightAndPainRunningGate();
+        var gate = StartGate.PainOnlyRunningGate();
 
-        gate.Select(c => c.Type).Should().Equal(GateConditionType.TrendWeightAtOrBelow, GateConditionType.NoPainInAreas);
-        StartGate.Evaluate(gate, Inputs(89.9m, [])).AllMet.Should().BeTrue();
-        StartGate.Evaluate(gate, Inputs(90.4m, [])).AllMet.Should().BeFalse();
-        CardioTrackTemplates.DefaultGate(CardioTrackTemplates.WalkToRun).Should().HaveCount(3);
+        gate.Select(c => c.Type).Should().Equal(GateConditionType.NoPainInAreas);
+        StartGate.Evaluate(gate, Inputs()).AllMet.Should().BeTrue();
+        StartGate.Evaluate(gate, Inputs(pain: [new(Today.AddDays(-3), PainFlag.Niggle, "knee")])).AllMet.Should().BeFalse();
+        CardioTrackTemplates.DefaultGate(CardioTrackTemplates.WalkToRun).Should().HaveCount(2);
     }
 
     [Fact]
     public void Validate_RejectsIncompleteConditions()
     {
-        var noKg = () => GateCondition.Validate(new GateCondition(GateConditionType.TrendWeightAtOrBelow));
         var noTrack = () => GateCondition.TrackAtOrAbove(" ", 45, 8m, EffortRating.Easy, 2);
         var noAreas = () => GateCondition.NoPainInAreas([], 4);
 
-        noKg.Should().Throw<BusinessRuleViolationException>();
         noTrack.Should().Throw<BusinessRuleViolationException>();
         noAreas.Should().Throw<BusinessRuleViolationException>();
     }
@@ -183,7 +156,7 @@ public class StartGateTests
         var run = CardioTrackTemplates.Create(CardioTrackTemplates.WalkToRun, Owner, Start, withGate: true);
 
         run.Status.Should().Be(CardioTrackStatus.Gated);
-        run.StartGate.Should().HaveCount(3);
+        run.StartGate.Should().HaveCount(2);
         run.CanUndo.Should().BeFalse();
 
         var result = run.LogSession("early", Today, Walk(30, 0, EffortRating.Easy), true, null, At);
@@ -221,6 +194,6 @@ public class StartGateTests
 
         run.UndoLastEvaluation();
         run.Status.Should().Be(CardioTrackStatus.Gated);
-        run.StartGate.Should().HaveCount(3);
+        run.StartGate.Should().HaveCount(2);
     }
 }

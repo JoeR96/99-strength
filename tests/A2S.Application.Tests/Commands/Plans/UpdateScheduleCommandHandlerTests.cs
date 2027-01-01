@@ -30,7 +30,7 @@ public class UpdateScheduleCommandHandlerTests
     {
         _currentUser.UserId.Returns(TestUserId.Value);
         _plan = TrainingPlan.Create(TestUserId, "Cut to 85 — Nov 2026", new DateOnly(2026, 11, 11),
-            [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A")], 95m);
+            [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A")]);
         _plans.GetByIdAsync(_plan.Id, Arg.Any<CancellationToken>()).Returns(_plan);
         _protocols.ListForUserAsync(TestUserId, Arg.Any<CancellationToken>()).Returns(new List<CardioProtocol> { _fourByFour });
         _handler = new UpdateScheduleCommandHandler(_plans, _protocols, _unitOfWork, _currentUser);

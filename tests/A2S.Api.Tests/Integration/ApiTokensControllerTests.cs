@@ -147,7 +147,7 @@ public class ApiTokensControllerTests
     }
 
     [Fact]
-    public async Task AToken_ReachesEveryHabitRoute_BodyWeight_PlansToday_AndWhoAmI()
+    public async Task AToken_ReachesEveryHabitRoute_PlansToday_AndWhoAmI()
     {
         var clerk = ClerkSession();
         var water = await CreateWater(clerk.Client);
@@ -163,8 +163,6 @@ public class ApiTokensControllerTests
             ["POST import"] = await token.PostAsJsonAsync("/api/v1/habits/import", new { habits = Array.Empty<object>() }),
             ["POST archive"] = await token.PostAsync($"/api/v1/habits/{water.Id}/archive", null),
             ["POST unarchive"] = await token.PostAsync($"/api/v1/habits/{water.Id}/unarchive", null),
-            ["PUT body-weight"] = await token.PutAsJsonAsync($"/api/v1/body-weight/{Day:yyyy-MM-dd}", new { kg = 94.6m }),
-            ["GET trend"] = await token.GetAsync($"/api/v1/body-weight/trend?from={Day:yyyy-MM-dd}&to={Day:yyyy-MM-dd}"),
             ["GET whoami"] = await token.GetAsync($"{TokensUrl}/whoami")
         };
         var planToday = await token.GetAsync("/api/v1/plans/today");
@@ -182,8 +180,6 @@ public class ApiTokensControllerTests
         planTodayDated.StatusCode.Should().Be(planToday.StatusCode);
         upcoming.StatusCode.Should().Be(upcomingViaClerk.StatusCode, "a token sees plans/upcoming exactly as its owner's session does");
         upcoming.StatusCode.Should().NotBe(HttpStatusCode.Unauthorized).And.NotBe(HttpStatusCode.Forbidden);
-        var trend = await clerk.Client.GetFromJsonAsync<WeightTrendDto>($"/api/v1/body-weight/trend?from={Day:yyyy-MM-dd}&to={Day:yyyy-MM-dd}");
-        trend!.Points.Should().ContainSingle().Which.Kg.Should().Be(94.6m);
     }
 
     [Fact]

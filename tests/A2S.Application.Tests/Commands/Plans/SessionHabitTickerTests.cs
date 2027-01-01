@@ -25,7 +25,7 @@ public class SessionHabitTickerTests
     private readonly HabitDefinition _workout = HabitDefinition.Create(Joe, "Workout", HabitType.Checkbox, 1, 1, null, 1);
     private readonly HabitDefinition _mobility = HabitDefinition.Create(Joe, "Mobility", HabitType.Checkbox, 1, 1, null, 2);
     private readonly TrainingPlan _plan = TrainingPlan.Create(Joe, "Plan", Mon16Nov,
-        [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A"), ScheduledSession.Rest(DayOfWeek.Sunday)], 95m);
+        [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Upper A"), ScheduledSession.Rest(DayOfWeek.Sunday)]);
     private readonly CompleteSessionCommandHandler _complete;
     private readonly UndoSessionCompletionCommandHandler _undo;
 

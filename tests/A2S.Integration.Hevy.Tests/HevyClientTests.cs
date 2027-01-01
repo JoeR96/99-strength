@@ -191,35 +191,6 @@ public class HevyClientTests
     }
 
     [Fact]
-    public async Task UpsertBodyMeasurement_On409_FallsBackToPutForThatDate()
-    {
-        _handler.Enqueue(HttpStatusCode.Conflict, """{ "error": "A measurement already exists for this date" }""");
-        _handler.EnqueueFixture(HttpStatusCode.OK, "body-measurement-created.json");
-
-        var result = await _client.UpsertBodyMeasurementAsync(FakeHevyHandler.TestApiKey, new DateOnly(2026, 11, 16), 94.3m);
-
-        result.Ok.Should().BeTrue();
-        result.Value!.WeightKg.Should().Be(94.3m);
-        _handler.Requests.Should().HaveCount(2);
-        _handler.Requests[0].Method.Should().Be(HttpMethod.Post);
-        _handler.Requests[0].Uri.AbsolutePath.Should().EndWith("/body_measurements");
-        _handler.Requests[1].Method.Should().Be(HttpMethod.Put);
-        _handler.Requests[1].Uri.AbsolutePath.Should().EndWith("/body_measurements/2026-11-16");
-        _handler.Requests[1].Body.Should().Contain("\"weight_kg\":94.3");
-    }
-
-    [Fact]
-    public async Task UpsertBodyMeasurement_On201_DoesNotPut()
-    {
-        _handler.EnqueueFixture(HttpStatusCode.Created, "body-measurement-created.json");
-
-        var result = await _client.UpsertBodyMeasurementAsync(FakeHevyHandler.TestApiKey, new DateOnly(2026, 11, 16), 94.3m);
-
-        result.Ok.Should().BeTrue();
-        _handler.Requests.Should().ContainSingle();
-    }
-
-    [Fact]
     public async Task Unauthorized_MapsToInvalidKey()
     {
         _handler.Enqueue(HttpStatusCode.Unauthorized, """{ "error": "Unauthorized" }""");

@@ -31,7 +31,7 @@ public class TrainingPlanTests
     ];
 
     private static TrainingPlan CreatePlan(DateOnly? requestedStart = null) =>
-        TrainingPlan.Create(Owner, "Cut to 85 — Nov 2026", requestedStart ?? Wed11Nov, BriefSchedule(), 95m);
+        TrainingPlan.Create(Owner, "Cut to 85 — Nov 2026", requestedStart ?? Wed11Nov, BriefSchedule());
 
     [Fact]
     public void Create_OnAWednesday_StartsTheComingMonday()
@@ -58,10 +58,8 @@ public class TrainingPlanTests
         plan.Name.Should().Be("Cut to 85 — Nov 2026");
         plan.IsActive.Should().BeTrue();
         plan.LinkedWorkoutId.Should().BeNull();
-        plan.StartWeightKg.Should().Be(95m);
         plan.Allowances.Should().Be(new WeeklyAllowances(1, 1));
         plan.Phases.Should().BeEmpty();
-        plan.Checkpoints.Should().BeEmpty();
         plan.Completions.Should().BeEmpty();
         plan.AllowanceUses.Should().BeEmpty();
         plan.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<TrainingPlanStarted>()
@@ -79,7 +77,7 @@ public class TrainingPlanTests
             ScheduledSession.Cardio(DayOfWeek.Wednesday, FourByFour, "4×4")
         };
 
-        var plan = TrainingPlan.Create(Owner, "Plan", Mon16Nov, shuffled, 95m);
+        var plan = TrainingPlan.Create(Owner, "Plan", Mon16Nov, shuffled);
 
         plan.Schedule.Select(s => s.Label).Should().Equal("Upper A", "Mobility B", "4×4", "Rest");
     }
@@ -87,25 +85,15 @@ public class TrainingPlanTests
     [Fact]
     public void Create_WithOnlyRestSessions_Throws()
     {
-        var act = () => TrainingPlan.Create(Owner, "Lazy", Mon16Nov, [ScheduledSession.Rest(DayOfWeek.Sunday, "Rest")], 95m);
+        var act = () => TrainingPlan.Create(Owner, "Lazy", Mon16Nov, [ScheduledSession.Rest(DayOfWeek.Sunday, "Rest")]);
 
         act.Should().Throw<BusinessRuleViolationException>().WithMessage("*non-rest*");
-    }
-
-    [Theory]
-    [InlineData(29)]
-    [InlineData(301)]
-    public void Create_WithStartWeightOutOfRange_Throws(decimal kg)
-    {
-        var act = () => TrainingPlan.Create(Owner, "Plan", Mon16Nov, BriefSchedule(), kg);
-
-        act.Should().Throw<BusinessRuleViolationException>();
     }
 
     [Fact]
     public void Create_WithBlankName_Throws()
     {
-        var act = () => TrainingPlan.Create(Owner, " ", Mon16Nov, BriefSchedule(), 95m);
+        var act = () => TrainingPlan.Create(Owner, " ", Mon16Nov, BriefSchedule());
 
         act.Should().Throw<BusinessRuleViolationException>();
     }
@@ -202,39 +190,6 @@ public class TrainingPlanTests
         plan.IsPaused(new DateOnly(2026, 12, 7)).Should().BeFalse();
         plan.PhaseOn(new DateOnly(2026, 11, 20))!.Type.Should().Be(PhaseType.Cut);
         plan.PhaseOn(new DateOnly(2026, 12, 7)).Should().BeNull();
-    }
-
-    [Fact]
-    public void AddCheckpoint_KeepsDateOrderAndRejectsDuplicateDates()
-    {
-        var plan = CreatePlan();
-        plan.AddCheckpoint(new Checkpoint(new DateOnly(2026, 12, 21), 91m, "Cut pauses after this"));
-        plan.AddCheckpoint(new Checkpoint(new DateOnly(2026, 12, 7), 92m, "4 cutting weeks"));
-
-        var act = () => plan.AddCheckpoint(new Checkpoint(new DateOnly(2026, 12, 7), 90m, null));
-
-        act.Should().Throw<BusinessRuleViolationException>();
-        plan.Checkpoints.Select(c => c.TargetKg).Should().Equal(92m, 91m);
-    }
-
-    [Fact]
-    public void RemoveCheckpoint_ByDate_RemovesIt()
-    {
-        var plan = CreatePlan();
-        plan.AddCheckpoint(new Checkpoint(new DateOnly(2027, 3, 8), 85m, "Goal"));
-
-        plan.RemoveCheckpoint(new DateOnly(2027, 3, 8)).Should().BeTrue();
-        plan.RemoveCheckpoint(new DateOnly(2027, 3, 8)).Should().BeFalse();
-    }
-
-    [Theory]
-    [InlineData(29)]
-    [InlineData(301)]
-    public void Checkpoint_WithTargetOutOfRange_Throws(decimal kg)
-    {
-        var act = () => new Checkpoint(new DateOnly(2027, 3, 8), kg, null);
-
-        act.Should().Throw<BusinessRuleViolationException>();
     }
 
     [Fact]

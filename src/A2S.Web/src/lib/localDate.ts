@@ -1,5 +1,5 @@
 /**
- * Local dates for the plan, habits and weigh-ins.
+ * Local dates for the plan and habits.
  *
  * Every date the API speaks is a Europe/London calendar date as `yyyy-MM-dd`.
  * The client must agree with the server about which day "today" is, including

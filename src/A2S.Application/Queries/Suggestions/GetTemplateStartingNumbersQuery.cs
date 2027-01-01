@@ -67,11 +67,10 @@ public sealed class GetTemplateStartingNumbersQueryHandler
     private static List<(string InputKey, string Name, string TemplateId)> LiftsByInput(IPlanTemplate template, DateOnly today)
     {
         var markers = template.Inputs
-            .Where(i => i.Key != "startWeightKg")
             .Select((input, index) => (input.Key, Marker: input.Minimum + 1 + index))
             .ToList();
         var spec = template.Build(new PlanTemplateInputs(
-            markers.ToDictionary(m => m.Key, m => (decimal?)m.Marker, StringComparer.OrdinalIgnoreCase), template.DefaultStartWeightKg, today));
+            markers.ToDictionary(m => m.Key, m => (decimal?)m.Marker, StringComparer.OrdinalIgnoreCase), today));
 
         return markers
             .Select(m => (m.Key, Exercise: spec.Exercises.FirstOrDefault(e => e.TrainingMaxValue == m.Marker)))

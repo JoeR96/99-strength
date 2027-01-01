@@ -4,12 +4,6 @@ import type { GateProgressDto } from '@/types/cardioTracks';
 export function runningGate(met: boolean): GateProgressDto {
   const conditions = [
     {
-      condition: { type: 'TrendWeightAtOrBelow' as const, kg: 90 },
-      met,
-      label: 'Trend weight ≤ 90 kg',
-      progress: met ? 'Trend 89.6 kg' : 'Trend 91.3 kg, 1.3 kg to go',
-    },
-    {
       condition: { type: 'TrackAtOrAbove' as const, trackTemplateKey: 'walk-builder', minutes: 45, intensity: 8, effort: 4, weeks: 2 },
       met,
       label: 'Walk builder ≥ 45 min at ≥ 8 % incline, rated Easy, for 2 weeks',
@@ -22,5 +16,5 @@ export function runningGate(met: boolean): GateProgressDto {
       progress: met ? 'Clear' : 'knee pain on 12 Nov; clear from 10 Dec',
     },
   ];
-  return { conditions, allMet: met, metCount: met ? 3 : 0 };
+  return { conditions, allMet: met, metCount: met ? 2 : 0 };
 }

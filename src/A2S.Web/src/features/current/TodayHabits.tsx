@@ -1,26 +1,18 @@
 /** Today's habits: one line each with one control, and how many are done. */
 
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ListGroup } from '@/components/ui/list-group';
 import type { LocalDate } from '@/lib/localDate';
 import { useHabitsToday, useIncrementHabit, useSetHabitValue } from '@/hooks/useHabits';
-import type { HabitTodayDto } from '@/types/habits';
-import { CounterRow, TickRow, WeighInRow } from '@/features/today/HabitRow';
-import { WeighInSheet } from '@/features/today/WeighInSheet';
-import { useWeighIn } from '@/features/today/useWeighIn';
+import { CounterRow, TickRow } from '@/features/today/HabitRow';
 
 export function TodayHabits({ date }: { date: LocalDate }) {
   const habitsQuery = useHabitsToday(date);
   const increment = useIncrementHabit();
   const setValue = useSetHabitValue();
-  const { habit: weighInHabit, kg: weighInKg, save: saveWeight, saving } = useWeighIn(date);
-  const [weighing, setWeighing] = useState(false);
   const habits = habitsQuery.data;
-
-  const isDone = (h: HabitTodayDto) => (h.id === weighInHabit?.id ? weighInKg !== null : h.metTarget);
 
   if (habitsQuery.isLoading) return <div className="h-48 animate-pulse rounded-xl bg-muted" aria-hidden="true" />;
   if (!habits) {
@@ -47,26 +39,21 @@ export function TodayHabits({ date }: { date: LocalDate }) {
   }
 
   return (
-    <>
-      <ListGroup
-        label="Habits"
-        action={
-          <span className="text-sm text-muted-foreground" data-testid="habits-done">
-            {habits.habits.filter(isDone).length} of {habits.habits.length} done
-          </span>
-        }
-      >
-        {habits.habits.map((habit) =>
-          habit.id === weighInHabit?.id ? (
-            <WeighInRow key={habit.id} habit={habit} valueKg={weighInKg} onOpen={() => setWeighing(true)} />
-          ) : habit.type === 'Checkbox' ? (
-            <TickRow key={habit.id} habit={habit} onToggle={(id, done) => setValue.set(id, done ? 1 : 0, date)} />
-          ) : (
-            <CounterRow key={habit.id} habit={habit} onTap={increment.tap} onSet={(id, value) => setValue.set(id, value, date)} />
-          )
-        )}
-      </ListGroup>
-      {weighing && <WeighInSheet valueKg={weighInKg} onSave={(kg) => saveWeight(kg, () => setWeighing(false))} onClose={() => setWeighing(false)} saving={saving} />}
-    </>
+    <ListGroup
+      label="Habits"
+      action={
+        <span className="text-sm text-muted-foreground" data-testid="habits-done">
+          {habits.habits.filter((h) => h.metTarget).length} of {habits.habits.length} done
+        </span>
+      }
+    >
+      {habits.habits.map((habit) =>
+        habit.type === 'Checkbox' ? (
+          <TickRow key={habit.id} habit={habit} onToggle={(id, done) => setValue.set(id, done ? 1 : 0, date)} />
+        ) : (
+          <CounterRow key={habit.id} habit={habit} onTap={increment.tap} onSet={(id, value) => setValue.set(id, value, date)} />
+        )
+      )}
+    </ListGroup>
   );
 }

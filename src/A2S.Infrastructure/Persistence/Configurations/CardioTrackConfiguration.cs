@@ -1,7 +1,10 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using A2S.Domain.Aggregates.Cardio;
 using A2S.Domain.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace A2S.Infrastructure.Persistence.Configurations;
 
@@ -50,13 +53,25 @@ public class CardioTrackConfiguration : IEntityTypeConfiguration<CardioTrack>
 
         builder.Property(t => t.LastSnapshot)
             .HasColumnType("jsonb")
-            .HasConversion(JsonColumn.ValueConverter<CardioTrackSnapshot?>(), JsonColumn.ValueComparer<CardioTrackSnapshot?>());
+            .HasConversion(new ValueConverter<CardioTrackSnapshot?, string>(
+                    snapshot => JsonSerializer.Serialize(snapshot, JsonColumn.Options),
+                    json => JsonSerializer.Deserialize<CardioTrackSnapshot?>(WithoutWeightConditions(json), JsonColumn.Options)),
+                JsonColumn.ValueComparer<CardioTrackSnapshot?>());
 
         MapList<TrackStage>(builder, "_stages", "Stages");
         MapList<CardioTrackSession>(builder, "_sessions", "Sessions");
         MapList<CardioTrackAuditEntry>(builder, "_audit", "Audit");
         MapList<BenchmarkResult>(builder, "_benchmarks", "Benchmarks");
-        MapList<GateCondition>(builder, "_startGate", "StartGate");
+        builder.Property<List<GateCondition>>("_startGate")
+            .HasColumnName("StartGate")
+            .HasColumnType("jsonb")
+            .HasConversion(new ValueConverter<List<GateCondition>, string>(
+                    gate => JsonSerializer.Serialize(gate, JsonColumn.Options),
+                    json => JsonSerializer.Deserialize<List<GateCondition>>(WithoutWeightConditions(json), JsonColumn.Options)!),
+                JsonColumn.ValueComparer<List<GateCondition>>())
+            .HasDefaultValueSql("'[]'::jsonb")
+            .IsRequired()
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
 
         builder.Ignore(t => t.Stages);
         builder.Ignore(t => t.Sessions);
@@ -72,6 +87,24 @@ public class CardioTrackConfiguration : IEntityTypeConfiguration<CardioTrack>
         builder.Ignore(t => t.DomainEvents);
 
         builder.HasIndex(t => t.UserId);
+    }
+
+    /// <summary>
+    /// Gates saved before body weight left the app can hold a weight condition, in the gate or in the undo snapshot, and
+    /// so can a restored backup. It is dropped on read; the other conditions still apply.
+    /// </summary>
+    public static string WithoutWeightConditions(string json)
+    {
+        const string retired = "TrendWeightAtOrBelow";
+        if (!json.Contains(retired, StringComparison.Ordinal))
+        {
+            return json;
+        }
+
+        var root = JsonNode.Parse(json)!;
+        var gate = root as JsonArray ?? root["StartGate"] as JsonArray;
+        gate?.RemoveAll(condition => (string?)condition?["Type"] == retired);
+        return root.ToJsonString();
     }
 
     private static void MapList<T>(EntityTypeBuilder<CardioTrack> builder, string field, string column)

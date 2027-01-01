@@ -239,7 +239,7 @@ public class CardioTrackCommandTests
     {
         var track = GivenTrack(CardioTrackTemplates.StairFinisher);
         var plan = TrainingPlan.Create(Owner, "Plan", Mon16Nov,
-            [ScheduledSession.Cardio(DayOfWeek.Monday, null, "Stair finisher", track.Id)], 95m);
+            [ScheduledSession.Cardio(DayOfWeek.Monday, null, "Stair finisher", track.Id)]);
         _plans.GetByIdAsync(plan.Id, Arg.Any<CancellationToken>()).Returns(plan);
         var handler = new CompleteSessionCommandHandler(_plans, _unitOfWork, _currentUser, _clock, _protocols, _recorder);
         var command = new CompleteSessionCommand(plan.Id.Value, Mon16Nov, SessionKind.Cardio,
@@ -259,7 +259,7 @@ public class CardioTrackCommandTests
     public async Task CompleteSession_MarkDoneWithoutLog_UsesThePrescription()
     {
         var track = GivenTrack(CardioTrackTemplates.WalkBuilder);
-        var plan = TrainingPlan.Create(Owner, "Plan", Mon16Nov, [ScheduledSession.Cardio(DayOfWeek.Friday, null, "Cardio")], 95m);
+        var plan = TrainingPlan.Create(Owner, "Plan", Mon16Nov, [ScheduledSession.Cardio(DayOfWeek.Friday, null, "Cardio")]);
         _plans.GetByIdAsync(plan.Id, Arg.Any<CancellationToken>()).Returns(plan);
         var handler = new CompleteSessionCommandHandler(_plans, _unitOfWork, _currentUser, _clock, _protocols, _recorder);
 
@@ -278,12 +278,12 @@ public class CardioTrackCommandTests
         var paused = CardioTrackTemplates.Create(CardioTrackTemplates.WalkBuilder, Owner, Mon16Nov);
         paused.Pause();
         _tracks.ListForUserAsync(Owner, Arg.Any<CancellationToken>()).Returns(new[] { stairs, paused });
-        var plan = TrainingPlan.Create(Owner, "Plan", Mon16Nov, [ScheduledSession.Cardio(DayOfWeek.Friday, null, "Cardio")], 95m);
+        var plan = TrainingPlan.Create(Owner, "Plan", Mon16Nov, [ScheduledSession.Cardio(DayOfWeek.Friday, null, "Cardio")]);
         plan.CompleteSession(Mon16Nov, SessionKind.Cardio, CompletionSource.Manual, log: new CardioLog(2400, null, null, null, null, 25),
             recordedAt: Now);
         _plans.GetActiveForUserAsync(Owner, Arg.Any<CancellationToken>()).Returns(plan);
 
-        var result = await new GetTodayCardioQueryHandler(_tracks, _plans, _currentUser, _clock, new CardioGateEvaluator(Substitute.For<IBodyWeightRepository>(), _plans, new A2S.Domain.Services.TrendService()))
+        var result = await new GetTodayCardioQueryHandler(_tracks, _plans, _currentUser, _clock, new CardioGateEvaluator(_plans))
             .Handle(new GetTodayCardioQuery(), CancellationToken.None);
 
         result.Value.Tracks.Should().ContainSingle().Which.Name.Should().Be("Stair finisher");
@@ -299,7 +299,7 @@ public class CardioTrackCommandTests
         [
             ScheduledSession.Cardio(DayOfWeek.Tuesday, null, "Run", run.Id),
             ScheduledSession.Cardio(DayOfWeek.Thursday, null, "Run", run.Id)
-        ], 95m);
+        ]);
         _plans.GetByIdAsync(plan.Id, Arg.Any<CancellationToken>()).Returns(plan);
         var handler = new CompleteSessionCommandHandler(_plans, _unitOfWork, _currentUser, _clock, _protocols, _recorder);
         var easy = new CardioLogDto(1800, null, null, null, null, Effort: EffortRating.Easy);
@@ -323,7 +323,7 @@ public class CardioTrackCommandTests
         [
             ScheduledSession.Cardio(DayOfWeek.Tuesday, null, "Run", run.Id),
             ScheduledSession.Cardio(DayOfWeek.Thursday, null, "Run", run.Id)
-        ], 95m);
+        ]);
         _plans.GetByIdAsync(plan.Id, Arg.Any<CancellationToken>()).Returns(plan);
         var handler = new CompleteSessionCommandHandler(_plans, _unitOfWork, _currentUser, _clock, _protocols, _recorder);
         var easy = new CardioLogDto(1800, null, null, null, null, Effort: EffortRating.Easy);

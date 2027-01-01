@@ -60,7 +60,7 @@ public sealed class StartSuggestedPlanCommandHandler : IRequestHandler<StartSugg
         }
 
         var spec = CutTo85Nov2026.Build(new SuggestedPlanInputs(
-            request.BenchTm, request.SquatTm, request.OhpTm, request.DeadliftTm, request.StartWeightKg, _clock.Today()));
+            request.BenchTm, request.SquatTm, request.OhpTm, request.DeadliftTm, _clock.Today()));
 
         // The original one-tap endpoint has always replaced whatever plan was active; the template
         // endpoint (ApplyPlanTemplate) is the one that asks first.

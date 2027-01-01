@@ -3,7 +3,6 @@ import { CurrentWorkoutPage } from './CurrentWorkoutPage';
 import { withAppProviders, withApiMocks, withHevyStatus, phoneParameters } from '@/mocks/storyProviders';
 import { installPlansHandlers, plansHandlers } from '@/mocks/handlers/plans';
 import { installHabitsHandlers, habitsHandlers } from '@/mocks/handlers/habits';
-import { installBodyWeightHandlers, bodyWeightHandlers } from '@/mocks/handlers/bodyWeight';
 import { installWorkoutsHandlers, workoutsHandlers } from '@/mocks/handlers/workouts';
 import { installMobilityRoutinesHandlers, mobilityRoutinesHandlers } from '@/mocks/handlers/mobilityRoutines';
 import { cardioTracksHandlers, installCardioTracksHandlers } from '@/mocks/handlers/cardioTracks';
@@ -27,7 +26,6 @@ function mocks(cycle: CycleOptions & { suggestions?: StartingNumbersSuggestions 
   return withApiMocks(() => {
     installPlansHandlers(plansHandlers.default());
     installHabitsHandlers(habitsHandlers.default());
-    installBodyWeightHandlers(bodyWeightHandlers.empty());
     installMobilityRoutinesHandlers(mobilityRoutinesHandlers.default());
     installWorkoutsHandlers(workoutsHandlers.cycle(cycle));
     installCardioTracksHandlers(cardioTracksHandlers.default());
@@ -96,7 +94,6 @@ export const Offline: Story = {
   decorators: [
     withApiMocks(() => {
       installPlansHandlers(plansHandlers.default());
-      installBodyWeightHandlers(bodyWeightHandlers.empty());
       installMobilityRoutinesHandlers(mobilityRoutinesHandlers.default());
       installWorkoutsHandlers(workoutsHandlers.cycle({}));
     }),

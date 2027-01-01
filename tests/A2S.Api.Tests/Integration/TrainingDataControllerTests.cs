@@ -22,7 +22,7 @@ public class TrainingDataControllerTests
     private async Task<HttpClient> ClientWithPlanAsync()
     {
         var client = _factory.CreateAuthenticatedClient($"user_{Guid.NewGuid():N}");
-        var started = await client.PostAsJsonAsync("/api/v1/plans/suggested/cut-to-85", new { benchTm = 80, squatTm = 100, ohpTm = 50, deadliftTm = 120, startWeightKg = 95 });
+        var started = await client.PostAsJsonAsync("/api/v1/plans/suggested/cut-to-85", new { benchTm = 80, squatTm = 100, ohpTm = 50, deadliftTm = 120 });
         started.StatusCode.Should().Be(HttpStatusCode.Created);
         return client;
     }

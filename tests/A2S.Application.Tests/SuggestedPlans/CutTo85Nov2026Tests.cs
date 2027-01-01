@@ -23,8 +23,8 @@ public class CutTo85Nov2026Tests
     private static readonly DateOnly Wed11Nov2026 = new(2026, 11, 11);
     private static readonly DateOnly Mon16Nov2026 = new(2026, 11, 16);
 
-    private static SuggestedPlanInputs Inputs(DateOnly? today = null, decimal startWeight = 95m) =>
-        new(BenchTm: 100m, SquatTm: 140m, OhpTm: 60m, DeadliftTm: 180m, StartWeightKg: startWeight, Today: today ?? Wed11Nov2026);
+    private static SuggestedPlanInputs Inputs(DateOnly? today = null) =>
+        new(BenchTm: 100m, SquatTm: 140m, OhpTm: 60m, DeadliftTm: 180m, Today: today ?? Wed11Nov2026);
 
     private static readonly SuggestedPlanSpec Spec = CutTo85Nov2026.Build(Inputs());
 
@@ -38,7 +38,6 @@ public class CutTo85Nov2026Tests
         CutTo85Nov2026.Key.Should().Be("cut-to-85");
         CutTo85Nov2026.PreviousNames.Should().Equal("Cut to 85 — Nov 2026");
         Spec.Variant.Should().Be(ProgramVariant.FourDay);
-        Spec.StartWeightKg.Should().Be(95m);
     }
 
     [Theory]
@@ -364,12 +363,11 @@ public class CutTo85Nov2026Tests
     [Theory]
     [InlineData(0, "Water (532ml bottle)", HabitType.Counter, 6, 4, "bottles", "seed:water")]
     [InlineData(1, "Walks", HabitType.Counter, 2, 1, null, "terran:walks")]
-    [InlineData(2, "Morning weigh-in", HabitType.Numeric, 1, 1, "kg", "seed:weigh-in")]
-    [InlineData(3, "Mobility A done", HabitType.Checkbox, 1, 1, null, "seed:mobility-a")]
-    [InlineData(4, "Creatine (3–5g)", HabitType.Checkbox, 1, 1, null, "terran:creatine")]
+    [InlineData(2, "Mobility A done", HabitType.Checkbox, 1, 1, null, "seed:mobility-a")]
+    [InlineData(3, "Creatine (3–5g)", HabitType.Checkbox, 1, 1, null, "terran:creatine")]
     public void Habits_MatchTheBriefTable(int index, string name, HabitType type, decimal target, decimal minimum, string? unit, string externalKey)
     {
-        Spec.Habits.Should().HaveCount(5);
+        Spec.Habits.Should().HaveCount(4);
 
         var habit = Spec.Habits[index];
         habit.Name.Should().Be(name);
@@ -385,74 +383,16 @@ public class CutTo85Nov2026Tests
         created.Minimum.Should().Be(minimum);
     }
 
-    // ---- Phases and checkpoints ------------------------------------------------------------------
-
+    /// <summary>Eating and body weight live in MacroFactor, so the plan has no cut or maintenance dates of its own.</summary>
     [Fact]
-    public void Phases_AreCutThenChristmasMaintenanceThenCut()
-    {
-        Spec.Phases.Select(p => (p.Type, p.From, p.To)).Should().Equal(
-            (PhaseType.Cut, Mon16Nov2026, new DateOnly(2026, 12, 21)),
-            (PhaseType.Maintenance, new DateOnly(2026, 12, 22), new DateOnly(2027, 1, 3)),
-            (PhaseType.Cut, new DateOnly(2027, 1, 4), new DateOnly(2027, 3, 8)));
-        Spec.Phases[1].Note.Should().Be("Hold, don't gain. A2S2 continues if training; habits still tracked.");
-    }
-
-    [Theory]
-    [InlineData(0, 2026, 12, 7, 92, "4 cutting weeks")]
-    [InlineData(1, 2026, 12, 21, 91, "Cut pauses after this")]
-    [InlineData(2, 2027, 2, 1, 88, null)]
-    [InlineData(3, 2027, 3, 8, 85, "Goal")]
-    public void Checkpoints_MatchTheBriefTable(int index, int y, int m, int d, decimal targetKg, string? note)
-    {
-        Spec.Checkpoints.Should().HaveCount(4);
-
-        var checkpoint = Spec.Checkpoints[index];
-        checkpoint.Date.Should().Be(new DateOnly(y, m, d));
-        checkpoint.TargetKg.Should().Be(targetKg);
-        checkpoint.Note.Should().Be(note);
-    }
-
-    /// <summary>Review focus 5: 95 kg start, trend 95 on day one → on pace.</summary>
-    [Fact]
-    public void Checkpoints_OnDayOneAtTheStartWeight_ReadOnPace()
-    {
-        var checkpoints = Spec.Checkpoints.Select(c => (c.Date, c.TargetKg)).ToList();
-
-        var pace = new TrendService().PaceAgainst(checkpoints, Spec.StartDate, Spec.StartWeightKg, today: Spec.StartDate, trendKg: 95m);
-
-        pace.Pace.Should().Be(Pace.OnPace);
-        pace.TargetKgToday.Should().Be(95m);
-    }
-
-    [Fact]
-    public void StartingLate_DropsPassedCheckpointsAndClampsThePhaseInProgress()
-    {
-        var spec = CutTo85Nov2026.Build(Inputs(new DateOnly(2026, 12, 10)));
-
-        spec.StartDate.Should().Be(new DateOnly(2026, 12, 14));
-        spec.Checkpoints.Select(c => c.Date).Should().Equal(new DateOnly(2026, 12, 21), new DateOnly(2027, 2, 1), new DateOnly(2027, 3, 8));
-        spec.Phases[0].From.Should().Be(new DateOnly(2026, 12, 14));
-        spec.Phases[0].To.Should().Be(new DateOnly(2026, 12, 21));
-    }
-
-    [Fact]
-    public void StartingAfterChristmas_KeepsOnlyTheSecondCut()
-    {
-        var spec = CutTo85Nov2026.Build(Inputs(new DateOnly(2027, 1, 6)));
-
-        spec.StartDate.Should().Be(new DateOnly(2027, 1, 11));
-        spec.Phases.Should().ContainSingle().Which.Type.Should().Be(PhaseType.Cut);
-        spec.Phases[0].From.Should().Be(new DateOnly(2027, 1, 11));
-        spec.Checkpoints.Select(c => c.TargetKg).Should().Equal(88m, 85m);
-    }
+    public void ThePlan_HasNoPhases() => Spec.Phases.Should().BeEmpty();
 
     // ---- Inputs ----------------------------------------------------------------------------------
 
     [Fact]
-    public void Inputs_AreFourTrainingMaxesAndAStartWeightDefaultingToNinetyFive()
+    public void Inputs_AreFourTrainingMaxesOnly()
     {
-        CutTo85Nov2026.Inputs.Select(i => i.Key).Should().Equal("benchTm", "squatTm", "ohpTm", "deadliftTm", "startWeightKg");
-        CutTo85Nov2026.Inputs.Take(4).Should().OnlyContain(i => i.Default == null && i.Minimum == 20m && i.Maximum == 400m && i.Unit == "kg");
-        CutTo85Nov2026.Inputs[4].Default.Should().Be(95m);
+        CutTo85Nov2026.Inputs.Select(i => i.Key).Should().Equal("benchTm", "squatTm", "ohpTm", "deadliftTm");
+        CutTo85Nov2026.Inputs.Should().OnlyContain(i => i.Default == null && i.Minimum == 20m && i.Maximum == 400m && i.Unit == "kg");
     }
 }

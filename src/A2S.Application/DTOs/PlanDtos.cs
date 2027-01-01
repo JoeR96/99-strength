@@ -37,8 +37,6 @@ public sealed record PlanPhaseDto(
 /// <summary>An exercise swap a phase suggests at its start (the person confirms it).</summary>
 public sealed record PhaseSwapDto(string FromExercise, string ToExercise);
 
-public sealed record CheckpointDto(DateOnly Date, decimal TargetKg, string? Note);
-
 public sealed record WeeklyAllowancesDto(int FlexibleMeals, int AlcoholOccasions);
 
 public sealed record CardioLogDto(
@@ -93,12 +91,10 @@ public sealed record TrainingPlanDto(
     DateOnly StartDate,
     bool IsActive,
     Guid? LinkedWorkoutId,
-    decimal StartWeightKg,
     WeeklyAllowancesDto Allowances,
     HighIntensityTargetDto HighIntensityTarget,
     IReadOnlyList<ScheduledSessionDto> Schedule,
     IReadOnlyList<PlanPhaseDto> Phases,
-    IReadOnlyList<CheckpointDto> Checkpoints,
     IReadOnlyList<SessionCompletionDto> Completions,
     IReadOnlyList<AllowanceUseDto> AllowanceUses);
 
@@ -213,7 +209,6 @@ public sealed record SuggestedPlanPreviewDto(
     IReadOnlyList<SuggestedSessionPreviewDto> Schedule,
     IReadOnlyList<SuggestedDayPreviewDto> LiftingDays,
     IReadOnlyList<string> Habits,
-    IReadOnlyList<CheckpointDto> Checkpoints,
     bool AlreadyStarted)
 {
     public IReadOnlyList<PlanPhaseDto> Phases { get; init; } = [];

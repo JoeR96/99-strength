@@ -33,7 +33,7 @@ public class ProgramPlanKeeperTests
 
     private TrainingPlan ActivePlan(params ScheduledSession[] schedule)
     {
-        var plan = TrainingPlan.Create(User, "Old", Wednesday, schedule, 92);
+        var plan = TrainingPlan.Create(User, "Old", Wednesday, schedule);
         _plans.GetActiveForUserAsync(User, Arg.Any<CancellationToken>()).Returns(plan);
         return plan;
     }
@@ -61,7 +61,7 @@ public class ProgramPlanKeeperTests
     {
         var current = ActivePlan(ScheduledSession.Cardio(DayOfWeek.Tuesday, null, "Easy walk"));
         var program = Program(ProgramVariant.FourDay);
-        var own = TrainingPlan.Create(User, "Earlier", Wednesday, [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Lower A")], 92);
+        var own = TrainingPlan.Create(User, "Earlier", Wednesday, [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Lower A")]);
         own.LinkWorkout(program.Id);
         own.Deactivate();
         _plans.ListForUserAsync(User, Arg.Any<CancellationToken>()).Returns([own]);

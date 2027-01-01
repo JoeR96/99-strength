@@ -1,13 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { ProgressPage } from './ProgressPage';
 import { LiftPage } from './LiftPage';
-import { WeightTrendChart } from './WeightTrendChart';
 import { installPlansHandlers, plansHandlers } from '@/mocks/handlers/plans';
-import { installBodyWeightHandlers, bodyWeightHandlers } from '@/mocks/handlers/bodyWeight';
 import { installBudgetHandlers, budgetHandlers } from '@/mocks/handlers/budget';
 import { installWorkoutsHandlers, workoutsHandlers } from '@/mocks/handlers/workouts';
 
@@ -44,7 +42,6 @@ function renderPage(view = '') {
 describe('ProgressPage', () => {
   beforeEach(() => {
     installPlansHandlers(plansHandlers.default());
-    installBodyWeightHandlers(bodyWeightHandlers.onPace());
     installBudgetHandlers(budgetHandlers.default());
     installWorkoutsHandlers(workoutsHandlers.default());
   });
@@ -71,71 +68,9 @@ describe('ProgressPage', () => {
     expect(screen.getByText('110 kg · 5, 6')).toBeInTheDocument();
   });
 
-  it('Body shows the pace, and checkpoints and weigh-ins behind a tap', async () => {
-    renderPage();
-    fireEvent.click(screen.getByRole('radio', { name: 'Body' }));
-    const pace = await screen.findByTestId('pace-label');
-    expect(within(pace).getByText('On pace')).toHaveAttribute('data-tone', 'success');
-    fireEvent.click(await screen.findByRole('button', { name: /^Checkpoints/ }));
-    expect(screen.getByTestId('checkpoint-2026-12-07')).toHaveTextContent('92 kg');
-  });
-
   it('asks for a finished workout when nothing is logged', async () => {
     installWorkoutsHandlers(workoutsHandlers.noHistory());
     renderPage();
     expect(await screen.findByTestId('strength-empty')).toBeInTheDocument();
-  });
-
-  it('Behind is amber with the delta, Ahead is primary', async () => {
-    installBodyWeightHandlers(bodyWeightHandlers.behind());
-    const { unmount } = renderPage('body');
-    let pace = await screen.findByTestId('pace-label');
-    expect(within(pace).getByText('Behind')).toHaveAttribute('data-tone', 'warning');
-    expect(pace).toHaveTextContent(/\+0\.9 kg vs target/);
-    unmount();
-
-    installBodyWeightHandlers(bodyWeightHandlers.ahead());
-    renderPage('body');
-    pace = await screen.findByTestId('pace-label');
-    expect(within(pace).getByText('Ahead')).toHaveAttribute('data-tone', 'primary');
-  });
-
-  it('with no plan shows No target and no checkpoints, but still the trend', async () => {
-    installPlansHandlers(plansHandlers.noPlan());
-    installBodyWeightHandlers(bodyWeightHandlers.noTarget());
-    installWorkoutsHandlers(workoutsHandlers.none());
-    renderPage('body');
-    const pace = await screen.findByTestId('pace-label');
-    expect(within(pace).getByText('No target')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^Checkpoints/ })).not.toBeInTheDocument();
-  });
-
-  it('renders the empty state with zero points without crashing', async () => {
-    installBodyWeightHandlers(bodyWeightHandlers.empty());
-    renderPage('body');
-    expect(await screen.findByTestId('trend-empty')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Log today’s weight' }));
-    expect(await screen.findByLabelText('Weight today (kg)')).toBeInTheDocument();
-  });
-});
-
-describe('WeightTrendChart', () => {
-  it('renders with no trend at all', () => {
-    render(<WeightTrendChart trend={undefined} />);
-    expect(screen.getByTestId('trend-empty')).toBeInTheDocument();
-    expect(screen.queryByText('No target')).not.toBeInTheDocument();
-  });
-
-  it('renders the chart container with points', () => {
-    render(
-      <WeightTrendChart
-        trend={{ points: [{ date: '2026-11-09', kg: 95, movingAverage7: null, ewma: 95 }], pace: null }}
-        checkpoints={[{ date: '2026-12-07', targetKg: 92, note: null }]}
-        startDate="2026-11-09"
-        startKg={95}
-      />
-    );
-    expect(screen.getByTestId('trend-chart')).toBeInTheDocument();
-    expect(screen.queryByText(/7-day average/)).not.toBeInTheDocument();
   });
 });

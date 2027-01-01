@@ -2,7 +2,6 @@ using A2S.Domain.Aggregates.ApiTokens;
 using A2S.Domain.Aggregates.Cardio;
 using A2S.Domain.Aggregates.Mobility;
 using A2S.Domain.Aggregates.Plan;
-using A2S.Domain.Aggregates.BodyWeight;
 using A2S.Domain.Aggregates.Readiness;
 using A2S.Domain.Aggregates.Habits;
 using A2S.Domain.Aggregates.HevySync;
@@ -49,7 +48,6 @@ public class A2SDbContext : DbContext, IDataProtectionKeyContext
     // Habits and body weight
     public DbSet<HabitDefinition> Habits => Set<HabitDefinition>();
     public DbSet<HabitLog> HabitLogs => Set<HabitLog>();
-    public DbSet<BodyWeightEntry> BodyWeightEntries => Set<BodyWeightEntry>();
     public DbSet<ReadinessEntry> ReadinessEntries => Set<ReadinessEntry>();
     public DbSet<MobilityCheck> MobilityChecks => Set<MobilityCheck>();
     // Web push (Phase 4 PR 7b): one subscription per device, one nudge-log row per user/day/kind.

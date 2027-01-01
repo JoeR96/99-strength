@@ -6,7 +6,6 @@ using A2S.Application.DTOs;
 using A2S.Application.Push;
 using A2S.Application.Queries.CardioTracks;
 using A2S.Application.Readiness;
-using A2S.Domain.Aggregates.BodyWeight;
 using A2S.Domain.Aggregates.Cardio;
 using A2S.Domain.Aggregates.Plan;
 using A2S.Domain.Aggregates.Push;
@@ -34,7 +33,6 @@ public class CoachSignalsHandlerTests
     private readonly ICardioTrackRepository _tracks = Substitute.For<ICardioTrackRepository>();
     private readonly ITrainingPlanRepository _plans = Substitute.For<ITrainingPlanRepository>();
     private readonly IWorkoutRepository _workouts = Substitute.For<IWorkoutRepository>();
-    private readonly IBodyWeightRepository _weights = Substitute.For<IBodyWeightRepository>();
     private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
     private readonly ICurrentUserService _currentUser = Substitute.For<ICurrentUserService>();
     private readonly LocalClock _clock = new(new FakeTimeProvider(Now));
@@ -99,21 +97,18 @@ public class CoachSignalsHandlerTests
     }
 
     [Fact]
-    public async Task ListTracks_GatedTrack_CarriesGateProgress_FromTrendAndPain()
+    public async Task ListTracks_GatedTrack_CarriesGateProgress_FromTracksAndPain()
     {
         var run = CardioTrackTemplates.Create(CardioTrackTemplates.WalkToRun, Owner, Today, withGate: true);
         _tracks.ListForUserAsync(Owner, Arg.Any<CancellationToken>()).Returns([run]);
-        _weights.ListAsync(Owner, Arg.Any<DateOnly>(), Today, Arg.Any<CancellationToken>())
-            .Returns([BodyWeightEntry.Create(Owner, Today, 89.5m, Now)]);
-        var handler = new ListCardioTracksQueryHandler(_tracks, _currentUser, _clock, new CardioGateEvaluator(_weights, _plans, new TrendService()));
+        var handler = new ListCardioTracksQueryHandler(_tracks, _currentUser, _clock, new CardioGateEvaluator(_plans));
 
         var result = await handler.Handle(new ListCardioTracksQuery(), CancellationToken.None);
 
         var gate = result.Value.Single().Gate!;
-        gate.Conditions.Should().HaveCount(3);
-        gate.Conditions[0].Met.Should().BeTrue("trend 89.5 ≤ 90");
-        gate.Conditions[1].Progress.Should().Be("Start that track first");
-        gate.Conditions[2].Met.Should().BeTrue();
+        gate.Conditions.Should().HaveCount(2);
+        gate.Conditions[0].Progress.Should().Be("Start that track first");
+        gate.Conditions[1].Met.Should().BeTrue();
         gate.AllMet.Should().BeFalse();
         result.Value.Single().Status.Should().Be(CardioTrackStatus.Gated);
     }
@@ -127,7 +122,7 @@ public class CoachSignalsHandlerTests
         var gated = await new SetCardioTrackGateCommandHandler(_tracks, _unitOfWork, _currentUser, _clock)
             .Handle(new SetCardioTrackGateCommand(run.Id.Value, null, UseDefault: true), CancellationToken.None);
         gated.Value.Status.Should().Be(CardioTrackStatus.Gated);
-        gated.Value.StartGate.Should().HaveCount(3);
+        gated.Value.StartGate.Should().HaveCount(2);
 
         var started = await new StartGatedCardioTrackCommandHandler(_tracks, _unitOfWork, _currentUser, _clock)
             .Handle(new StartGatedCardioTrackCommand(run.Id.Value), CancellationToken.None);
@@ -148,7 +143,7 @@ public class CoachSignalsHandlerTests
 
     private TrainingPlan PlanWithBuildPhase(DateOnly buildStarts, WorkoutId? workout = null)
     {
-        var plan = TrainingPlan.Create(Owner, "Plan", new DateOnly(2026, 11, 16), [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Lower A")], 95m);
+        var plan = TrainingPlan.Create(Owner, "Plan", new DateOnly(2026, 11, 16), [ScheduledSession.Lift(DayOfWeek.Monday, DayNumber.Day1, "Lower A")]);
         plan.AddPhase(new PlanPhase(PhaseType.Cut, buildStarts, buildStarts.AddDays(40), null, "Build",
             ["Stair finisher: start intervals"], [new PhaseSwap("Pause Squat", "Squat (Barbell)")]));
         if (workout is { } id)

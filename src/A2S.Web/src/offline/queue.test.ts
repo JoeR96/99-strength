@@ -34,7 +34,7 @@ describe('offline queue (IndexedDB)', () => {
     const queue = fresh();
     const a = await queue.enqueue(tap('water'));
     const b = await queue.enqueue(tap('walks'));
-    const c = await queue.enqueue({ kind: 'bodyweight.put', localDate: '2026-11-09', target: {}, payload: { kg: 94.2 } });
+    const c = await queue.enqueue(tap('creatine'));
 
     expect((await queue.peek())?.id).toBe(a.id);
     expect((await queue.all()).map((o) => o.id)).toEqual([a.id, b.id, c.id]);

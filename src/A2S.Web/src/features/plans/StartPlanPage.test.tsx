@@ -52,7 +52,6 @@ describe('StartPlanPage', () => {
     expect(apply).toHaveBeenCalledWith('plan-v3', {
       startDate: '2026-11-30',
       trainingMaxes: { benchTm: 77.5, inclineSmithTm: null, frontSquatTm: 90 },
-      startWeightKg: 95,
       confirmReplace: false,
     });
   });
