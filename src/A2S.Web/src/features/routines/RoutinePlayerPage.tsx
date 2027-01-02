@@ -1,7 +1,7 @@
 /**
  * Full-screen follow-along player for a routine at home: one step at a time with its picture, a big clock and a
  * spoken cue. Holds count down (reps wait for Done) and per-side drills switch sides, left first, with the picture
- * flipped for the right. `?len=short|long` plays the built-in sessions shorter or longer. Finishing records the
+ * flipped for the right. Watch opens the move's video and holds the clock until it is closed. `?len=short|long` plays the built-in sessions shorter or longer. Finishing records the
  * routine as done today with what each drill added; "Mark as complete" records it without playing. Both queue
  * offline. Leaving goes back to where the person came from. Follow-along routines get their own screen.
  */
@@ -10,6 +10,7 @@ import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { Pause, Play, SkipBack, SkipForward, Volume2, VolumeX, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { DemoSheet, WatchButton } from '@/features/home/DemoVideo';
 import { drillInfo } from '@/features/home/drills';
 import { ExercisePicture } from '@/features/home/ExercisePicture';
 import { minutesDone, plannedWork, toLength, withLength, workDone } from '@/features/home/homeSessions';
@@ -72,11 +73,12 @@ function Player({ routine: full }: { routine: MobilityRoutineDto }) {
   const [state, dispatch] = useReducer(playerReducer, steps, initialState);
   const [standing, setStanding] = useState(false);
   const [easierOn, setEasierOn] = useState<number | null>(null);
+  const [watching, setWatching] = useState(false);
   const [voice, toggleVoice] = useVoice();
   const [sessionKey] = useState(newSessionKey);
 
   const finished = state.phase === 'finished';
-  const running = !finished && !state.paused;
+  const running = !finished && !state.paused && !watching;
   useWakeLock(!finished);
   // The tap on Play unlocked sound; iOS wants the audio context resumed after it.
   useEffect(primeAudio, []);
@@ -174,7 +176,19 @@ function Player({ routine: full }: { routine: MobilityRoutineDto }) {
       {step && !finished && (
         <>
           <main className="flex min-h-0 flex-1 flex-col items-center justify-evenly overflow-y-auto px-5 py-2 text-center">
-            {info && <ExercisePicture src={picture} figure={info.figure} mirrored={step.side === 'right'} className="aspect-square h-[min(15.5rem,32dvh)] rounded-2xl" />}
+            {info && (
+              <div className="relative">
+                <ExercisePicture src={picture} figure={info.figure} mirrored={step.side === 'right'} className="aspect-square h-[min(15.5rem,32dvh)] rounded-2xl" />
+                <WatchButton
+                  name={step.drillName}
+                  className="absolute bottom-2 right-2 bg-background text-foreground hover:bg-background"
+                  onClick={() => {
+                    hush();
+                    setWatching(true);
+                  }}
+                />
+              </div>
+            )}
             <div className="max-w-md" aria-live="polite">
               <p className="font-semibold text-primary">{stepLine(step)}</p>
               <h1 className="mt-1 text-2xl font-bold leading-tight sm:text-3xl">{standing && step.standingAlternative ? step.standingAlternative : step.drillName}</h1>
@@ -216,6 +230,7 @@ function Player({ routine: full }: { routine: MobilityRoutineDto }) {
               <SkipForward className="!size-5" aria-hidden="true" />
             </Button>
           </div>
+          {watching && <DemoSheet name={step.drillName} onClose={() => setWatching(false)} />}
           <footer className="flex min-h-14 items-center gap-2 border-t border-border px-4 pt-2">
             <p className="min-w-0 flex-1 text-sm">
               <span className="text-muted-foreground">Next: </span>

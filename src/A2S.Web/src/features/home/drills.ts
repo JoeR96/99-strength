@@ -1,6 +1,6 @@
 /**
  * What the app knows about each drill of the built-in home sessions, by the drill's name in `HomeSessionCatalog`:
- * its picture, the muscles it works and the area it counts towards. A drill the person added has none of these.
+ * its picture, a short YouTube demo, the muscles it works and the area it counts towards. A drill the person added has none of these.
  * Pictures: RepDB free edition (`@repdb/exercises`), which asks for the credit in `PictureCredit`.
  */
 
@@ -30,25 +30,27 @@ export interface DrillInfo extends Worked {
   /** One picture, or the two ends of a movement. */
   pictures?: string[];
   figure?: FigureName;
+  /** YouTube id of a short demo whose owner allows embedding. */
+  video: string;
   area: Area | null;
 }
 
 const DRILLS: Record<string, DrillInfo> = {
-  '90/90 breathing': { figure: 'rest', main: ['abdominals'], helps: [], area: null },
-  'Half-kneeling hip flexor': { pictures: [hipFlexor], main: ['quadriceps'], helps: [], area: 'Hip flexors' },
-  'Bridge hold': { pictures: [bridge], main: ['glutes'], helps: ['hamstrings'], area: 'Pelvis' },
-  'Dead bug': { pictures: [bugStart, bugPeak], main: ['abdominals'], helps: [], area: 'Pelvis' },
-  'Reverse crunch': { pictures: [crunchStart, crunchPeak], main: ['abdominals'], helps: [], area: 'Pelvis' },
-  'Long-lever plank': { pictures: [longPlank], main: ['abdominals'], helps: ['glutes', 'shoulders'], area: 'Pelvis' },
-  'Side plank': { pictures: [plank], main: ['abdominals'], helps: ['abductors'], area: 'Pelvis' },
-  'Seated figure-4': { pictures: [figureFour], main: ['glutes'], helps: ['abductors'], area: 'Glutes' },
-  'Cat-cow': { pictures: [catCow], main: ['lower_back'], helps: ['abdominals'], area: null },
-  'Chin nods': { figure: 'tuck', main: ['neck'], helps: [], area: 'Head and neck' },
-  'Wall slides': { figure: 'slide', main: ['upper_back'], helps: ['shoulders', 'traps'], area: 'Head and neck' },
-  'Doorway chest stretch': { figure: 'door', main: ['chest'], helps: ['shoulders'], area: 'Chest' },
-  'Puppy pose': { pictures: [puppy], main: ['lats'], helps: ['upper_back'], area: 'Upper back' },
-  'One-leg hamstring fold': { pictures: [fold], main: ['hamstrings'], helps: ['calves'], area: 'Hamstrings' },
-  'Standing calf stretch': { pictures: [calf], main: ['calves'], helps: [], area: 'Calves' },
+  '90/90 breathing': { video: 'ey3xqjlWPlI', figure: 'rest', main: ['abdominals'], helps: [], area: null },
+  'Half-kneeling hip flexor': { video: 'F55tzqJggAY', pictures: [hipFlexor], main: ['quadriceps'], helps: [], area: 'Hip flexors' },
+  'Bridge hold': { video: 'S2ExzZhXCBE', pictures: [bridge], main: ['glutes'], helps: ['hamstrings'], area: 'Pelvis' },
+  'Dead bug': { video: 'xtTIb6dC-vI', pictures: [bugStart, bugPeak], main: ['abdominals'], helps: [], area: 'Pelvis' },
+  'Reverse crunch': { video: 'YJaYjrwy-ck', pictures: [crunchStart, crunchPeak], main: ['abdominals'], helps: [], area: 'Pelvis' },
+  'Long-lever plank': { video: 'X4V0zLaiAhQ', pictures: [longPlank], main: ['abdominals'], helps: ['glutes', 'shoulders'], area: 'Pelvis' },
+  'Side plank': { video: 'bZoR_VhMaUs', pictures: [plank], main: ['abdominals'], helps: ['abductors'], area: 'Pelvis' },
+  'Seated figure-4': { video: 'MNwLaQ-jgHs', pictures: [figureFour], main: ['glutes'], helps: ['abductors'], area: 'Glutes' },
+  'Cat-cow': { video: 'fm_dQExJ5i8', pictures: [catCow], main: ['lower_back'], helps: ['abdominals'], area: null },
+  'Chin nods': { video: 'RQbDQgfKhBE', figure: 'tuck', main: ['neck'], helps: [], area: 'Head and neck' },
+  'Wall slides': { video: 'KNrydlUEFl4', figure: 'slide', main: ['upper_back'], helps: ['shoulders', 'traps'], area: 'Head and neck' },
+  'Doorway chest stretch': { video: 'Qa4LPRjj0Yw', figure: 'door', main: ['chest'], helps: ['shoulders'], area: 'Chest' },
+  'Puppy pose': { video: 'ACLr7ylh8qQ', pictures: [puppy], main: ['lats'], helps: ['upper_back'], area: 'Upper back' },
+  'One-leg hamstring fold': { video: 'WFa3ksyTuNk', pictures: [fold], main: ['hamstrings'], helps: ['calves'], area: 'Hamstrings' },
+  'Standing calf stretch': { video: 'a_R_wUS4qac', pictures: [calf], main: ['calves'], helps: [], area: 'Calves' },
 };
 
 export const drillInfo = (name: string): DrillInfo | null => DRILLS[name] ?? null;
