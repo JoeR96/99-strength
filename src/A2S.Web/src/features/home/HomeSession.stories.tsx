@@ -9,6 +9,7 @@ import { installPlansHandlers, plansHandlers } from '@/mocks/handlers/plans';
 import { phoneParameters, withApiMocks, withAppProviders } from '@/mocks/storyProviders';
 import { plannedWork } from './homeSessions';
 import { MobilityCheckPage } from './MobilityCheckPage';
+import { DemoSheet } from './DemoVideo';
 import { HomeSessionPage } from './HomeSessionPage';
 
 const meta = {
@@ -57,5 +58,14 @@ export const Finished: Story = {
     <div className="flex h-dvh flex-col bg-background">
       <RoutineFinish routine={pelvis} ticks={pelvis.drills.map(() => true)} minutes={14} work={plannedWork(pelvis)} status="Marked done for today." sessionKey="story" onClose={() => {}} />
     </div>
+  ),
+};
+/** A move's video, opened from the list. */
+export const Demo: Story = {
+  decorators: [mocks],
+  render: () => (
+    <main className="min-h-dvh bg-background">
+      <DemoSheet name="Dead bug" onClose={() => {}} />
+    </main>
   ),
 };

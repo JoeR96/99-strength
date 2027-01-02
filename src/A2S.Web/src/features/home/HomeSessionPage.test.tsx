@@ -55,6 +55,25 @@ describe('HomeSessionPage', () => {
     expect(start).toHaveAttribute('href', `/routines/${PELVIS_ID}/play?len=short`);
   });
 
+  it("plays a move's video", async () => {
+    renderAt('/home-session?focus=pelvis');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Watch Dead bug' }));
+    expect(screen.getByTitle('Dead bug video')).toHaveAttribute('src', expect.stringContaining('/embed/xtTIb6dC-vI?'));
+    expect(screen.getByRole('link', { name: 'Open in YouTube' })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=xtTIb6dC-vI');
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByTitle('Dead bug video')).not.toBeInTheDocument());
+  });
+
+  it('says a video needs internet when offline', async () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    renderAt('/home-session?focus=pelvis');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Watch Dead bug' }));
+    expect(screen.getByText('The video needs internet.')).toBeInTheDocument();
+    expect(screen.queryByTitle('Dead bug video')).not.toBeInTheDocument();
+  });
+
   it('adds the built-in sessions when they are missing', async () => {
     installMobilityRoutinesHandlers(mobilityRoutinesHandlers.default());
     const add = vi.spyOn(mobilityRoutinesApi, 'addHomeSessions');
@@ -80,6 +99,28 @@ describe('HomeSessionPage', () => {
 });
 
 describe('playing a built-in session', () => {
+  it('holds the clock while the video is open', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      renderAt(`/routines/${PELVIS_ID}/play`);
+      const clock = await screen.findByTestId('player-clock');
+      fireEvent.click(screen.getByRole('button', { name: 'Next step' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Watch Half-kneeling hip flexor' }));
+      const before = clock.textContent;
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5_000);
+      });
+      expect(clock.textContent).toBe(before);
+      fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2_000);
+      });
+      expect(clock.textContent).not.toBe(before);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('saves what each drill added, and a strained drill as strained', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {

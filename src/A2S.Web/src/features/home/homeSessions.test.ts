@@ -66,12 +66,15 @@ describe('suggestSession', () => {
 });
 
 describe('the catalogue on the server', () => {
-  it('uses only drill names the app has a picture and muscles for', () => {
+  it('uses only drill names the app has a picture, a video and muscles for', () => {
     const file = '../A2S.Application/Mobility/HomeSessionCatalog.cs';
     expect(existsSync(file)).toBe(true);
     const names = [...readFileSync(file, 'utf8').matchAll(/(?:Plain|Levelled)\("([^"]+)"/g)].map((m) => m[1]);
     expect(names).toHaveLength(15);
     expect(names.filter((n) => !drillInfo(n))).toEqual([]);
+    const videos = names.map((n) => drillInfo(n)!.video);
+    expect(videos.filter((v) => youTubeId(`https://youtu.be/${v}`) !== v)).toEqual([]);
+    expect(new Set(videos).size).toBe(names.length);
   });
 });
 

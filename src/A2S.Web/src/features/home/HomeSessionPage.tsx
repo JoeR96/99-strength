@@ -21,6 +21,7 @@ import { SideBias, type HomeSessionKey, type MobilityDrillDto, type MobilityRout
 import { AddVideoSheet } from './AddVideoSheet';
 import { WorkedMap } from './BodyMap';
 import { drillInfo, type DrillInfo } from './drills';
+import { DemoSheet, WatchButton } from './DemoVideo';
 import { ExercisePicture, PictureCredit } from './ExercisePicture';
 import { SESSION_LENGTHS, isVideo, suggestSession, withLength, type SessionLength } from './homeSessions';
 import { capitalise, combine, listing, muscleName } from './muscles';
@@ -34,6 +35,7 @@ function dose(d: MobilityDrillDto): string {
 }
 
 function SessionContents({ routine }: { routine: MobilityRoutineDto }) {
+  const [watching, setWatching] = useState<string | null>(null);
   const infos = routine.drills.map((d) => drillInfo(d.name)).filter((i): i is DrillInfo => i !== null);
   const worked = combine(infos);
   // The hip flexors sit under the front of the thigh, so the map lights that up.
@@ -53,16 +55,18 @@ function SessionContents({ routine }: { routine: MobilityRoutineDto }) {
         {routine.drills.map((d) => {
           const info = drillInfo(d.name);
           return (
-            <li key={d.name} className="flex min-h-16 items-center gap-3 p-2 pr-4">
+            <li key={d.name} className="flex min-h-16 items-center gap-3 p-2 pr-3">
               {info && <ExercisePicture src={info.pictures?.[0]} figure={info.figure} className="size-16" />}
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">{d.name}</span>
                 <span className="block text-sm text-muted-foreground">{dose(d)}</span>
               </span>
+              {info && <WatchButton name={d.name} onClick={() => setWatching(d.name)} />}
             </li>
           );
         })}
       </ul>
+      {watching && <DemoSheet name={watching} onClose={() => setWatching(null)} />}
     </>
   );
 }

@@ -20,7 +20,10 @@ export function youTubeId(link: string | null | undefined): string | null {
   }
 }
 
-export const embedUrl = (id: string): string => `${ORIGIN}/embed/${id}?enablejsapi=1&playsinline=1&rel=0&origin=${encodeURIComponent(window.location.origin)}`;
+export const embedUrl = (id: string, autoplay = false): string =>
+  `${ORIGIN}/embed/${id}?enablejsapi=1&playsinline=1&rel=0${autoplay ? '&autoplay=1' : ''}&origin=${encodeURIComponent(window.location.origin)}`;
+
+export const watchUrl = (id: string): string => `https://www.youtube.com/watch?v=${id}`;
 
 /** Calls `onEnded` with the video's length in seconds (0 when unknown) once it has played to the end. */
 export function useVideoEnded(frame: RefObject<HTMLIFrameElement | null>, onEnded: (seconds: number) => void): { listen: () => void } {
